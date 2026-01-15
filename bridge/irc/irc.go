@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"maps"
 	"net"
 	"slices"
 	"strconv"
@@ -43,6 +44,7 @@ type Birc struct {
 	RelayMsgSep                               string                  // current setting for the Relaymsg separator(s)
 	CasemapFailures                           int                     // Count of casemapping errors
 	RelayMsgFailures                          int                     // Count of general relaymsg errors
+	ids                                       *msgIDs                 // links gateway IDs to server msgids
 
 	*bridge.Config
 }
@@ -58,6 +60,7 @@ func New(cfg *bridge.Config) bridge.Bridger {
 	b.connected = make(chan error)
 	b.names = make(map[string][]string)
 	b.channels = make(map[string]bool)
+	b.ids = newMsgIDs()
 
 	if b.GetInt("MessageDelay") == 0 {
 		b.MessageDelay = 1300
@@ -129,6 +132,7 @@ func (b *Birc) Connect() error {
 	i.Handlers.Add(girc.RPL_ENDOFMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ERR_NOMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ALL_EVENTS, b.handleOther)
+	i.Handlers.Add(girc.ALL_EVENTS, b.handleEcho)
 	b.i = i
 
 	go b.doJoin()
@@ -143,6 +147,7 @@ func (b *Birc) Connect() error {
 		b.FirstConnection = false
 		if b.GetInt("DebugLevel") == 0 {
 			b.i.Handlers.Clear(girc.ALL_EVENTS)
+			b.i.Handlers.Add(girc.ALL_EVENTS, b.handleEcho) // echoes only reach ALL_EVENTS
 		}
 	}()
 
@@ -232,6 +237,13 @@ func (b *Birc) Send(msg config.Message) (string, error) {
 		}
 	}
 
+	// A new message gets a local ID for the gateway, linked to the server's msgid
+	// when its echo comes back (see msgids.go).
+	var localID string
+	if msg.ID == "" {
+		localID = newMsgID()
+	}
+
 	// TODO: Implement ircv3 draft/multiline capabilities.
 	// b.MessageLength will still correspond to the LINELEN token from RPL_ISUPPORT, which still defaults to 512,
 	// even when draft/multiline is enabled.  We'll also need to handle max-bytes and max-lines values for multiline
@@ -242,22 +254,83 @@ func (b *Birc) Send(msg config.Message) (string, error) {
 		for i := range msgLines {
 			if len(b.Local) >= b.MessageQueue {
 				b.Log.Debugf("flooding, dropping message (queue at %d)", len(b.Local))
-				return "", nil
+				return localID, nil
 			}
 
 			msg.Text = msgLines[i]
 
-			b.Local <- msg
+			if i == 0 {
+				b.Local <- withLocalID(msg, localID)
+			} else {
+				b.Local <- msg
+			}
 		}
 	} else { // Not splitting messages.  Hopefully girc does it, or else the server might silently drop it
 		if len(msg.Text)+prefix > (b.maxLen + defaultMaxPrefix) {
 			b.Log.Warn("Warning: Large message possibly dropped instead of sent")
 		}
 
-		b.Local <- msg
+		b.Local <- withLocalID(msg, localID)
 	}
-	// TODO: support for ircv3 msgid's
-	return "", nil
+
+	return localID, nil
+}
+
+// withLocalID returns a copy of msg marked as the first line of a message, with its
+// local ID ("" for an edit), without changing msg.Extra.
+func withLocalID(msg config.Message, localID string) config.Message {
+	extra := make(map[string][]any, len(msg.Extra)+1)
+	maps.Copy(extra, msg.Extra)
+	extra[localIDExtra] = []any{localID}
+	msg.Extra = extra
+
+	return msg
+}
+
+// isFirstLine reports whether withLocalID marked msg.
+func isFirstLine(msg config.Message) bool {
+	_, ok := msg.Extra[localIDExtra]
+
+	return ok
+}
+
+// localIDOf returns the local ID withLocalID put on msg, if any.
+func localIDOf(msg config.Message) string {
+	if values := msg.Extra[localIDExtra]; len(values) > 0 {
+		if id, ok := values[0].(string); ok {
+			return id
+		}
+	}
+
+	return ""
+}
+
+// messageTags returns the IRCv3 tag prefix for an edit or reply, or "" when the server
+// has no message-tags or the message it refers to has no server msgid.
+func (b *Birc) messageTags(msg config.Message) string {
+	if !b.i.HasCapability("message-tags") {
+		return ""
+	}
+
+	var tags []string
+
+	if msg.ID != "" {
+		if id, ok := b.ids.toServer(msg.ID); ok {
+			tags = append(tags, "+draft/edit="+escapeTagValue(id))
+		}
+	}
+
+	if msg.ParentValid() {
+		if id, ok := b.ids.toServer(msg.ParentID); ok {
+			tags = append(tags, "+reply="+escapeTagValue(id))
+		}
+	}
+
+	if len(tags) == 0 {
+		return ""
+	}
+
+	return "@" + strings.Join(tags, ";") + " "
 }
 
 func (b *Birc) doJoin() {
@@ -393,17 +466,29 @@ func (b *Birc) doSend() {
 			}
 		}
 
-		var cmdline string
+		command, text := girc.PRIVMSG, username+msg.Text
 		switch msg.Event {
 		case config.EventUserAction:
-			cmdline = fmt.Sprintf("PRIVMSG %s :\x01ACTION %s\x01", msg.Channel, username+msg.Text)
+			text = "\x01ACTION " + text + "\x01"
 			b.Log.Debugf("Sending action to channel %s", msg.Channel)
 		case config.EventNoticeIRC:
-			cmdline = fmt.Sprintf("NOTICE %s :%s", msg.Channel, username+msg.Text)
+			command = girc.NOTICE
 			b.Log.Debugf("Sending notice to channel %s", msg.Channel)
 		default:
-			cmdline = fmt.Sprintf("PRIVMSG %s :%s", msg.Channel, username+msg.Text)
 			b.Log.Debugf("Sending to channel %s", msg.Channel)
+		}
+
+		// Only the first line of a split message carries the edit and reply tags.
+		var tags string
+		if isFirstLine(msg) {
+			tags = b.messageTags(msg)
+		}
+
+		cmdline := fmt.Sprintf("%s%s %s :%s", tags, command, msg.Channel, text)
+
+		// Record the line before sending it, as its echo can come back at once.
+		if b.i.HasCapability("echo-message") {
+			b.ids.sent(msg.Channel, text, localIDOf(msg))
 		}
 
 		if !b.GetBool("MessageSplit") {
@@ -606,20 +691,22 @@ func (b *Birc) skipPrivMsg(event girc.Event) bool {
 	if event.Command == "NOTICE" && len(event.Params) != 2 {
 		return true
 	}
+
 	// don't forward queries to the bot
 	if event.Params[0] == b.Nick {
 		return true
 	}
+
 	// don't forward message from ourself
-	if event.Source != nil {
-		if event.Source.Name == b.Nick {
-			return true
-		}
+	if event.Source != nil && event.Source.Name == b.Nick {
+		return true
 	}
+
 	// don't forward messages we sent via RELAYMSG
 	if relayedNick, ok := event.Tags.Get("draft/relaymsg"); ok && relayedNick == b.Nick {
 		return true
 	}
+
 	// This is the old name of the cap sent in spoofed messages; I've kept this in
 	// for compatibility reasons
 	if relayedNick, ok := event.Tags.Get("relaymsg"); ok && relayedNick == b.Nick {

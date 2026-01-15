@@ -620,6 +620,51 @@ func (b *Birc) handleOtherAuth(client *girc.Client, event girc.Event) {
 	}
 }
 
+// firstTag returns the value of the first of names present in tags.
+func firstTag(tags girc.Tags, names ...string) (string, bool) {
+	for _, name := range names {
+		if value, ok := tags.Get(name); ok && value != "" {
+			return value, true
+		}
+	}
+
+	return "", false
+}
+
+// applyMessageTags sets the display name, ID, edit target and reply parent of a
+// received message from its IRCv3 tags.
+func (b *Birc) applyMessageTags(rmsg *config.Message, event girc.Event) {
+	if displayName, ok := firstTag(event.Tags, "+draft/display-name", "draft/display-name"); ok {
+		rmsg.Username = displayName
+	}
+
+	msgID, _ := event.Tags.Get(tagMsgID)
+	b.ids.received(msgID)
+
+	if editID, ok := firstTag(event.Tags, "+draft/edit", "draft/edit"); ok {
+		rmsg.ID = b.ids.toGateway(editID)
+	} else if msgID != "" {
+		rmsg.ID = msgID
+	}
+
+	if replyID, ok := firstTag(event.Tags, "+reply", "+draft/reply", "draft/reply"); ok {
+		rmsg.ParentID = b.ids.toGateway(replyID)
+	}
+}
+
+// handleEcho matches our own messages, which girc only passes to ALL_EVENTS
+// handlers, to the msgids the server gave them.
+func (b *Birc) handleEcho(client *girc.Client, event girc.Event) {
+	defer b.ircHandlePanic()
+
+	if !event.Echo || len(event.Params) < 2 {
+		return
+	}
+
+	msgID, _ := event.Tags.Get(tagMsgID)
+	b.ids.echoed(event.Params[0], event.Last(), msgID)
+}
+
 func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 	if b.skipPrivMsg(event) {
 		return
@@ -631,6 +676,8 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 		Account:  b.Account,
 		UserID:   event.Source.Ident + "@" + event.Source.Host,
 	}
+
+	b.applyMessageTags(&rmsg, event)
 
 	b.Log.Debugf("== Receiving PRIVMSG: %s %s %#v", event.Source.Name, event.Last(), event)
 
