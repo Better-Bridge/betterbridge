@@ -106,6 +106,24 @@ func (b *Birc) handleFiles(msg *config.Message) bool {
 	return true
 }
 
+func (b *Birc) handleCap(client *girc.Client, event girc.Event) {
+	defer b.ircHandlePanic()
+
+	if len(event.Params) < 2 {
+		return
+	}
+
+	subCommand := event.Params[1] // ACK or NAK
+	capList := event.Last()       // The list of capabilities
+
+	switch subCommand {
+	case "ACK":
+		b.Log.Infof("IRC capabilities GRANTED: %s", capList)
+	case "NAK":
+		b.Log.Warnf("IRC capabilities REJECTED: %s", capList)
+	}
+}
+
 func (b *Birc) handleInvite(client *girc.Client, event girc.Event) {
 	defer b.ircHandlePanic()
 
@@ -455,7 +473,18 @@ func (b *Birc) handleISupportCM(client *girc.Client, event girc.Event) {
 	}
 }
 
-func (b *Birc) handleNewConnection(client *girc.Client, event girc.Event) {
+func (b *Birc) handleConnected(client *girc.Client, event girc.Event) {
+	// Check if we have support for message-tags so we can try msgid, +draft/display-name, +draft/reply, +draft/edit, +draft/client
+	// We also include draft/message-tags-0.2 for older/experimental servers (like Oragono/Ergo)
+	b.Log.Debug("Requesting message-tags capability")
+
+	err := client.Cmd.SendRaw("CAP REQ :message-tags draft/message-tags-0.2 echo-message")
+	if err != nil {
+		b.Log.Errorf("Failed to request capabilities: %v", err)
+	}
+}
+
+func (b *Birc) handleWelcome(client *girc.Client, event girc.Event) {
 	b.Log.Debug("Registering callbacks")
 	i := b.i
 	b.Nick = event.Params[0]
@@ -496,6 +525,7 @@ func (b *Birc) handleNewConnection(client *girc.Client, event girc.Event) {
 	// i.Handlers.Add(girc.CAP, b.handleCapMsgid) // TODO: add this later
 	// i.Handlers.Add(girc.CAP, b.handleCapMultiline) // TODO: add this later
 	i.Handlers.Add(girc.CAP, b.handleCapRelay) // autodetect the separator character for relaymsg
+	i.Handlers.Add(girc.CAP, b.handleCap)      // log granted and rejected capabilities
 
 	// see https://ircv3.net/specs/extensions/standard-replies
 	i.Handlers.Add("FAIL", b.handleErrorCM)    // for Casemapping or SanitizeNick errors

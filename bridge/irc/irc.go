@@ -124,7 +124,8 @@ func (b *Birc) Connect() error {
 	}
 
 	// TODO: Rework these so that any of the ones which sleep() don't step on each other when backgrounded.
-	i.Handlers.Add(girc.RPL_WELCOME, b.handleNewConnection)
+	i.Handlers.Add(girc.CONNECTED, b.handleConnected)
+	i.Handlers.Add(girc.RPL_WELCOME, b.handleWelcome)
 	i.Handlers.Add(girc.RPL_ENDOFMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ERR_NOMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ALL_EVENTS, b.handleOther)
