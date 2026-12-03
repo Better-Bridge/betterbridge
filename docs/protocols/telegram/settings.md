@@ -6,7 +6,8 @@
 ## ApiHash
 
 The "App api_hash" of your Telegram API credentials. MTProto needs them even for bots.
-See [README.md](README.md#how-to-get-the-api-id-and-hash) to get them. Keep it secret.
+See [README.md](README.md#how-to-get-the-api-id-and-hash) to get them. The credentials are
+tied to the account that created them and can't be regenerated: never share them.
 
 - Setting: **REQUIRED**
 - Format: *string*
