@@ -120,6 +120,10 @@ Maybe adding it as an administrator directly works. Adding it from the mobile ap
   of its Telegram messages is deleted.
 - The bot must be an admin of the chat to see reactions, and can show only one reaction
   per message.
+- When Telegram asks the bot to slow down (a flood wait, or slow mode in the chat), the
+  bridge waits and tries again, for up to 10 seconds per message. If Telegram asks for a
+  longer wait, that message isn't bridged, and matterbridge logs a warning. The wait holds
+  up the other bridges too, as matterbridge sends messages one at a time.
 
 ### Matterbridge is not relaying messages from Telegram
 
