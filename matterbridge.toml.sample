@@ -1032,9 +1032,9 @@ QuoteFormat="{MESSAGE} (re @{QUOTENICK}: {QUOTEMESSAGE})"
 Token="123456789:Yourtokenhere"
 
 #API credentials, which MTProto needs even for bots: "App api_id" and "App api_hash".
-#Log in at https://my.telegram.org with any Telegram account, open "API development tools"
+#Log in at https://my.telegram.org with your Telegram account, open "API development tools"
 #and create an application. matterbridge only logs in as the bot, never as that account.
-#Keep the hash secret, like the token.
+#The credentials are tied to that account and can't be regenerated: never share them.
 #REQUIRED
 ApiID=1234567
 ApiHash="0123456789abcdef0123456789abcdef"

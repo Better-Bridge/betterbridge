@@ -57,7 +57,7 @@ Now add this newly created bot to the Telegram chat you're trying to bridge.
 ### 2. Get API credentials
 
 matterbridge talks to Telegram over MTProto, which needs API credentials as well as the
-bot token. Log in at <https://my.telegram.org> with any Telegram account, open "API
+bot token. Log in at <https://my.telegram.org> with your Telegram account, open "API
 development tools" and create an application. Note its "App api_id" and "App api_hash".
 matterbridge only logs in as the bot, never as that account.
 

@@ -55,13 +55,22 @@ See [account.md](account.md)
 
 MTProto needs API credentials for every connection, even for a bot:
 
-1. Log in at <https://my.telegram.org> with any Telegram account's phone number.
+1. Log in at <https://my.telegram.org> with your Telegram account's phone number.
 2. Open "API development tools" and create an application. The name and short name can be
    anything.
 3. Put "App api_id" in `ApiID` and "App api_hash" in `ApiHash`.
 
 The account is only used to create the credentials: matterbridge logs in as the bot, never
-as that account. Keep the hash secret, like the token.
+as that account.
+
+The credentials are tied to the account that created them, and they can't be regenerated:
+unlike a bot token, a leaked hash can't be replaced, and misuse is traced to that account.
+Never share them, and use credentials created with your own account.
+
+[gotd's notes on not getting banned](https://github.com/gotd/td/blob/main/.github/SUPPORT.md#how-to-not-get-banned)
+are mostly about logging in to user accounts (phone numbers) with unofficial clients, such
+as the observation of new logins and the advice on rate limiting. matterbridge only logs in
+as a bot, so those parts don't apply. The part about the API ID and hash above does.
 
 ### What is the session file?
 
