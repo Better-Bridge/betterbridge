@@ -208,7 +208,8 @@ func (b *Btelegram) setUpClient(s settings) error {
 	options.UpdateHandler = telegram.UpdateHandlerFunc(func(ctx context.Context, u tg.UpdatesClass) error {
 		return b.gaps.Handle(ctx, u)
 	})
-	options.Middlewares = []telegram.Middleware{hook.UpdateHook(b.handleResultUpdates)}
+	// The flood waiter is inside the update hook, so the hook sees the retried call's result.
+	options.Middlewares = []telegram.Middleware{hook.UpdateHook(b.handleResultUpdates), newFloodWaiter(b.Log)}
 	options.Logger = logger
 
 	b.client = telegram.NewClient(s.apiID, s.apiHash, options)
