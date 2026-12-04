@@ -538,20 +538,7 @@ func (b *Bslack) handleAttachments(msg *slack.Msg, rmsg *config.Message) {
 
 	// See if we have some text in the attachments.
 	if rmsg.Text == "" {
-		for i, attach := range msg.Attachments {
-			if attach.Text != "" {
-				if attach.Title != "" {
-					rmsg.Text = getMessageTitle(&msg.Attachments[i])
-				}
-
-				rmsg.Text += attach.Text
-				if attach.Footer != "" {
-					rmsg.Text += "\n\n" + attach.Footer
-				}
-			} else {
-				rmsg.Text = attach.Fallback
-			}
-		}
+		rmsg.Text = attachmentsText(msg.Attachments)
 	}
 
 	// Save the attachments, so that we can send them to other slack (compatible) bridges.
@@ -569,6 +556,30 @@ func (b *Bslack) handleAttachments(msg *slack.Msg, rmsg *config.Message) {
 			b.Log.Errorf("Could not download incoming file: %#v", err)
 		}
 	}
+}
+
+// attachmentsText returns the text of a message from its attachments: their title,
+// text and footer, or their fallback when they have no text.
+func attachmentsText(attachments []slack.Attachment) string {
+	var text string
+
+	for i, attach := range attachments {
+		if attach.Text == "" {
+			text = attach.Fallback
+			continue
+		}
+
+		if attach.Title != "" {
+			text = getMessageTitle(&attachments[i])
+		}
+
+		text += attach.Text
+		if attach.Footer != "" {
+			text += "\n\n" + attach.Footer
+		}
+	}
+
+	return text
 }
 
 func (b *Bslack) handleTypingEvent(ev *slack.UserTypingEvent) (*config.Message, error) {

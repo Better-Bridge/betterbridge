@@ -290,51 +290,14 @@ func (b *Bslack) sendWebhook(msg config.Message) error {
 	}
 
 	if msg.Extra != nil {
-		// This sends a message only if we received a config.EVENT_FILE_FAILURE_SIZE.
-		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
-			iconURL := config.GetIconURL(&rmsg, b.GetString(iconURLConfig))
-
-			matterMessage := matterhook.OMessage{
-				IconURL:  iconURL,
-				Channel:  msg.Channel,
-				UserName: rmsg.Username,
-				Text:     rmsg.Text,
-			}
-
-			err := b.mh.Send(matterMessage)
-			if err != nil {
-				b.Log.Errorf("Failed to send message: %v", err)
-			}
-		}
-
-		// Webhook doesn't support file uploads, so we add the URL manually.
-		for _, f := range msg.Extra["file"] {
-			fi, ok := f.(config.FileInfo)
-			if !ok {
-				b.Log.Errorf("Received a file with unexpected content: %#v", f)
-				continue
-			}
-
-			if fi.URL != "" {
-				msg.Text += " " + fi.URL
-			}
-		}
-	}
-
-	// If we have native slack_attachments add them.
-	var attachs []slack.Attachment
-
-	for _, attach := range msg.Extra[sSlackAttachment] {
-		if a, isAttach := attach.([]slack.Attachment); isAttach {
-			attachs = append(attachs, a...)
-		}
+		b.sendWebhookExtra(&msg)
 	}
 
 	iconURL := config.GetIconURL(&msg, b.GetString(iconURLConfig))
 
 	matterMessage := matterhook.OMessage{
 		IconURL:     iconURL,
-		Attachments: attachs,
+		Attachments: slackAttachments(&msg),
 		Channel:     msg.Channel,
 		UserName:    msg.Username,
 		Text:        msg.Text,
@@ -350,6 +313,52 @@ func (b *Bslack) sendWebhook(msg config.Message) error {
 	}
 
 	return nil
+}
+
+// sendWebhookExtra sends the notices for msg's extras, and adds the URLs of its files to
+// its text, as webhooks can't upload files.
+func (b *Bslack) sendWebhookExtra(msg *config.Message) {
+	// This sends a message only if we received a config.EVENT_FILE_FAILURE_SIZE.
+	for _, rmsg := range helper.HandleExtra(msg, b.General) {
+		iconURL := config.GetIconURL(&rmsg, b.GetString(iconURLConfig))
+
+		matterMessage := matterhook.OMessage{
+			IconURL:  iconURL,
+			Channel:  msg.Channel,
+			UserName: rmsg.Username,
+			Text:     rmsg.Text,
+		}
+
+		err := b.mh.Send(matterMessage)
+		if err != nil {
+			b.Log.Errorf("Failed to send message: %v", err)
+		}
+	}
+
+	for _, f := range msg.Extra["file"] {
+		fi, ok := f.(config.FileInfo)
+		if !ok {
+			b.Log.Errorf("Received a file with unexpected content: %#v", f)
+			continue
+		}
+
+		if fi.URL != "" {
+			msg.Text += " " + fi.URL
+		}
+	}
+}
+
+// slackAttachments returns the native Slack attachments that came with msg.
+func slackAttachments(msg *config.Message) []slack.Attachment {
+	var attachs []slack.Attachment
+
+	for _, attach := range msg.Extra[sSlackAttachment] {
+		if a, isAttach := attach.([]slack.Attachment); isAttach {
+			attachs = append(attachs, a...)
+		}
+	}
+
+	return attachs
 }
 
 func (b *Bslack) sendAPI(msg config.Message) (string, error) {

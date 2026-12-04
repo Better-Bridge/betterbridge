@@ -14,26 +14,63 @@ import (
 
 const minimumRefreshInterval = 10 * time.Second
 
+// refresher lets one refresh of a list from Slack run at a time, and at most once per
+// minimumRefreshInterval unless the caller waits for it.
+type refresher struct {
+	refreshInProgress bool
+	earliestRefresh   time.Time
+	refreshMutex      sync.Mutex
+}
+
+// startRefresh reports whether a refresh should run now and then marks it as running.
+// Without wait, a refresh that runs or ran recently is skipped; with wait, it waits for
+// a running one to finish.
+func (r *refresher) startRefresh(wait bool) bool {
+	r.refreshMutex.Lock()
+	defer r.refreshMutex.Unlock()
+
+	if !wait && (time.Now().Before(r.earliestRefresh) || r.refreshInProgress) {
+		return false
+	}
+
+	for r.refreshInProgress {
+		r.refreshMutex.Unlock()
+		time.Sleep(time.Second)
+		r.refreshMutex.Lock()
+	}
+
+	r.refreshInProgress = true
+
+	return true
+}
+
+// finishRefresh marks the refresh as done and holds off the next one.
+func (r *refresher) finishRefresh() {
+	r.refreshMutex.Lock()
+	defer r.refreshMutex.Unlock()
+
+	r.earliestRefresh = time.Now().Add(minimumRefreshInterval)
+	r.refreshInProgress = false
+}
+
 type users struct {
+	refresher
+
 	log *logrus.Entry
 	sc  *slack.Client
 
 	users           map[string]*slack.User
 	usersMutex      sync.RWMutex
 	usersSyncPoints map[string]chan struct{}
-
-	refreshInProgress bool
-	earliestRefresh   time.Time
-	refreshMutex      sync.Mutex
 }
 
 func newUserManager(log *logrus.Entry, sc *slack.Client) *users {
 	return &users{
+		refresher:       refresher{earliestRefresh: time.Now()},
 		log:             log,
 		sc:              sc,
 		users:           make(map[string]*slack.User),
 		usersSyncPoints: make(map[string]chan struct{}),
-		earliestRefresh: time.Now(),
 	}
 }
 
@@ -130,23 +167,26 @@ func (b *users) invalidateUser(userID string) {
 }
 
 func (b *users) populateUsers(wait bool) {
-	b.refreshMutex.Lock()
-	if !wait && (time.Now().Before(b.earliestRefresh) || b.refreshInProgress) {
+	if !b.startRefresh(wait) {
 		b.log.Debugf("Not refreshing user list as it was done less than %v ago.", minimumRefreshInterval)
-		b.refreshMutex.Unlock()
-
 		return
 	}
 
-	for b.refreshInProgress {
-		b.refreshMutex.Unlock()
-		time.Sleep(time.Second)
-		b.refreshMutex.Lock()
+	newUsers, err := b.fetchUsers()
+	if err != nil {
+		b.log.Errorf("Could not retrieve users: %#v", err)
+		return
 	}
 
-	b.refreshInProgress = true
-	b.refreshMutex.Unlock()
+	b.usersMutex.Lock()
+	b.users = newUsers
+	b.usersMutex.Unlock()
 
+	b.finishRefresh()
+}
+
+// fetchUsers fetches the users from Slack, page by page, up to a limit for large teams.
+func (b *users) fetchUsers() (map[string]*slack.User, error) {
 	newUsers := map[string]*slack.User{}
 	pagination := b.sc.GetUsersPaginated(slack.GetUsersOptionLimit(200))
 	count := 0
@@ -165,8 +205,7 @@ func (b *users) populateUsers(wait bool) {
 
 			err = handleRateLimit(b.log, err)
 			if err != nil {
-				b.log.Errorf("Could not retrieve users: %#v", err)
-				return
+				return nil, err
 			}
 
 			continue
@@ -186,19 +225,12 @@ func (b *users) populateUsers(wait bool) {
 		}
 	}
 
-	b.usersMutex.Lock()
-	defer b.usersMutex.Unlock()
-
-	b.users = newUsers
-
-	b.refreshMutex.Lock()
-	defer b.refreshMutex.Unlock()
-
-	b.earliestRefresh = time.Now().Add(minimumRefreshInterval)
-	b.refreshInProgress = false
+	return newUsers, nil
 }
 
 type channels struct {
+	refresher
+
 	log *logrus.Entry
 	sc  *slack.Client
 
@@ -208,19 +240,15 @@ type channels struct {
 
 	channelMembers      map[string][]string
 	channelMembersMutex sync.RWMutex
-
-	refreshInProgress bool
-	earliestRefresh   time.Time
-	refreshMutex      sync.Mutex
 }
 
 func newChannelManager(log *logrus.Entry, sc *slack.Client) *channels {
 	return &channels{
-		log:             log,
-		sc:              sc,
-		channelsByID:    make(map[string]*slack.Channel),
-		channelsByName:  make(map[string]*slack.Channel),
-		earliestRefresh: time.Now(),
+		refresher:      refresher{earliestRefresh: time.Now()},
+		log:            log,
+		sc:             sc,
+		channelsByID:   make(map[string]*slack.Channel),
+		channelsByName: make(map[string]*slack.Channel),
 	}
 }
 
@@ -297,26 +325,35 @@ func (b *channels) registerChannel(channel slack.Channel) {
 }
 
 func (b *channels) populateChannels(wait bool) {
-	b.refreshMutex.Lock()
-	if !wait && (time.Now().Before(b.earliestRefresh) || b.refreshInProgress) {
+	if !b.startRefresh(wait) {
 		b.log.Debugf("Not refreshing channel list as it was done less than %v seconds ago.", minimumRefreshInterval)
-		b.refreshMutex.Unlock()
-
 		return
 	}
 
-	for b.refreshInProgress {
-		b.refreshMutex.Unlock()
-		time.Sleep(time.Second)
-		b.refreshMutex.Lock()
+	newChannelsByID, newChannelsByName, err := b.fetchChannels()
+	if err != nil {
+		b.log.Errorf("Could not retrieve channels: %#v", err)
+		return
 	}
 
-	b.refreshInProgress = true
-	b.refreshMutex.Unlock()
+	b.channelsMutex.Lock()
+	b.channelsByID = newChannelsByID
+	b.channelsByName = newChannelsByName
+	b.channelsMutex.Unlock()
 
+	// Channel members are not fetched for now, see fetchChannels.
+	b.channelMembersMutex.Lock()
+	b.channelMembers = make(map[string][]string)
+	b.channelMembersMutex.Unlock()
+
+	b.finishRefresh()
+}
+
+// fetchChannels fetches the public and private channels from Slack, page by page, by ID
+// and by name.
+func (b *channels) fetchChannels() (map[string]*slack.Channel, map[string]*slack.Channel, error) {
 	newChannelsByID := map[string]*slack.Channel{}
 	newChannelsByName := map[string]*slack.Channel{}
-	newChannelMembers := make(map[string][]string)
 
 	// We only retrieve public and private channels, not IMs
 	// and MPIMs as those do not have a channel name.
@@ -330,8 +367,7 @@ func (b *channels) populateChannels(wait bool) {
 		if err != nil {
 			err = handleRateLimit(b.log, err)
 			if err != nil {
-				b.log.Errorf("Could not retrieve channels: %#v", err)
-				return
+				return nil, nil, err
 			}
 
 			continue
@@ -362,20 +398,5 @@ func (b *channels) populateChannels(wait bool) {
 		queryParams.Cursor = nextCursor
 	}
 
-	b.channelsMutex.Lock()
-	defer b.channelsMutex.Unlock()
-
-	b.channelsByID = newChannelsByID
-	b.channelsByName = newChannelsByName
-
-	b.channelMembersMutex.Lock()
-	defer b.channelMembersMutex.Unlock()
-
-	b.channelMembers = newChannelMembers
-
-	b.refreshMutex.Lock()
-	defer b.refreshMutex.Unlock()
-
-	b.earliestRefresh = time.Now().Add(minimumRefreshInterval)
-	b.refreshInProgress = false
+	return newChannelsByID, newChannelsByName, nil
 }
