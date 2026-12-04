@@ -3,7 +3,9 @@
 <!-- TODO: check betterbridge.toml.sample and see whether this is accurate.
 ive seen some settings from there undocumented for various protocols -->
 
-On this page you will find information about global betterbridge settings. Most of these settings can be applied to specific gateways, and those marked **GENERAL** can be placed in the `[general]` configuration dictionary for setting it across all gateways.
+On this page you will find information about global betterbridge settings. Most of these settings can be applied to
+specific gateways, and those marked **GENERAL** can be placed in the `[general]` configuration dictionary for setting it
+across all gateways.
 
 > [!TIP]
 > Settings specific to a certain protocol can be found in the corresponding folder in the
@@ -142,7 +144,9 @@ The string "{PROTOCOL}" (case sensitive) will be replaced by the protocol used b
 The string "{GATEWAY}" (case sensitive) will be replaced by the origin gateway name that is replicating the message. \
 The string "{CHANNEL}" (case sensitive) will be replaced by the origin channel name used by the bridge. \
 The string "{TENGO}" (case sensitive) will be replaced by the output of the RemoteNickFormat script under `[tengo]` \
-The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the nick, so the irc user with the same nick won't get pinged. See <https://github.com/42wim/matterbridge/issues/175> for more information
+The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the
+nick, so the irc user with the same nick won't get pinged. See <https://github.com/42wim/matterbridge/issues/175> for
+more information
 
 Setting: OPTIONAL, RELOADABLE, GENERAL, ALL \
 Format: string \
@@ -220,7 +224,9 @@ Example: enable it
 
 ### UseLocalAvatar
 
-UseLocalAvatar specifies source bridges for which an avatar should be 'guessed' when an incoming message has no avatar. This works by comparing the username of the message to an existing Discord user, and using the avatar of the Discord user. (Substitute "Discord" with another platform, if used on another platform.)
+UseLocalAvatar specifies source bridges for which an avatar should be 'guessed' when an incoming message has no avatar.
+This works by comparing the username of the message to an existing Discord user, and using the avatar of the Discord
+user. (Substitute "Discord" with another platform, if used on another platform.)
 
 On Discord, this only works if `WebhookURL` is set (AND the message has no avatar).
 
@@ -272,7 +278,9 @@ Example: do not upload html and htm extension
 
 ### MediaDownloadPath
 
-MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if betterbridge has write access to the directory your webserver is serving. [More information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
+MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if betterbridge has
+write access to the directory your webserver is serving. [More
+information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: string \

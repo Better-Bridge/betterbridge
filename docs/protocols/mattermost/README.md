@@ -57,4 +57,5 @@ Also look at the ```RemoteNickFormat``` setting.
 
 ### Session expire
 
-Use personal access tokens [that don't expire](https://docs.mattermost.com/developer/personal-access-tokens.html), or [increase the session timeout](https://forum.mattermost.org/t/solved-removing-the-session-timeout/3033).
+Use personal access tokens [that don't expire](https://docs.mattermost.com/developer/personal-access-tokens.html), or
+[increase the session timeout](https://forum.mattermost.org/t/solved-removing-the-session-timeout/3033).

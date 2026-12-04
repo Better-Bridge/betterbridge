@@ -1,7 +1,8 @@
 # Mattermost settings
 
 > [!TIP]
-> This page contains the details about mattermost settings. More general information about mattermost support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about mattermost settings. More general information about mattermost support in
+> betterbridge can be found in [README.md](README.md).
 
 ## Login
 
@@ -197,7 +198,10 @@ How many nicks to list per row for formatters that support this.
 
 ## PrefixMessagesWithNick
 
-Whether to prefix messages from other bridges to mattermost with the sender's nick. Useful if username overrides for incoming webhooks isn't enabled on the mattermost server. If you set PrefixMessagesWithNick to true, each message from bridge to Mattermost will by default be prefixed by "bridge-" + nick. You can, however, modify how the messages appear, by setting (and modifying) RemoteNickFormat.
+Whether to prefix messages from other bridges to mattermost with the sender's nick. Useful if username overrides for
+incoming webhooks isn't enabled on the mattermost server. If you set PrefixMessagesWithNick to true, each message from
+bridge to Mattermost will by default be prefixed by "bridge-" + nick. You can, however, modify how the messages appear,
+by setting (and modifying) RemoteNickFormat.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*

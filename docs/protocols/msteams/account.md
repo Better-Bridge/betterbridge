@@ -61,8 +61,10 @@ Click on `New Registration` (top)
 
 - Choose `graph API`
 - Choose `delegated permissions`
-- Add `Group.Read.All`, `Group.ReadWrite.All` and `User.Read`. These permissions are needed for sending/reading chat messages in a channel.
-- Add `Files.Read`, `Files.Read.All`, `Sites.Read.All`. These permissions are needed for reading the file attachments in messages.
+- Add `Group.Read.All`, `Group.ReadWrite.All` and `User.Read`. These permissions are needed for sending/reading chat
+  messages in a channel.
+- Add `Files.Read`, `Files.Read.All`, `Sites.Read.All`. These permissions are needed for reading the file attachments in
+  messages.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424310-b4483a80-2690-11ea-8c28-051694f2972a.png)
 
@@ -151,7 +153,8 @@ The groupId is the TeamID you need to configure betterbridge.
 
 Next you have to decide which channel you want to bridge with for example mattermost.
 
-In our setup we have the team `betterbridge` with 2 channels `General` (a default channel for every team) and `newchannel` one I created.
+In our setup we have the team `betterbridge` with 2 channels `General` (a default channel for every team) and
+`newchannel` one I created.
 
 You'll find the channel ID in the URL in the `threadId=`: **`19:82abcxxxxxxxxx@thread.skype`**
 
@@ -203,7 +206,8 @@ PrefixMessagesWithNick=true
 
 ### Configure bridging channels
 
-If you want to bridge the `testing` channel in mattermost with the `general` channel in msteams the configuration will look like this:
+If you want to bridge the `testing` channel in mattermost with the `general` channel in msteams the configuration will
+look like this:
 
 ```toml
 [[gateway]]
@@ -219,7 +223,8 @@ account="msteams.teams"
 channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 ```
 
-The strange channel **`19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype`** can be found in this documentation at the **ChannelID** header above.
+The strange channel **`19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype`** can be found in this documentation at the
+**ChannelID** header above.
 
 ### Once again the complete configuration
 
@@ -257,7 +262,8 @@ channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 
 Now you can start betterbridge by running `betterbridge -conf betterbridge.toml`
 
-The first time you start betterbridge it'll ask you to authenticate the app on behalf of you. You can do this from your own account or use a specific bot account for it.
+The first time you start betterbridge it'll ask you to authenticate the app on behalf of you. You can do this from your
+own account or use a specific bot account for it.
 
 Betterbridge can only read/send to the channels the account is in
 
@@ -270,7 +276,8 @@ Go to the URL as specified and enter the code.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424412-8b747500-2691-11ea-92ee-294e82a1fdf1.png)
 
-You'll now get a popup to consent, this is everything that betterbridge has access to. For now it'll only use read all groups and read and write all groups to read and send messages.
+You'll now get a popup to consent, this is everything that betterbridge has access to. For now it'll only use read all
+groups and read and write all groups to read and send messages.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424430-b5c63280-2691-11ea-8aa9-ababae5b7a6a.png)
 
@@ -280,7 +287,9 @@ Afterwards you should see this window
 
 And betterbridge will continue to start-up
 
-Betterbridge by default will write a sessionfile containing tokens to the directory where betterbridge is running. It'll be a file called `msteams_session.json`. This files contains the necessary credentials so that betterbridge can restart/renew without asking the device login again.
+Betterbridge by default will write a sessionfile containing tokens to the directory where betterbridge is running. It'll
+be a file called `msteams_session.json`. This files contains the necessary credentials so that betterbridge can
+restart/renew without asking the device login again.
 
 Be sure to keep this file secure!
 

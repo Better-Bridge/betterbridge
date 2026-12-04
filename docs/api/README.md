@@ -20,7 +20,8 @@ The API will listen on localhost port 4242.
 
 This is based on the example in <https://github.com/42wim/matterbridge/wiki/How-to-create-your-config>
 
-We first add the API account configuration to this example, this makes the API listen on localhost port 4242 with a buffer of 1000 messages and the nicks we receive will look like "{nick}".
+We first add the API account configuration to this example, this makes the API listen on localhost port 4242 with a
+buffer of 1000 messages and the nicks we receive will look like "{nick}".
 
 ```toml
 [api.myapi]
@@ -29,7 +30,8 @@ Buffer=1000
 RemoteNickFormat="{NICK}"
 ```
 
-Next we add the API gateway configuration, this make sure that we receive the messages from the other bridges and we can sent them.
+Next we add the API gateway configuration, this make sure that we receive the messages from the other bridges and we can
+sent them.
 
 ```toml
 [[gateway.inout]]
@@ -90,7 +92,8 @@ curl http://localhost:4242/api/messages
 ]
 ```
 
-After we got this message (and we didn't type anything else), the buffer will be empty and doing a curl will now give an empty result
+After we got this message (and we didn't type anything else), the buffer will be empty and doing a curl will now give an
+empty result
 
 ```bash
 curl http://localhost:4242/api/messages

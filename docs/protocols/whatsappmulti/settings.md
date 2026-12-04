@@ -1,7 +1,8 @@
 # WhatsApp settings
 
 > [!TIP]
-> This page contains the details about whatsapp settings. More general information about whatsapp support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about whatsapp settings. More general information about whatsapp support in
+> betterbridge can be found in [README.md](README.md).
 
 ## Number
 

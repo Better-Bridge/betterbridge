@@ -1,6 +1,7 @@
 # Supported protocols
 
-Betterbridge supports many protocols, although not all of them support all features. Here's a list of officially-maintained and 3rd-party-maintained networks for betterbridge.
+Betterbridge supports many protocols, although not all of them support all features. Here's a list of
+officially-maintained and 3rd-party-maintained networks for betterbridge.
 
 Please let us know if you are able to regularly test and maybe maintain a specific protocol, by opening an [issue](https://github.com/Better-Bridge/betterbridge/issues).
 
@@ -22,7 +23,8 @@ Please let us know if you are able to regularly test and maybe maintain a specif
   - Betterbridge docs:
     - [xmpp docs](xmpp/)
     - [xmpp settings](xmpp/settings.md)
-  - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as `Muc` for the corresponding xmpp account)
+  - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as
+    `Muc` for the corresponding xmpp account)
 - [Mastodon](https://joinmastodon.org/)
   - Betterbridge docs:
     - [mastodon docs](mastodon/)
@@ -74,7 +76,8 @@ Please let us know if you are able to regularly test and maybe maintain a specif
     - [telegram settings](telegram/settings.md)
   - Channel format:
     - for channels/groups: `-channel_id` where `channel_id` is a large number (see FAQ)
-    - for forum topics (sub-groups): `-100channel_id/topic_id` (see FAQ), except the first `General` topic which is `-100channel_id` (**not** `-100channel_id/1`)
+    - for forum topics (sub-groups): `-100channel_id/topic_id` (see FAQ), except the first `General` topic which is
+      `-100channel_id` (**not** `-100channel_id/1`)
 - [Twitch](https://twitch.tv) (no active maintainer)
   - Betterbridge [twitch docs](twitch/)
   - Channel format: `#channel_name` (it's all lowercase, and don't forget the leading `#`)
@@ -87,12 +90,14 @@ Please let us know if you are able to regularly test and maybe maintain a specif
     - [whatsapp settings](whatsappmulti/settings.md)
   - Channel format:
     - by JID: `channel_id@g.us` (if `Channel=""`, betterbridge will list all channels known to the bot)
-    - by name: `channel_name` (**not recommended**, and betterbridge will warn you against it because group names can change over time)
+    - by name: `channel_name` (**not recommended**, and betterbridge will warn you against it because group names can
+      change over time)
 - [XMPP](https://xmpp.org)
   - Betterbridge docs:
     - [xmpp docs](xmpp/)
     - [xmpp settings](xmpp/settings.md)
-  - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as `Muc` for the corresponding xmpp account)
+  - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as
+    `Muc` for the corresponding xmpp account)
 - [Zulip](https://zulipchat.com) (no active maintainer)
   - Betterbridge docs:
     - [zulip docs](zulip/)
@@ -138,4 +143,5 @@ These projects were written for the matterbridge API, which betterbridge keeps.
 - [Vintage Story](https://github.com/NikkyAI/vs-matterbridge) (last commit: February 4th 2021)
 - [Ultima Online Emulator](https://github.com/kuoushi/ServUO-Matterbridge)
 - [Teamspeak](https://github.com/Archeb/ts-matterbridge)
-- [ts-matterbridge](https://github.com/Archeb/ts-matterbridge) (Integrate teamspeak chat with matterbridge) (archived September 25th 2022)
+- [ts-matterbridge](https://github.com/Archeb/ts-matterbridge) (Integrate teamspeak chat with matterbridge) (archived
+  September 25th 2022)

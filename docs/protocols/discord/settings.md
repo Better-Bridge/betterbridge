@@ -1,7 +1,8 @@
 # Discord settings
 
 > [!TIP]
-> This page contains the details about discord settings. More general information about discord support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about discord settings. More general information about discord support in betterbridge
+> can be found in [README.md](README.md).
 
 ## Server
 
@@ -80,7 +81,10 @@ Shows title, description and URL of embedded messages (sent by other bots)
 ## EmbedFormat
 
 Sets the format of the embeds attached to Discord messages sent by users (e.g. YouTube videos).
-The only available placeholders are `{TITLE}`, `{URL}` (a URL), `{DESCRIPTION}`, `{TIME}`, `{FOOTER}`, `{IMAGE}` (a URL), `{THUMBNAIL}` (a URL), `{VIDEO}` (a URL), `{PROVIDER}` (a URL), `{AUTHOR}`, and `{AUTHORURL}` (a URL). If a parameter isn't in the originating embed it is simply omitted. (e.g. `Hello {AUTHOR}!` becomes `Hello !` if there is no author)
+The only available placeholders are `{TITLE}`, `{URL}` (a URL), `{DESCRIPTION}`, `{TIME}`, `{FOOTER}`, `{IMAGE}` (a
+URL), `{THUMBNAIL}` (a URL), `{VIDEO}` (a URL), `{PROVIDER}` (a URL), `{AUTHOR}`, and `{AUTHORURL}` (a URL). If a
+parameter isn't in the originating embed it is simply omitted. (e.g. `Hello {AUTHOR}!` becomes `Hello !` if there is no
+author)
 
 - Setting: **OPTIONAL** (default `" embed: {TITLE} - {DESCRIPTION} - {URL}"`), **RELOADABLE**
 - Format: *string*

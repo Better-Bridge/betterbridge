@@ -41,7 +41,8 @@ if text.re_match("blah",msgText) {
 
 ## OutMessage
 
-OutMessage allows you to specify the location of the script that will be invoked on each message being sent to a bridge and can be used to modify the Username and the Text of that message.
+OutMessage allows you to specify the location of the script that will be invoked on each message being sent to a bridge
+and can be used to modify the Username and the Text of that message.
 
 The script will have the following global variables: \
 read-only: \
@@ -51,7 +52,8 @@ read-only: \
 read-write: \
 `msgText`, `msgUsername`, `msgDrop`
 
-`msgDrop`, when set to true in a tengo script, drops the message. This is useful for e.g. advanced message blocking logic (we already offer `IgnoreMessages` which handle regex strings).
+`msgDrop`, when set to true in a tengo script, drops the message. This is useful for e.g. advanced message blocking
+logic (we already offer `IgnoreMessages` which handle regex strings).
 
 The script is reloaded on every message, so you can modify the script on the fly.
 

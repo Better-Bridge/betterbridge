@@ -38,13 +38,17 @@ Then you can click "Copy" to put the token in to your clipboard. Keep this for y
 
 ![Token](https://user-images.githubusercontent.com/987487/212194348-d15c249f-d8e7-45ea-b807-ddedaaeb6442.png)
 
-Here, you can also toggle if the bot is public, which will allow others to invite to their servers. This is off by default and will not do anything unless the betterbridge configuration file lists the servers it has been invited to, so you should just leave this off.
+Here, you can also toggle if the bot is public, which will allow others to invite to their servers. This is off by
+default and will not do anything unless the betterbridge configuration file lists the servers it has been invited to, so
+you should just leave this off.
 
 ![Public Bot](https://user-images.githubusercontent.com/987487/218297521-2290e231-204b-4a68-8044-0879b3c84ce3.png)
 
 ### Privileged Gateway Intents
 
-Make sure to also toggle the "Server Members Intent" and "Message Content Intent" options further down under "Privileged Gateway Intents" to allow the bot to see the member list, otherwise you'll get an error message similar to `Error obtaining server members: HTTP 403 Forbidden, {"message": "Missing Access", "code": 50001}`.
+Make sure to also toggle the "Server Members Intent" and "Message Content Intent" options further down under "Privileged
+Gateway Intents" to allow the bot to see the member list, otherwise you'll get an error message similar to
+`Error obtaining server members: HTTP 403 Forbidden, {"message": "Missing Access", "code": 50001}`.
 
 Click "Save Changes"
 
@@ -52,14 +56,18 @@ Click "Save Changes"
 
 ## Invite bot
 
-Now it's time to invite your bot to your server. Don't worry about your bot being started for this next step. You can get this under OAuth2 → General
+Now it's time to invite your bot to your server. Don't worry about your bot being started for this next step. You can
+get this under OAuth2 → General
 ![Client ID](https://user-images.githubusercontent.com/987487/212194350-88d037a8-e688-4c43-b2ee-ec41a1990b79.png)
 
 Copy the client ID into this URL and go to it
 
 ```https://discordapp.com/oauth2/authorize?&client_id=YOUR_CLIENT_ID_HERE&scope=bot&permissions=536879104```
 
-The weird number (536879104 = 0x20002000) corresponds to the "Manage Webhooks" (0x20000000) and "Manage Messages" (0x2000) permissions. "Manage Messages" lets the bot delete the messages it sent through webhooks when they are deleted in the other chats. If you don't want to use `AutoWebhooks=true`, then you can use `8192` (0x2000) instead, but you will need to configure the necessary webhooks manually.
+The weird number (536879104 = 0x20002000) corresponds to the "Manage Webhooks" (0x20000000) and "Manage Messages"
+(0x2000) permissions. "Manage Messages" lets the bot delete the messages it sent through webhooks when they are deleted
+in the other chats. If you don't want to use `AutoWebhooks=true`, then you can use `8192` (0x2000) instead, but you will
+need to configure the necessary webhooks manually.
 
 It will prompt you to select your server
 
@@ -77,18 +85,22 @@ Then you should see
 
 ![Authorized](https://user-images.githubusercontent.com/987487/212195597-dc4b9a47-87ff-4a03-90b4-b2db034bf606.png)
 
-You can confirm the bot is added by looking in your #general channel for "A wild [bot name] appeared!" or "Welcome [bot name]. We hope you brought pizza." or some other pithy welcome message, and checking under Your Guild > Settings > Integrations > Bots and Apps.
+You can confirm the bot is added by looking in your #general channel for "A wild [bot name] appeared!" or "Welcome [bot
+name]. We hope you brought pizza." or some other pithy welcome message, and checking under Your Guild > Settings >
+Integrations > Bots and Apps.
 
 ## Invite to channels
 
 For each channel you want to bridge, you need to make sure the bot user is a member.
 
-The bot should be in all public channels in your server by default, but for private channels you must either make sure to give it an appropriate Role, or to directly add it under Edit Channel > Permissions > Roles/Members
+The bot should be in all public channels in your server by default, but for private channels you must either make sure
+to give it an appropriate Role, or to directly add it under Edit Channel > Permissions > Roles/Members
 
 ![Edit Channel](https://user-images.githubusercontent.com/987487/218298368-a236ede4-c08a-46df-901c-96a7c33b6b13.png)
 ![Permissions](https://user-images.githubusercontent.com/987487/218298370-70078ee3-bf80-4082-9f72-c6510fd8d99d.png)
 
-It needs to have View and Send permissions. With `Reactions=true` it also needs the Add Reactions and Read Message History permissions.
+It needs to have View and Send permissions. With `Reactions=true` it also needs the Add Reactions and Read Message
+History permissions.
 
 ![View Permission](https://user-images.githubusercontent.com/987487/218298416-c5c31b4a-0b90-4bdb-b632-eddb15e5a158.png)
 

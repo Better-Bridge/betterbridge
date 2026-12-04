@@ -7,7 +7,8 @@
 
 ## Bot-based Setup
 
-Slack's model for bot users and other third-party integrations revolves around Slack Apps. They have been around for a while and are the only and default way of integrating services like Betterbridge going forward.
+Slack's model for bot users and other third-party integrations revolves around Slack Apps. They have been around for a
+while and are the only and default way of integrating services like Betterbridge going forward.
 
 Slack Docs: [Bot user tokens](https://api.slack.com/docs/token-types#bot)
 
@@ -18,21 +19,27 @@ You will be creating **two** tokens, both are required to configure a Slack brid
 
 ### Create the Slack App
 
-1. Navigate to Slack's ["Your Apps" page](https://api.slack.com/apps) and log into an account that has administrative permissions over the Slack Workspace (server) that you want to sync with Betterbridge.
+1. Navigate to Slack's ["Your Apps" page](https://api.slack.com/apps) and log into an account that has administrative
+   permissions over the Slack Workspace (server) that you want to sync with Betterbridge.
 
-   <img alt="Create New App" width="1059" height="315" alt="image" src="https://github.com/user-attachments/assets/37f6a034-2734-4f40-a678-4204782e7c56" />
+   <img alt="Create New App" width="1059" height="315"
+   src="https://github.com/user-attachments/assets/37f6a034-2734-4f40-a678-4204782e7c56" />
 
-2. Click the "Create New App" button, select "From scratch", Choose any name for your app and select the desired workspace, and then submit.
+2. Click the "Create New App" button, select "From scratch", Choose any name for your app and select the desired
+   workspace, and then submit.
 
-   <img alt="Create New App dialogs" width="1116" height="551" alt="image" src="https://github.com/user-attachments/assets/a94ee7ee-1cb4-4fb3-99bb-46a628a2cea8" />
+   <img alt="Create New App dialogs" width="1116" height="551"
+   src="https://github.com/user-attachments/assets/a94ee7ee-1cb4-4fb3-99bb-46a628a2cea8" />
 
 ### Enable socket mode and Creating App Token
 
 The bridge connects to Slack using socket mode Events API, but they have to be enabled first.
 
-Navigate to the "Socket Mode" page via the menu on the left. Toggle on "Connect using Socket Mode" and and follow the dialog to generate a new App Token with `connections:write`, then submit.
+Navigate to the "Socket Mode" page via the menu on the left. Toggle on "Connect using Socket Mode" and and follow the
+dialog to generate a new App Token with `connections:write`, then submit.
 
-<img alt="Toggle for enable Socket mode" width="706" height="252" alt="image" src="https://github.com/user-attachments/assets/d0408fe6-aef9-4144-a177-b735e292c836" />
+<img alt="Toggle for enable Socket mode" width="706" height="252"
+src="https://github.com/user-attachments/assets/d0408fe6-aef9-4144-a177-b735e292c836" />
 
 Note down the App Token (with prefix `xapp-`) which you will use in Betterbridge configuration.
 
@@ -40,9 +47,11 @@ Note down the App Token (with prefix `xapp-`) which you will use in Betterbridge
 
 You'll need to give your new Slack App, and thus the bot, the right permissions on your Slack Workspace.
 
-1. Click "OAuth & Permissions" in the menu on the left, and scroll down to the "Scopes" section. click "Add an OAuth Scope" under "Bot Token Scopes" section.
+1. Click "OAuth & Permissions" in the menu on the left, and scroll down to the "Scopes" section. click "Add an OAuth
+   Scope" under "Bot Token Scopes" section.
 
-   <img alt="Add OAuth Scopes for Bot Token" width="587" height="372" alt="image" src="https://github.com/user-attachments/assets/b4aa1bd4-df56-4e35-8654-4b8d518d5324" />
+   <img alt="Add OAuth Scopes for Bot Token" width="587" height="372"
+   src="https://github.com/user-attachments/assets/b4aa1bd4-df56-4e35-8654-4b8d518d5324" />
 
 2. Add the following scopes:
    - `calls:read`
@@ -72,9 +81,11 @@ You'll need to give your new Slack App, and thus the bot, the right permissions 
    - `users:read`
    - `users:write`
 
-   <img alt="Bot Token scopes" width="589" height="606" alt="image" src="https://github.com/user-attachments/assets/c51062d1-ea01-4770-bdf1-d78c4ae3ee3e" />
+   <img alt="Bot Token scopes" width="589" height="606"
+   src="https://github.com/user-attachments/assets/c51062d1-ea01-4770-bdf1-d78c4ae3ee3e" />
 
-3. Go to the "Event Subscriptions" using menu on the left, make sure that "Enable Events" is toggled on, scroll down and expand the "Subscribe to bot events" section, then subscribe to the following events:
+3. Go to the "Event Subscriptions" using menu on the left, make sure that "Enable Events" is toggled on, scroll down and
+   expand the "Subscribe to bot events" section, then subscribe to the following events:
    - `channel_history_changed`
    - `group_history_changed`
    - `im_history_changed`
@@ -87,25 +98,32 @@ You'll need to give your new Slack App, and thus the bot, the right permissions 
    - `user_change`
    - `reaction_added` and `reaction_removed` (only needed with `Reactions=true`)
 
-   <img alt="Event Subscriptions showing lists of subscribed events" width="945" height="852" src="https://github.com/user-attachments/assets/81d966d1-046b-41ac-a3b1-57dbec31a2b9" />
+   <img alt="Event Subscriptions showing lists of subscribed events" width="945" height="852"
+   src="https://github.com/user-attachments/assets/81d966d1-046b-41ac-a3b1-57dbec31a2b9" />
 
-4. Go back to "OAuth & Permissions" page and click on the "Install to Workspace" (or "Reinstall to Workspace") button near the top:
+4. Go back to "OAuth & Permissions" page and click on the "Install to Workspace" (or "Reinstall to Workspace") button
+   near the top:
 
-   <img alt="(re)Install the App" width="971" height="745" alt="image" src="https://github.com/user-attachments/assets/6fd5ea2f-f608-4e4f-a02b-a2fbd0d9fb98" />
+   <img alt="(re)Install the App" width="971" height="745"
+   src="https://github.com/user-attachments/assets/6fd5ea2f-f608-4e4f-a02b-a2fbd0d9fb98" />
 
    Confirm that the authorizations you just added are OK:
 
-   <img alt="App install authorization" width="879" height="733" alt="image" src="https://github.com/user-attachments/assets/4ee40be3-2c32-401c-93cd-d7aeb1759f09" />
+   <img alt="App install authorization" width="879" height="733"
+   src="https://github.com/user-attachments/assets/4ee40be3-2c32-401c-93cd-d7aeb1759f09" />
 
-5. Once the App has been installed, the top of the "OAuth & Permissions" page will show a "Bot User OAuth Token" Bot token with prefix `xoxb-`. You will use this in your Betterbridge configuration together with the App Token above:
+5. Once the App has been installed, the top of the "OAuth & Permissions" page will show a "Bot User OAuth Token" Bot
+   token with prefix `xoxb-`. You will use this in your Betterbridge configuration together with the App Token above:
 
-   <img alt="Bot User OAuth Token" width="692" height="343" alt="image" src="https://github.com/user-attachments/assets/5089acb5-6b1b-4a4e-b3ae-87d8bffecf2e" />
+   <img alt="Bot User OAuth Token" width="692" height="343"
+   src="https://github.com/user-attachments/assets/5089acb5-6b1b-4a4e-b3ae-87d8bffecf2e" />
 
 ### Invite the bot to channels synced with Betterbridge
 
 The only thing that remains now is to set up the newly created bot on the Slack Workspace itself.
 
-1. On your Slack server you need to add the newly created bot to the relevant channels. Simply use the `/invite @<botname>` command in the chatbox.
+1. On your Slack server you need to add the newly created bot to the relevant channels. Simply use the
+   `/invite @<botname>` command in the chatbox.
 
    <img width="527" alt="Invite the bot user to a channel" src="https://user-images.githubusercontent.com/22248748/119407127-c9742f00-bcb1-11eb-870d-7e38335f58df.png">
 

@@ -7,7 +7,8 @@ You can also preview your report before submitting it.
 Text between <!-- and --​> marks will be invisible in the report.
 -->
 
-<!-- If you have a configuration problem, please first try to create a basic configuration following the instructions in [docs/config.md](https://github.com/Better-Bridge/betterbridge/blob/master/docs/config.md) before filing an issue. -->
+<!-- If you have a configuration problem, please first try to create a basic configuration following the instructions in
+[docs/config.md](https://github.com/Better-Bridge/betterbridge/blob/master/docs/config.md) before filing an issue. -->
 
 ### Environment
 <!-- run `betterbridge -version` -->

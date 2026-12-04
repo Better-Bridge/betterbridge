@@ -1,7 +1,8 @@
 # Betterbridge API settings
 
 > [!TIP]
-> This page contains the details about betterbridge API settings. More general information about the betterbridge API can be found in [README.md](README.md).
+> This page contains the details about betterbridge API settings. More general information about the betterbridge API
+> can be found in [README.md](README.md).
 
 ## BindAddress
 

@@ -1,7 +1,8 @@
 # XMPP settings
 
 > [!TIP]
-> This page contains the details about xmpp settings. More general information about xmpp support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about xmpp settings. More general information about xmpp support in betterbridge can be
+> found in [README.md](README.md).
 
 <!-- separate alerts -->
 

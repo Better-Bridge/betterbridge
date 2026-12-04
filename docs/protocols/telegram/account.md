@@ -13,7 +13,8 @@ See [Telegram's BotFather guide](https://core.telegram.org/bots#6-botfather) and
 >
 > **You**: @your_name_bot
 >
-> **BotFather**: 'Enable' - your bot will only receive messages that either start with the '/' symbol or mention the bot by username.
+> **BotFather**: 'Enable' - your bot will only receive messages that either start with the '/' symbol or mention the bot
+> by username.
 >
 > - 'Disable' - your bot will receive all messages that people send to groups.
 > - Current status is: ENABLED
@@ -36,7 +37,8 @@ This basic example will guide you through getting started on your first Telegram
 
 ### 1. Speak to the BotFather
 
-Message the [BotFather](https://t.me/BotFather) bot and run the `/newbot` command to get started. Once you pick a name it will provide you with a `token` for your bot.
+Message the [BotFather](https://t.me/BotFather) bot and run the `/newbot` command to get started. Once you pick a name
+it will provide you with a `token` for your bot.
 
 #### Disable bot privacy
 
@@ -46,7 +48,8 @@ Message the [BotFather](https://t.me/BotFather) bot and run the `/newbot` comman
 >
 > **You**: @your_name_bot
 >
-> **BotFather**: 'Enable' - your bot will only receive messages that either start with the '/' symbol or mention the bot by username.
+> **BotFather**: 'Enable' - your bot will only receive messages that either start with the '/' symbol or mention the bot
+> by username.
 >
 > - 'Disable' - your bot will receive all messages that people send to groups.
 > - Current status is: ENABLED
@@ -103,7 +106,8 @@ enable=true
 > See all possible settings in [settings.md](settings.md)
 
 The easiest way to retrieve your channel id is to post `/chatId` in the chat once
-betterbridge runs: the bot replies with it. You can also navigate to <https://web.telegram.org/> and copy the numbers at the end of the hyperlink into the `xxx` position in the example snippet above.
+betterbridge runs: the bot replies with it. You can also navigate to <https://web.telegram.org/> and copy the numbers at
+the end of the hyperlink into the `xxx` position in the example snippet above.
 
 To add more nodes to this bridge, you simply need to add additional `[[gateway.inout]]` fields.
 

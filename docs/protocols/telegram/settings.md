@@ -1,7 +1,8 @@
 # Telegram settings
 
 > [!TIP]
-> This page contains the details about telegram settings. More general information about telegram support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about telegram settings. More general information about telegram support in
+> betterbridge can be found in [README.md](README.md).
 
 ## ApiHash
 
@@ -82,7 +83,8 @@ TODO: is this only for outgoing messages?
 - Format: *string*
 - Possible values:
   - [`"HTML"`](https://core.telegram.org/bots/api#html-style)
-  - [`"Markdown"`](https://core.telegram.org/bots/api#markdown-style). Deprecated, does not display links with underscores `_` correctly.
+  - [`"Markdown"`](https://core.telegram.org/bots/api#markdown-style). Deprecated, does not display links with
+    underscores `_` correctly.
   - [`"MarkdownV2"`](https://core.telegram.org/bots/api#markdownv2-style)
   - `"HTMLNick"`. This only allows HTML for the nick, the message itself will be html-escaped.
 - Default: `""`

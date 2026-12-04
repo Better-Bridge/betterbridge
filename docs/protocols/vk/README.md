@@ -31,4 +31,5 @@ Token="Yourtokenhere"
 
 ## How to get channel ID for vk for my betterbridge bot?
 
-Start betterbridge in debug mode, then send a message in the chat where the bot is. Look for the chat's `PeerID` (usually a number that starts from `2000000000`).
+Start betterbridge in debug mode, then send a message in the chat where the bot is. Look for the chat's `PeerID`
+(usually a number that starts from `2000000000`).

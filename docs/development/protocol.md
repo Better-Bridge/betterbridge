@@ -4,7 +4,8 @@ This guide explains how to create a new protocol backend to support a new gatewa
 
 ## Step-by step list
 
-- [ ] Create a new catalog in [`/bridge` folder](https://github.com/42wim/matterbridge/tree/master/bridge) and a main file named after the bridge you are creating, such as `whatsapp.go`
+- [ ] Create a new catalog in [`/bridge` folder](https://github.com/42wim/matterbridge/tree/master/bridge) and a main
+  file named after the bridge you are creating, such as `whatsapp.go`
 - [ ] Implement a [`Bridger` interface](https://github.com/42wim/matterbridge/blob/2cfd880cdb0df29771bf8f31df8d990ab897889d/bridge/bridge.go#L11-L16)
 - [ ] Mention your bridge exists in [`/gateway/bridgemap/bridgemap.go`](https://github.com/42wim/matterbridge/blob/master/gateway/bridgemap/bridgemap.go)
 - [ ] Divide functionality in several files, as it is done for [slack](https://github.com/42wim/matterbridge/tree/master/bridge)
@@ -13,7 +14,9 @@ This guide explains how to create a new protocol backend to support a new gatewa
   - `helpers.go` for all the misc functions and helpers
 - [ ] Minimal set of features is sending and receiving text messages working.
 - [ ] Documentation
-  - [ ] Add a [sample configuration](https://github.com/42wim/matterbridge/commit/6372d599b1ca2497aa49142d10496f345041b678#diff-0fcc5f77f08a4f4106d2da34c4dcd133) of your bridge to `betterbridge.toml.sample` and explain all the custom options
+  - [ ] Add a
+    [sample configuration](https://github.com/42wim/matterbridge/commit/6372d599b1ca2497aa49142d10496f345041b678#diff-0fcc5f77f08a4f4106d2da34c4dcd133)
+    of your bridge to `betterbridge.toml.sample` and explain all the custom options
   - [ ] Add your bridge to README
   - [ ] Document all exported functions
 - [ ] Run `golint` and `goimports` and clean the code
@@ -71,19 +74,22 @@ Check if you:
 
 ### Sending message to the bridge don't work
 
-- [ ] Channels must match. While sending the message to the bridge make sure that you set the `config.Message.Channel` field to channel as it is mentioned in the config file.
+- [ ] Channels must match. While sending the message to the bridge make sure that you set the `config.Message.Channel`
+  field to channel as it is mentioned in the config file.
 
 ### Handling HTTP requests
 
 > [!TIP]
 > If your protocol doesn't do HTTP requests at all, you do not have to read this section.
 
-Every betterbridge bridge instance as defined in the config has its own dedicated HTTP client initiated when the program starts. It is used by
+Every betterbridge bridge instance as defined in the config has its own dedicated HTTP client initiated when the program
+starts. It is used by
 HTTP helpers (explained below) but may also be used directly as `b.HttpClient`.
 
 #### Custom HTTP client
 
-The HTTP client is initiated in the `NewHttpClient` method defined in [bridge/bridge.go](../../bridge/bridge.go), and can be overridden in your bridge class.
+The HTTP client is initiated in the `NewHttpClient` method defined in [bridge/bridge.go](../../bridge/bridge.go), and
+can be overridden in your bridge class.
 
 For example, if your protocol `foo` requires custom settings, such as going through tor, you would do something like:
 
@@ -94,11 +100,13 @@ func (b *Bfoo) NewHttpClient(http_proxy string) (*http.Client, error) {
 ```
 
 > [!WARNING]
-> Unless your customization requires to override the `http_proxy` passed as first argument to the constructor, don't forget to respect the defined proxy setting.
+> Unless your customization requires to override the `http_proxy` passed as first argument to the constructor, don't
+> forget to respect the defined proxy setting.
 
 #### Custom HTTP requests
 
-Every HTTP request emitted by your bridge is initiated in the `NewHttpRequest` method defined in [bridge/bridge.go](../../bridge/bridge.go), and can be overridden in your bridge class:
+Every HTTP request emitted by your bridge is initiated in the `NewHttpRequest` method defined in
+[bridge/bridge.go](../../bridge/bridge.go), and can be overridden in your bridge class:
 
 ```go
 func (b *Bfoo) NewHttpRequest(method, uri string, body io.Reader) (*http.Request, error) {
@@ -183,43 +191,54 @@ for _, attach := range m.Attachments {
 
 #### Uploading files to a remote server
 
-If you need to upload files to a web server, you can use the `HttpUpload` helper method. It's similar to the `HttpGetBytes` method, but takes
+If you need to upload files to a web server, you can use the `HttpUpload` helper method. It's similar to the
+`HttpGetBytes` method, but takes
 two additional arguments:
 
-- `headers` (`map[string][string]`), because you may need to set a specific `Content-Type` or `Authorization` header to perform the upload
-- `ok_status` (`[]int`), because the remote server may have different success codes, eg. `200`/`201`, or even `302` for duplicate files
+- `headers` (`map[string][string]`), because you may need to set a specific `Content-Type` or `Authorization` header to
+  perform the upload
+- `ok_status` (`[]int`), because the remote server may have different success codes, eg. `200`/`201`, or even `302` for
+  duplicate files
 
 > [!WARNING]
 > Just like with HTTP downloads, it's **very important** to perform upload operations in the background.
 
 ### Handling file attachments
 
-Most protocols support sending files, such as images and other documents. How they are displayed, and how they are transferred changes
+Most protocols support sending files, such as images and other documents. How they are displayed, and how they are
+transferred changes
 in every case, but there's two main approaches:
 
 - in-band attachments (mumble): raw content bytes are sent within a protocol message
-- out-of-band attachments (XMPP/matrix/etc): content is uploaded to a different server, and a URL is passed along in the protocol
+- out-of-band attachments (XMPP/matrix/etc): content is uploaded to a different server, and a URL is passed along in the
+  protocol
 
 For out-of-band attachments, see the HTTP upload/download section above.
 
 #### In-band attachments
 
-To receive raw bytes from in-band attachments, you can use the `AddAttachmentFromBytes` and `AddAvatarFromBytes` helper methods. They
+To receive raw bytes from in-band attachments, you can use the `AddAttachmentFromBytes` and `AddAvatarFromBytes` helper
+methods. They
 both expect that you provide a filename in advance.
 
 > [!NOTE]
 > All protocols currently support importing data bytes into betterbridge, but not all of them support sending raw
-> bytes to their own network. See issue [#50](https://github.com/matterbridge-org/matterbridge/issues/50) for a comparison table
+> bytes to their own network. See issue [#50](https://github.com/matterbridge-org/matterbridge/issues/50) for a
+> comparison table
 > and broader discussion about these limitations.
 
-TODO: what happens when no filename is set? Do we try to guess the mimetype to figure out an extension, and use the SHA hash as a basename?
+TODO: what happens when no filename is set? Do we try to guess the mimetype to figure out an extension, and use the SHA
+hash as a basename?
 
 To send in-band attachments, you can use the `FileInfo.Data` field which contains the raw attachment bytes.
 
 #### Handling attachment errors
 
-In the upstream past, matterbridge produced a message with `msg.Event = config.EventFileFailureSize`. However, this was not really documented,
-especially how to handle mixed successful/errored attachments. It apparently was just discarded in `gateway/handlers.go` in the `handleMessage`
+In the upstream past, matterbridge produced a message with `msg.Event = config.EventFileFailureSize`. However, this was
+not really documented,
+especially how to handle mixed successful/errored attachments. It apparently was just discarded in `gateway/handlers.go`
+in the `handleMessage`
 function and not handled gracefully by specific bridges.
 
-At the moment, it is recommended to simply log errors from attachments, and proceed with further attachments ignoring failed ones.
+At the moment, it is recommended to simply log errors from attachments, and proceed with further attachments ignoring
+failed ones.

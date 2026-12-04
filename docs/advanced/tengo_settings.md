@@ -45,7 +45,8 @@ read-only:
 read-write:
 `msgText`, `msgUsername`, `msgDrop`
 
-Notice: `msgUsername` is already formatted by [RemoteNickFormat](https://github.com/42wim/matterbridge/wiki/Settings#remotenickformat) at this point.
+Notice: `msgUsername` is already formatted by
+[RemoteNickFormat](https://github.com/42wim/matterbridge/wiki/Settings#remotenickformat) at this point.
 
 The script is reloaded on every message, so you can modify the script on the fly.
 

@@ -1,7 +1,8 @@
 # Matrix settings
 
 > [!TIP]
-> This page contains the details about matrix settings. More general information about matrix support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about matrix settings. More general information about matrix support in betterbridge
+> can be found in [README.md](README.md).
 
 ## DeviceID
 
@@ -19,7 +20,9 @@ Unless this option is set, the Matrix client is unencrypted and MxID based login
 
 ## DisableMarkdownParsing
 
-By default, betterbridge uses [goldmark](https://github.com/yuin/goldmark) to parse markdown before passing it off to the formatted body. One may wish to override this with their own tengo script or simply disable it if the other end of their setup doesn't even use markdown (e.g. XMPP). Defaults to false for compatibility.
+By default, betterbridge uses [goldmark](https://github.com/yuin/goldmark) to parse markdown before passing it off to
+the formatted body. One may wish to override this with their own tengo script or simply disable it if the other end of
+their setup doesn't even use markdown (e.g. XMPP). Defaults to false for compatibility.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
@@ -163,9 +166,13 @@ Shows the username instead of the displayname
 
 ## KeepQuotedReply
 
-Matrix quotes replies and as of matterbridge 1.24.0 we strip those as this causes issues with bridges support threading and have PreserveThreading enabled.
+Matrix quotes replies and as of matterbridge 1.24.0 we strip those as this causes issues with bridges support threading
+and have PreserveThreading enabled.
 
-But if you for example use mattermost or discord with webhooks you'll need to enable this (and keep PreserveThreading disabled) if you want something that looks like a reply from Matrix. See issues [42wim/#1819](https://github.com/42wim/matterbridge/issues/1819) and [42wim/#1780](https://github.com/42wim/matterbridge/issues/1780).
+But if you for example use mattermost or discord with webhooks you'll need to enable this (and keep PreserveThreading
+disabled) if you want something that looks like a reply from Matrix. See issues
+[42wim/#1819](https://github.com/42wim/matterbridge/issues/1819) and
+[42wim/#1780](https://github.com/42wim/matterbridge/issues/1780).
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
@@ -177,7 +184,8 @@ But if you for example use mattermost or discord with webhooks you'll need to en
 
 ## SpoofUsername
 
-Rename the bot in the current room to the username of the message. This will make an additional API request per message and will probably count towards rate limits.
+Rename the bot in the current room to the username of the message. This will make an additional API request per message
+and will probably count towards rate limits.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
@@ -189,7 +197,9 @@ Rename the bot in the current room to the username of the message. This will mak
 
 ## UseMSC4144
 
-Use MSC4144 to set nick per-message. See <https://github.com/matrix-org/matrix-spec-proposals/pull/4144>. At the moment this is an open proposal and is subject to change. Clients that don't support this will display e.g. `Nick: msg` with the nick in bold.
+Use MSC4144 to set nick per-message. See <https://github.com/matrix-org/matrix-spec-proposals/pull/4144>. At the moment
+this is an open proposal and is subject to change. Clients that don't support this will display e.g. `Nick: msg` with
+the nick in bold.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*

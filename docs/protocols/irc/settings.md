@@ -1,7 +1,8 @@
 # IRC settings
 
 > [!TIP]
-> This page contains the details about IRC settings. More general information about IRC support in betterbridge can be found in [README.md](README.md).
+> This page contains the details about IRC settings. More general information about IRC support in betterbridge can be
+> found in [README.md](README.md).
 
 ## Charset
 
@@ -74,7 +75,8 @@ Delay in milliseconds between each message send to the IRC server.
 
 ## MessageLength
 
-Maximum length of message sent to irc server, including bot nick, user and hostname, channel name, formatted remote nick, etc.
+Maximum length of message sent to irc server, including bot nick, user and hostname, channel name, formatted remote
+nick, etc.
 If it exceeds, `<message clipped>` will be added to the message and multiple lines will be sent.
 Can be overridden if the IRC server sets the LINELEN token in an ISUPPORT message.
 

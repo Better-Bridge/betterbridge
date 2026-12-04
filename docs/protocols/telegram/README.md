@@ -105,9 +105,11 @@ bridged with the channel's name (or the post's author signature) as the nick.
 
 ### Why can't I invite my bot into my channel?
 
-As of September 2025, the Telegram web interface is bugged and will silently error when trying to invite a bot into a (read-only) channel as an ordinary member.
+As of September 2025, the Telegram web interface is bugged and will silently error when trying to invite a bot into a
+(read-only) channel as an ordinary member.
 
-Maybe adding it as an administrator directly works. Adding it from the mobile application works (it will prompt to make the bot administrator instead).
+Maybe adding it as an administrator directly works. Adding it from the mobile application works (it will prompt to make
+the bot administrator instead).
 
 ### Limitations
 
@@ -146,7 +148,8 @@ The order is important.
 
 ### Betterbridge is not relay messages from other bots
 
-> Bots talking to each other could potentially get stuck in unwelcome loops. To avoid this, we decided that bots will not be able to see messages from other bots regardless of mode.
+> Bots talking to each other could potentially get stuck in unwelcome loops. To avoid this, we decided that bots will
+> not be able to see messages from other bots regardless of mode.
 
 <https://core.telegram.org/bots/faq#why-doesn-39t-my-bot-see-messages-from-other-bots>
 
@@ -171,7 +174,9 @@ This requires the external dependency `lottie`, which can be installed like this
 `pip install lottie cairosvg`
 <https://github.com/42wim/matterbridge/issues/874>
 
-Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated. Betterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into your `~/.profile`:
+Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated.
+Betterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into
+your `~/.profile`:
 
 ```sh
 PATH=$HOME/.local/bin:$PATH
@@ -184,14 +189,18 @@ This might give you additional information about what's going on.
 
 ### How to join a topic in a Telegram forum?
 
-What telegram calls a forum is a chatroom which has been split into several sub-rooms, much like a so-called Discord server or a Matrix space.
+What telegram calls a forum is a chatroom which has been split into several sub-rooms, much like a so-called Discord
+server or a Matrix space.
 
 The easiest way is to post `/chatId` in the topic: the bot replies with the channel to
 put in your gateway.
 
-Each topic has an ID, which is visible from the web interface after the usual ChatId. For example, you may see in your URL `/-XXXXXX/Y` where `-XXXXXX` is your ChatId and `Y` is the topic ID.
+Each topic has an ID, which is visible from the web interface after the usual ChatId. For example, you may see in your
+URL `/-XXXXXX/Y` where `-XXXXXX` is your ChatId and `Y` is the topic ID.
 
-Specifically when using topics (not normal groups), you need to add `100` between the `-` and the usual ChatId. For example, `-XXXXXX` becomes `-100XXXXXX`. Then you need to add the topic ID, like so: `-100XXXXXXX/Y`.
+Specifically when using topics (not normal groups), you need to add `100` between the `-` and the usual ChatId. For
+example, `-XXXXXX` becomes `-100XXXXXX`. Then you need to add the topic ID, like so: `-100XXXXXXX/Y`.
 
 > [!WARNING]
-> **The first topic ("General") is an exception and should not have `/Y` added to the Channel configuration in your gateway. For this topic only, use `-100XXXXXX`.**
+> **The first topic ("General") is an exception and should not have `/Y` added to the Channel configuration in your
+> gateway. For this topic only, use `-100XXXXXX`.**
