@@ -1,11 +1,11 @@
 openapi: 3.0.0
 info:
   contact: {}
-  description: A read/write API for the Matterbridge chat bridge.
+  description: A read/write API for the betterbridge chat bridge.
   license:
-    name: Apache 2.0
-    url: 'https://github.com/42wim/matterbridge/blob/master/LICENSE'
-  title: Matterbridge API
+    name: AGPL-3.0
+    url: 'https://github.com/Better-Bridge/betterbridge/blob/master/LICENSE'
+  title: Betterbridge API
   version: "0.1.0-oas3"
 paths:
   /health:
@@ -76,11 +76,11 @@ components:
           type: string
         event:
           description: >-
-            A specific matterbridge event. (see
+            A specific betterbridge event. (see
             https://github.com/42wim/matterbridge/blob/master/bridge/config/config.go#L16)
           type: string
         gateway:
-          description: Name of the gateway as configured in matterbridge.toml
+          description: Name of the gateway as configured in betterbridge.toml
           example: mygateway
           type: string
         text:
@@ -92,7 +92,7 @@ components:
           example: alice
           type: string
         account:
-          description: Unique account name of format "[protocol].[slug]" as defined in matterbridge.toml 
+          description: Unique account name of format "[protocol].[slug]" as defined in betterbridge.toml
           example: slack.myteam
           type: string
         channel:
@@ -131,12 +131,12 @@ components:
           type: string
         event:
           description: >-
-            A specific matterbridge event. (see
+            A specific betterbridge event. (see
             https://github.com/42wim/matterbridge/blob/master/bridge/config/config.go#L16)
           example: ""
           type: string
         gateway:
-          description: Name of the gateway as configured in matterbridge.toml
+          description: Name of the gateway as configured in betterbridge.toml
           example: mygateway
           type: string
         text:
@@ -161,12 +161,12 @@ components:
           type: string
         event:
           description: >-
-            A specific matterbridge event. (see
+            A specific betterbridge event. (see
             https://github.com/42wim/matterbridge/blob/master/bridge/config/config.go#L16)
           example: ""
           type: string
         gateway:
-          description: Name of the gateway as configured in matterbridge.toml
+          description: Name of the gateway as configured in betterbridge.toml
           example: mygateway
           type: string
         text:

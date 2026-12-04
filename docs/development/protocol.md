@@ -13,7 +13,7 @@ This guide explains how to create a new protocol backend to support a new gatewa
   - `helpers.go` for all the misc functions and helpers
 - [ ] Minimal set of features is sending and receiving text messages working.
 - [ ] Documentation
-  - [ ] Add a [sample configuration](https://github.com/42wim/matterbridge/commit/6372d599b1ca2497aa49142d10496f345041b678#diff-0fcc5f77f08a4f4106d2da34c4dcd133) of your bridge to `matterbridge.toml.sample` and explain all the custom options
+  - [ ] Add a [sample configuration](https://github.com/42wim/matterbridge/commit/6372d599b1ca2497aa49142d10496f345041b678#diff-0fcc5f77f08a4f4106d2da34c4dcd133) of your bridge to `betterbridge.toml.sample` and explain all the custom options
   - [ ] Add your bridge to README
   - [ ] Document all exported functions
 - [ ] Run `golint` and `goimports` and clean the code
@@ -39,7 +39,7 @@ Features:
 - [ ] Handle notifications 
 - [ ] Create a channel if it doesn't exist
 - [ ] Sync channel metadata (name, topic, etc.)
-- [ ] Document settings in `matterbridge.toml.sample`
+- [ ] Document settings in `betterbridge.toml.sample`
 - [ ] Document bridge in README
 - [ ] Explain setting up the bridge process for users in the wiki
 - [ ] Add screenshots from your bridge in the wiki

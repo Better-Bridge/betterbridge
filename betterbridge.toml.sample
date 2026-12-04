@@ -1,4 +1,4 @@
-#This is configuration for matterbridge.
+#This is configuration for betterbridge.
 #WARNING: as this file contains credentials, be sure to set correct file permissions
 #See https://github.com/42wim/matterbridge/wiki/How-to-create-your-config for how to create your config
 #See https://github.com/42wim/matterbridge/wiki/Settings for all settings
@@ -72,7 +72,7 @@ Nick="matterbot"
 
 #Real name/gecos displayed in e.g. /WHOIS and /WHO
 #OPTIONAL (defaults to the nick)
-RealName="Matterbridge instance on IRC"
+RealName="Betterbridge instance on IRC"
 
 #IRC username/ident preceding the hostname in hostmasks and /WHOIS
 #OPTIONAL (defaults to the nick)
@@ -391,7 +391,7 @@ Password="yourpass"
 #OPTIONAL (default false)
 NoTLS=false
 
-#### Settings for webhook matterbridge.
+#### Settings for webhook betterbridge.
 #NOT RECOMMENDED TO USE INCOMING/OUTGOING WEBHOOK. USE DEDICATED BOT USER WHEN POSSIBLE!
 #You don't need to configure this, if you have configured the settings
 #above.
@@ -414,7 +414,7 @@ WebhookBindAddress="0.0.0.0:9999"
 #OPTIONAL
 IconURL="http://youricon.png"
 
-#### End settings for webhook matterbridge.
+#### End settings for webhook betterbridge.
 
 #Enable to not verify the certificate on your mattermost server.
 #e.g. when using selfsigned certificates
@@ -680,8 +680,8 @@ PreserveThreading=false
 [slack.hobby]
 # Token to connect with the Slack API
 # This should be a bot token associated with the Slack app for the bridge
-# See the matterbridge slack docs for how to obtain this token:
-# https://github.com/matterbridge-org/matterbridge/blob/master/docs/protocols/slack/account.md
+# See the betterbridge slack docs for how to obtain this token:
+# https://github.com/Better-Bridge/betterbridge/blob/master/docs/protocols/slack/account.md
 # REQUIRED for both socket mode (recommended in 2026) and classic app setup
 Token="xoxb-*****"
 
@@ -695,7 +695,7 @@ AppToken="xapp-*****"
 #OPTIONAL (default false)
 Debug="false"
 
-#### Settings for webhook matterbridge.
+#### Settings for webhook betterbridge.
 #NOT RECOMMENDED TO USE INCOMING/OUTGOING WEBHOOK. USE SLACK API
 #AND DEDICATED BOT USER WHEN POSSIBLE!
 #Url is your incoming webhook url as specified in slack
@@ -1026,21 +1026,21 @@ QuoteFormat="{MESSAGE} (re @{QUOTENICK}: {QUOTEMESSAGE})"
 #In this example we use [telegram.secure]
 #REQUIRED
 [telegram.secure]
-#Token of the bot. matterbridge logs in as this bot over MTProto, Telegram's client protocol.
+#Token of the bot. betterbridge logs in as this bot over MTProto, Telegram's client protocol.
 #See https://core.telegram.org/bots#6-botfather and https://www.linkedin.com/pulse/telegram-bots-beginners-marco-frau
 #REQUIRED
 Token="123456789:Yourtokenhere"
 
 #API credentials, which MTProto needs even for bots: "App api_id" and "App api_hash".
 #Log in at https://my.telegram.org with your Telegram account, open "API development tools"
-#and create an application. matterbridge only logs in as the bot, never as that account.
+#and create an application. betterbridge only logs in as the bot, never as that account.
 #The credentials are tied to that account and can't be regenerated: never share them.
 #REQUIRED
 ApiID=1234567
 ApiHash="0123456789abcdef0123456789abcdef"
 
 #File where the bot's login is saved, so it doesn't log in again on every start.
-#matterbridge creates it and its folder, readable by the owner only. Keep it private.
+#betterbridge creates it and its folder, readable by the owner only. Keep it private.
 #It belongs to one bot: when you change Token to another bot, delete it or set another path.
 #OPTIONAL (default empty: the login is kept in memory only)
 SessionFile="/var/lib/betterbridge/telegram.session"
@@ -1202,7 +1202,7 @@ Password="yourpass"
 # Token="YoUrUsER_toKEN"
 
 
-#### Settings for webhook matterbridge.
+#### Settings for webhook betterbridge.
 #USE DEDICATED BOT USER WHEN POSSIBLE! This allows you to use advanced features like message editing/deleting and uploads
 #You don't need to configure this, if you have configured the settings
 #above.
@@ -1231,7 +1231,7 @@ NoTLS=false
 #OPTIONAL (default false)
 SkipTLSVerify=true
 
-#### End settings for webhook matterbridge.
+#### End settings for webhook betterbridge.
 
 ## RELOADABLE SETTINGS
 ## Settings below can be reloaded by editing the file
@@ -1476,7 +1476,7 @@ SeparateDisplayName=false
 Server = "mumble.yourdomain.me:64738"
 
 # Nickname to log in as
-Nick = "matterbridge"
+Nick = "betterbridge"
 
 # Some servers require a password
 # OPTIONAL (default empty)
@@ -1487,7 +1487,7 @@ Password = "serverpasswordhere"
 UserComment="I am bridging text messages between this channel and #general on irc.yourdomain.me"
 
 # Self-signed TLS client certificate + private key used to connect to
-# Mumble.  This is required if you want to register the matterbridge
+# Mumble.  This is required if you want to register the betterbridge
 # user on your Mumble server, so its nick becomes reserved.
 # You can generate a keypair using e.g.
 #
@@ -1543,7 +1543,7 @@ Number="+48111222333"
 
 # First time that you login you will need to scan QR code, then credentials willl be saved in a session file
 # If you won't set SessionFile then you will need to scan QR code on every restart
-# optional (by default the session is stored only in memory, till restarting matterbridge)
+# optional (by default the session is stored only in memory, till restarting betterbridge)
 SessionFile="session-48111222333.gob"
 
 # If your terminal is white we need to invert QR code in order for it to be scanned properly
@@ -1717,7 +1717,7 @@ StripNick=false
 
 
 #MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded,
-#for if Matterbridge has write access to the directory your webserver is serving.
+#for if betterbridge has write access to the directory your webserver is serving.
 #The MediaServerDownload will be used so that bridges without native uploading support:
 #irc and xmpp will be shown links to the files on MediaServerDownload
 #
@@ -1728,7 +1728,7 @@ MediaDownloadPath="/srv/http/yourserver.com/public/download"
 MediaServerDownload="https://youserver.com/download"
 
 #MediaDownloadSize is the maximum size of attachments, videos, images
-#matterbridge will download and upload this file to bridges that also support uploading files.
+#betterbridge will download and upload this file to bridges that also support uploading files.
 #eg downloading from slack to upload it to mattermost
 #
 #It will only download from bridges that don't have public links available, which are for the moment
@@ -1744,7 +1744,7 @@ MediaDownloadSize=1000000
 MediaDownloadBlacklist=[".html$",".htm$"]
 
 #IgnoreFailureOnStart allows you to ignore failing bridges on startup.
-#Matterbridge will disable the failed bridge and continue with the other ones.
+#betterbridge will disable the failed bridge and continue with the other ones.
 #Context: https://github.com/42wim/matterbridge/issues/455
 #OPTIONAL (default false)
 IgnoreFailureOnStart=false
