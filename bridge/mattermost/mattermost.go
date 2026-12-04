@@ -54,58 +54,21 @@ func (b *Bmattermost) Connect() error {
 		return nil
 	}
 
-	if strings.HasPrefix(b.getVersion(), "6.") || strings.HasPrefix(b.getVersion(), "7.") {
-		if !b.v6 {
-			b.v6 = true
-		}
+	if version := b.getVersion(); strings.HasPrefix(version, "6.") || strings.HasPrefix(version, "7.") {
+		b.v6 = true
 	}
 
-	if b.GetString("WebhookBindAddress") != "" {
-		err := b.doConnectWebhookBind()
-		if err != nil {
-			return err
-		}
-
-		go b.handleMatter()
-
-		return nil
-	}
-
-	switch {
-	case b.GetString("WebhookURL") != "":
-		err := b.doConnectWebhookURL()
-		if err != nil {
-			return err
-		}
-
-		go b.handleMatter()
-
-		return nil
-	case b.GetString("Token") != "":
-		b.Log.Info("Connecting using token (sending and receiving)")
-
-		err := b.apiLogin()
-		if err != nil {
-			return err
-		}
-
-		go b.handleMatter()
-	case b.GetString("Login") != "":
-		b.Log.Info("Connecting using login/password (sending and receiving)")
-		b.Log.Infof("Using mattermost v6 methods: %t", b.v6)
-
-		err := b.apiLogin()
-		if err != nil {
-			return err
-		}
-
-		go b.handleMatter()
-	}
-
-	if b.GetString("WebhookBindAddress") == "" && b.GetString("WebhookURL") == "" &&
-		b.GetString("Login") == "" && b.GetString("Token") == "" {
+	connect := b.connectMethod()
+	if connect == nil {
 		return errNoConnectionMethod
 	}
+
+	err := connect()
+	if err != nil {
+		return err
+	}
+
+	go b.handleMatter()
 
 	return nil
 }
@@ -184,24 +147,12 @@ func (b *Bmattermost) Send(msg config.Message) (string, error) {
 
 	// we only can reply to the root of the thread, not to a specific ID (like discord for example does)
 	if msg.ParentID != "" {
-		post, _, err := b.mc.Client.GetPost(context.TODO(), msg.ParentID, "")
-		if err != nil {
-			b.Log.Errorf("getting post %s failed: %s", msg.ParentID, err)
-		}
-
-		if post != nil && post.RootId != "" {
-			msg.ParentID = post.RootId
-		}
+		msg.ParentID = b.threadRoot(msg.ParentID)
 	}
 
 	// Upload a file if it exists
 	if msg.Extra != nil {
-		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
-			_, err := b.mc.PostMessage(b.getChannelID(rmsg.Channel), rmsg.Username+rmsg.Text, msg.ParentID)
-			if err != nil {
-				b.Log.Errorf("PostMessage failed: %s", err)
-			}
-		}
+		b.sendExtraNotices(&msg)
 
 		if len(msg.Extra["file"]) > 0 {
 			return b.handleUploadFile(&msg)
@@ -220,4 +171,55 @@ func (b *Bmattermost) Send(msg config.Message) (string, error) {
 
 	// Post normal message
 	return b.mc.PostMessage(b.getChannelID(msg.Channel), msg.Text, msg.ParentID)
+}
+
+// connectMethod returns the connect function for the configured connection method, in
+// order of preference, or nil when none is configured.
+func (b *Bmattermost) connectMethod() func() error {
+	switch {
+	case b.GetString("WebhookBindAddress") != "":
+		return b.doConnectWebhookBind
+	case b.GetString("WebhookURL") != "":
+		return b.doConnectWebhookURL
+	case b.GetString("Token") != "":
+		return func() error {
+			b.Log.Info("Connecting using token (sending and receiving)")
+
+			return b.apiLogin()
+		}
+	case b.GetString("Login") != "":
+		return func() error {
+			b.Log.Info("Connecting using login/password (sending and receiving)")
+			b.Log.Infof("Using mattermost v6 methods: %t", b.v6)
+
+			return b.apiLogin()
+		}
+	}
+
+	return nil
+}
+
+// threadRoot returns the root of the thread parentID is in: Mattermost can only reply to
+// the root of a thread, not to a specific post.
+func (b *Bmattermost) threadRoot(parentID string) string {
+	post, _, err := b.mc.Client.GetPost(context.TODO(), parentID, "")
+	if err != nil {
+		b.Log.Errorf("getting post %s failed: %s", parentID, err)
+	}
+
+	if post != nil && post.RootId != "" {
+		return post.RootId
+	}
+
+	return parentID
+}
+
+// sendExtraNotices posts the notices for msg.Extra, such as files that were too big to download.
+func (b *Bmattermost) sendExtraNotices(msg *config.Message) {
+	for _, rmsg := range helper.HandleExtra(msg, b.General) {
+		_, err := b.mc.PostMessage(b.getChannelID(rmsg.Channel), rmsg.Username+rmsg.Text, msg.ParentID)
+		if err != nil {
+			b.Log.Errorf("PostMessage failed: %s", err)
+		}
+	}
 }

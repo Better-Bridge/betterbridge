@@ -129,56 +129,59 @@ func (b *Bmattermost) handleMatterClient(messages chan *config.Message) {
 
 		b.rememberPostText(message)
 
-		channelName := b.getChannelName(message.Post.ChannelId)
-		if channelName == "" {
-			channelName = message.Channel
-		}
-
-		// only download avatars if we have a place to upload them (configured mediaserver)
-		if b.General.MediaDownloadPath != "" {
-			b.handleDownloadAvatar(message.UserID, channelName)
-		}
-
-		b.Log.Debugf("== Receiving event %#v", message)
-
-		rmsg := &config.Message{
-			Username: message.Username,
-			UserID:   message.UserID,
-			Channel:  channelName,
-			Text:     message.Text,
-			ID:       message.Post.Id,
-			ParentID: message.Post.RootId, // ParentID is obsolete with mattermost
-			Extra:    make(map[string][]any),
-		}
-
-		// handle mattermost post properties (override username and attachments)
-		b.handleProps(rmsg, message)
-
-		// create a text for bridges that don't support native editing
-		if message.Raw.EventType() == model.WebsocketEventPostEdited && !b.GetBool("EditDisable") {
-			rmsg.Text = message.Text + b.GetString("EditSuffix")
-		}
-
-		if message.Raw.EventType() == model.WebsocketEventPostDeleted {
-			rmsg.Event = config.EventMsgDelete
-		}
-
-		for _, id := range message.Post.FileIds {
-			err := b.handleDownloadFile(rmsg, id)
-			if err != nil {
-				b.Log.Errorf("download failed: %s", err)
-			}
-		}
-
-		// Use nickname instead of username if defined
-		if !b.GetBool("useusername") {
-			if nick := b.mc.GetNickName(rmsg.UserID); nick != "" {
-				rmsg.Username = nick
-			}
-		}
-
-		messages <- rmsg
+		messages <- b.gatewayMessage(message)
 	}
+}
+
+// gatewayMessage turns a post, edit or delete from the websocket into a gateway message,
+// downloading its avatar and files.
+func (b *Bmattermost) gatewayMessage(message *matterclient.Message) *config.Message {
+	channelName := b.channelNameOf(message)
+
+	// only download avatars if we have a place to upload them (configured mediaserver)
+	if b.General.MediaDownloadPath != "" {
+		b.handleDownloadAvatar(message.UserID, channelName)
+	}
+
+	b.Log.Debugf("== Receiving event %#v", message)
+
+	rmsg := &config.Message{
+		Username: message.Username,
+		UserID:   message.UserID,
+		Channel:  channelName,
+		Text:     message.Text,
+		ID:       message.Post.Id,
+		ParentID: message.Post.RootId, // ParentID is obsolete with mattermost
+		Extra:    make(map[string][]any),
+	}
+
+	// handle mattermost post properties (override username and attachments)
+	b.handleProps(rmsg, message)
+
+	// create a text for bridges that don't support native editing
+	if message.Raw.EventType() == model.WebsocketEventPostEdited && !b.GetBool("EditDisable") {
+		rmsg.Text = message.Text + b.GetString("EditSuffix")
+	}
+
+	if message.Raw.EventType() == model.WebsocketEventPostDeleted {
+		rmsg.Event = config.EventMsgDelete
+	}
+
+	for _, id := range message.Post.FileIds {
+		err := b.handleDownloadFile(rmsg, id)
+		if err != nil {
+			b.Log.Errorf("download failed: %s", err)
+		}
+	}
+
+	// Use nickname instead of username if defined
+	if !b.GetBool("useusername") {
+		if nick := b.mc.GetNickName(rmsg.UserID); nick != "" {
+			rmsg.Username = nick
+		}
+	}
+
+	return rmsg
 }
 
 func (b *Bmattermost) handleMatterHook(messages chan *config.Message) {

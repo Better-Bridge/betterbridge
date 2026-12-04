@@ -195,51 +195,10 @@ func (b *Bmattermost) sendWebhook(msg config.Message) (string, error) {
 
 // skipMessages returns true if this message should not be handled
 //
-//nolint:gocyclo,cyclop
+//nolint:cyclop
 func (b *Bmattermost) skipMessage(message *matterclient.Message) bool {
 	// Handle join/leave
-	skipJoinMessageTypes := map[string]struct{}{
-		"system_add_to_channel":      {},
-		"system_remove_from_channel": {},
-		"system_add_to_team":         {},
-		"system_remove_from_team":    {},
-	}
-
-	// dirty hack to efficiently check if this element is in the map without writing a contains func
-	// can be replaced with native slice.contains with go 1.21
-	if _, ok := skipJoinMessageTypes[message.Type]; ok {
-		if b.GetBool("nosendjoinpart") {
-			return true
-		}
-
-		channelName := b.getChannelName(message.Post.ChannelId)
-		if channelName == "" {
-			channelName = message.Channel
-		}
-
-		switch message.Type {
-		case "system_add_to_channel":
-			b.Log.Debugf("Sending JOIN event from %s to gateway", b.Account)
-
-			b.Remote <- config.Message{
-				Username: systemUsername,
-				Text:     message.Text,
-				Channel:  channelName,
-				Account:  b.Account,
-				Event:    config.EventJoin,
-			}
-		case "system_remove_from_channel":
-			b.Log.Debugf("Sending LEAVE event from %s to gateway", b.Account)
-
-			b.Remote <- config.Message{
-				Username: systemUsername,
-				Text:     message.Text,
-				Channel:  channelName,
-				Account:  b.Account,
-				Event:    config.EventLeave,
-			}
-		}
-
+	if b.relayJoinLeave(message) {
 		return true
 	}
 
@@ -285,6 +244,53 @@ func (b *Bmattermost) skipMessage(message *matterclient.Message) bool {
 	}
 
 	return false
+}
+
+// relayJoinLeave reports whether message is a channel or team join/leave. Channel joins and
+// leaves are sent to the gateway unless NoSendJoinPart is set.
+func (b *Bmattermost) relayJoinLeave(message *matterclient.Message) bool {
+	var event string
+
+	switch message.Type {
+	case "system_add_to_channel":
+		event = config.EventJoin
+	case "system_remove_from_channel":
+		event = config.EventLeave
+	case "system_add_to_team", "system_remove_from_team":
+	default:
+		return false
+	}
+
+	if b.GetBool("nosendjoinpart") || event == "" {
+		return true
+	}
+
+	if event == config.EventJoin {
+		b.Log.Debugf("Sending JOIN event from %s to gateway", b.Account)
+	} else {
+		b.Log.Debugf("Sending LEAVE event from %s to gateway", b.Account)
+	}
+
+	b.Remote <- config.Message{
+		Username: systemUsername,
+		Text:     message.Text,
+		Channel:  b.channelNameOf(message),
+		Account:  b.Account,
+		Event:    event,
+	}
+
+	return true
+}
+
+// channelNameOf returns the configured name of the channel message was posted in, or the
+// name the server gave.
+func (b *Bmattermost) channelNameOf(message *matterclient.Message) string {
+	channelName := b.getChannelName(message.Post.ChannelId)
+	if channelName == "" {
+		channelName = message.Channel
+	}
+
+	return channelName
 }
 
 func (b *Bmattermost) getVersion() string {
