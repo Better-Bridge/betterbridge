@@ -100,7 +100,7 @@ enable=true
 > See all possible settings in [settings.md](settings.md)
 
 The easiest way to retrieve your channel id is to post `/chatId` in the chat once
-betterbridge runs: the bot replies with it. You can also navigate to https://web.telegram.org/ and copy the numbers at the end of the hyperlink into the `xxx` position in the example snippet above.
+betterbridge runs: the bot replies with it. You can also navigate to <https://web.telegram.org/> and copy the numbers at the end of the hyperlink into the `xxx` position in the example snippet above.
 
 To add more nodes to this bridge, you simply need to add additional `[[gateway.inout]]` fields.
 

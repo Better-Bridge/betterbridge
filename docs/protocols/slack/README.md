@@ -19,7 +19,6 @@ AppToken="xapp-*****"
 PreserveThreading=true
 ```
 
-
 ## FAQ
 
 ### How to get create an account for my betterbridge bot?
@@ -27,7 +26,8 @@ PreserveThreading=true
 See [account.md](account.md).
 
 ### Messages come from Slack API tester
-Did you set `RemoteNickFormat`?    
+
+Did you set `RemoteNickFormat`?
 Try adding `RemoteNickFormat="<{NICK}>"`
 
 ### Messages from other bots aren't getting relayed
@@ -45,9 +45,9 @@ ERROR slack: Connection failed "not_allowed_token_type" &errors.errorString{s:"n
 
 For more information look at:
 
-- https://github.com/slackapi/node-slack-sdk/issues/921#issuecomment-570662540
-- https://github.com/nlopes/slack/issues/654
-- our issue https://github.com/42wim/matterbridge/issues/964
+- <https://github.com/slackapi/node-slack-sdk/issues/921#issuecomment-570662540>
+- <https://github.com/nlopes/slack/issues/654>
+- our issue <https://github.com/42wim/matterbridge/issues/964>
 
 ## Notes regarding bot based setup tokens
 
@@ -61,7 +61,7 @@ The bot based setup can currently operate in 2 modes:
 
 - **legacy RTM mode**  
   previously the primary mode of operation for the bridge.
-  This mode only works with bot token belonging to a *classic* Slack apps;
+  This mode only works with bot token belonging to a _classic_ Slack apps;
   and as of 2024-06-04 it's no longer possible to create any new classic Slack apps.
   This mode only requires a single bot token `Token=` to be configured.
 

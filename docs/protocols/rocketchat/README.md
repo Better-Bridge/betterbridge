@@ -32,4 +32,3 @@ PrefixMessagesWithNick=true
 ### What is `You are not authorized to change message properties` error?
 
 Your betterbridge bot must have the role `bot`. If it doesn't you will get the bug described in [#16097](https://github.com/RocketChat/Rocket.Chat/issues/16097).
-

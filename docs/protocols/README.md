@@ -127,7 +127,6 @@ These projects were written for the matterbridge API, which betterbridge keeps.
 - [beerchat](https://github.com/mt-mods/beerchat) (Matterbridge link for minetest)
 - [nextcloud talk](https://github.com/nextcloud/talk_matterbridge) (Integrates matterbridge in Nextcloud Talk)
 
-
 ### Past 3rd party projects
 
 - [Discourse](https://github.com/DeclanHoare/matterbabble)

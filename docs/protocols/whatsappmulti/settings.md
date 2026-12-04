@@ -10,6 +10,7 @@ Number you will use as a relay bot. Tip: Get some disposable sim card, don't rel
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Number="+48111222333"
   ```
@@ -26,6 +27,7 @@ until restarting betterbridge.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   SessionFile="/usr/share/betterbridge/session-48111222333.gob"
   ```

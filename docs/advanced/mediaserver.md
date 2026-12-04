@@ -1,5 +1,5 @@
 Betterbridge is not going to implement it's own "mediaserver" instead we make use of other tools that are good at this sort of stuff.
-This mediaserver will be used to upload media to services that don't have support for uploading images/video/files.   
+This mediaserver will be used to upload media to services that don't have support for uploading images/video/files.
 At this moment this is xmpp and irc
 
 > [!INFO]
@@ -21,6 +21,7 @@ In this example the local path betterbridge has write access to is `/var/www/bet
 Your server (apache, nginx, ...) exposes this on `http://yourserver.com/betterbridge` (nginx, apache configuration is out of scope)
 
 configuration needs to happen in `[general]`
+
 ```
 [general]
 MediaDownloadPath="/var/www/betterbridge"
@@ -28,10 +29,13 @@ MediaServerDownload="https://yourserver.com/betterbridge"
 ```
 
 When using the local download configuration, betterbridge does not clean up any of the content it downloads to the Mediaserver path.
+
 ## Sidenote
+
 If you run into issues with the amount of storage available, then it is advised to do an automated cleanup which is to be done externally (i.e. via cron). An example of a clean up script and two examples of cron jobs are provided below. These represent the minimal amount of effort needed to handle this and don't take into account any ability to customize much.
 
 cleanup.sh:
+
 ```
 #!/bin/bash
 find /path/to/betterbridge/media -mindepth 1 -mtime +30 -delete
@@ -40,6 +44,7 @@ find /path/to/betterbridge/media -mindepth 1 -mtime +30 -delete
 This will delete all downloaded content that is more than 30 days old (but not the media directory itself, due to the use of `-mindepth 1`). You should adjust the path and the max age to suit your own needs. It may be helpful to look at the [`find` manual page](https://www.man7.org/linux/man-pages/man1/find.1.html).
 
 To run the script as the user running betterbridge, execute `crontab -e` and add the following line to the bottom of the file:
+
 ```
 @daily /path/to/cleanup.sh
 ```

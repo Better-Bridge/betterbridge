@@ -5,25 +5,25 @@
 - [Go to App registrations](#go-to-app-registrations)
 - [Create a new App registration](#create-a-new-app-registration)
 - [Set Permissions](#set-permissions)
-    - [Click on View API Permissions (at the bottom)](#click-on-view-api-permissions-at-the-bottom)
-    - [Actually set permissions](#actually-set-permissions)
-    - [Wait and let an admin consent them](#wait-and-let-an-admin-consent-them)
-    - [Consent](#consent)
-    - [Accept permissions](#accept-permissions)
-    - [Wait again](#wait-again)
-    - [Reload](#reload)
+  - [Click on View API Permissions (at the bottom)](#click-on-view-api-permissions-at-the-bottom)
+  - [Actually set permissions](#actually-set-permissions)
+  - [Wait and let an admin consent them](#wait-and-let-an-admin-consent-them)
+  - [Consent](#consent)
+  - [Accept permissions](#accept-permissions)
+  - [Wait again](#wait-again)
+  - [Reload](#reload)
 - [Set redirect URI](#set-redirect-uri)
 - [Set application as public client](#set-application-as-public-client)
 - [Get necessary ID's for betterbridge](#get-necessary-ids-for-betterbridge)
-    - [ClientID and TenantID](#clientid-and-tenantid)
-    - [TeamID](#teamid)
-    - [ChannelID](#channelid)
+  - [ClientID and TenantID](#clientid-and-tenantid)
+  - [TeamID](#teamid)
+  - [ChannelID](#channelid)
 - [Betterbridge configuration](#betterbridge-configuration)
-    - [Configure teams in betterbridge](#configure-teams-in-betterbridge)
-    - [Configure mattermost in betterbridge](#configure-mattermost-in-betterbridge)
-    - [Configure bridging channels](#configure-bridging-channels)
-    - [Once again the complete configuration](#once-again-the-complete-configuration)
-    - [Starting betterbridge](#starting-betterbridge)
+  - [Configure teams in betterbridge](#configure-teams-in-betterbridge)
+  - [Configure mattermost in betterbridge](#configure-mattermost-in-betterbridge)
+  - [Configure bridging channels](#configure-bridging-channels)
+  - [Once again the complete configuration](#once-again-the-complete-configuration)
+  - [Starting betterbridge](#starting-betterbridge)
 
 <!-- /TOC -->
 
@@ -35,11 +35,11 @@ Please read everything very careful!
 
 # Go to Microsoft Azure portal
 
-- https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/Overview
+- <https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/Overview>
 
 # Go to App registrations
 
-- https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/RegisteredApps
+- <https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/RegisteredApps>
 
 ![image](https://user-images.githubusercontent.com/1810977/71424191-ba89e700-268f-11ea-9733-a0fb193c1fb7.png)
 
@@ -100,7 +100,7 @@ This needs to be set otherwise the delegation doesn't work. Click on "Add a redi
 
 ![image](https://user-images.githubusercontent.com/1810977/71424361-1b65ef00-2691-11ea-9b0e-e8bf271451d8.png)
 
-Just fill in something like http://localhost:12345/betterbridge
+Just fill in something like <http://localhost:12345/betterbridge>
 
 ![image](https://user-images.githubusercontent.com/1810977/71424371-2de02880-2691-11ea-8ce8-fa4535e7468d.png)
 
@@ -113,7 +113,6 @@ Set `Treat application as a public client.` to Yes
 ![image](https://user-images.githubusercontent.com/1810977/71424383-3cc6db00-2691-11ea-94e3-d17fb6faee11.png)
 
 Don't forget to click Save on top of the page
-
 
 # Get necessary ID's for betterbridge
 
@@ -142,9 +141,9 @@ This will get you a popup, click copy.
 
 If you paste it you'll get something like
 
-https://teams.microsoft.com/l/team/19%3axxxxxxxxxxxxxxxxxc%40thread.skype/conversations?groupId=**xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx**&tenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+`https://teams.microsoft.com/l/team/19%3axxxxxxxxxxxxxxxxxc%40thread.skype/conversations?groupId=xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx&tenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`
 
-The groupID is the TeamID you need to configure betterbridge.
+The groupId is the TeamID you need to configure betterbridge.
 
 ## ChannelID
 
@@ -152,12 +151,11 @@ Next you have to decide which channel you want to bridge with for example matter
 
 In our setup we have the team `betterbridge` with 2 channels `General` (a default channel for every team) and `newchannel` one I created.
 
-You'll find the channel ID in the URL in the `threadId=`**19:82abcxxxxxxxxx@thread.skype**
+You'll find the channel ID in the URL in the `threadId=`: **`19:82abcxxxxxxxxx@thread.skype`**
 
 ![image](https://user-images.githubusercontent.com/1810977/71424405-7861a500-2691-11ea-9567-c595efe07818.png)
 
-Note this ID **19:82abcxxxxxxxxx@thread.skype**, we will need it when configuring the bridging.
-
+Note this ID **`19:82abcxxxxxxxxx@thread.skype`**, we will need it when configuring the bridging.
 
 # Betterbridge configuration
 
@@ -182,7 +180,6 @@ add this to the `betterbridge.toml` file
 See als the [wiki](https://github.com/42wim/matterbridge/wiki/Section-Mattermost-(basic)-https)
 
 Configure this for your setup and add this to the `betterbridge.toml` file
-
 
 ```toml
 [mattermost.mymattermost]
@@ -220,7 +217,7 @@ account="msteams.teams"
 channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 ```
 
-The strange channel **19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype** can be found in this documentation at the **ChannelID** header above.
+The strange channel **`19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype`** can be found in this documentation at the **ChannelID** header above.
 
 ## Once again the complete configuration
 
@@ -253,7 +250,6 @@ channel = "testing"
 account="msteams.teams"
 channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 ```
-
 
 ## Starting betterbridge
 

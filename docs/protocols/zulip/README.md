@@ -31,7 +31,7 @@ Server="https://yourserver.com"
 
 ### How to generate the zulip token for my betterbridge bot?
 
-1. Navigate to Settings () -> Your bots -> Add a new bot. 
+1. Navigate to Settings () -> Your bots -> Add a new bot.
 2. Select Generic for bot type, fill out the form and click on Create bot.
 3. Token is the API key, you've got when creating the bot
 

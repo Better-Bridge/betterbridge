@@ -11,6 +11,7 @@ Use a dedicated user for this and not your own!
 - Setting: **REQUIRED** (when not using webhooks)
 - Format: *string*
 - Example:
+
   ```toml
   Login="yourlogin"
   ```
@@ -22,6 +23,7 @@ Enable this to make a http connection (instead of https) to your mattermost.
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoTLS=true
   ```
@@ -34,6 +36,7 @@ Use a dedicated user for this and not your own!
 - Setting: **REQUIRED** (when not using webhooks)
 - Format: *string*
 - Example:
+
   ```toml
   Password="yourpass"
   ```
@@ -45,6 +48,7 @@ The mattermost hostname. (do not prefix it with http or https)
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="yourmattermostserver.domain"
   ```
@@ -52,12 +56,13 @@ The mattermost hostname. (do not prefix it with http or https)
 ## SkipVersionCheck
 
 Skip the Mattermost server version checks that are normally done when connecting.
-The usage scenario for this feature would be when the Mattermost instance is hosted behind a 
+The usage scenario for this feature would be when the Mattermost instance is hosted behind a
 reverse proxy that suppresses "non-standard" response headers in flight.
 
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   SkipVersionCheck=true
   ```
@@ -69,6 +74,7 @@ Your team on mattermost.
 - Setting: **REQUIRED** (when not using webhooks)
 - Format: *string*
 - Example:
+
   ```toml
   Team="yourteam"
   ```
@@ -76,12 +82,13 @@ Your team on mattermost.
 ## Token
 
 personal access token of the bot.
-new feature since mattermost 4.1. See https://docs.mattermost.com/developer/personal-access-tokens.html
+new feature since mattermost 4.1. See <https://docs.mattermost.com/developer/personal-access-tokens.html>
 you can use token instead of login/password.
 
 - Setting: **OPTIONAL** (when not using webhooks)
 - Format: *string*
 - Example:
+
   ```toml
   Token="abcdefghijklm"
   ```
@@ -98,7 +105,8 @@ If specified, messages will be sent to mattermost using this URL
 
 - Setting: **OPTIONAL**
 - Format: *string*
-- Example: 
+- Example:
+
   ```toml
   WebhookURL="https://yourdomain/hooks/yourhookkey"
   ```
@@ -117,6 +125,7 @@ If specified, messages will be received from mattermost on this ip:port
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookBindAddress="0.0.0.0:9999"
   ```
@@ -133,6 +142,7 @@ This only works when `WebhookURL` is configured.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   IconURL="http://youricon.png"
   ```
@@ -144,6 +154,7 @@ Enable to not verify the certificate on your mattermost server, e.g. when using 
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   SkipTLSVerify=false
   ```
@@ -155,6 +166,7 @@ UseUserName shows the username instead of the server nickname.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseUserName=false
   ```
@@ -166,6 +178,7 @@ How to format the list of IRC nicks when displayed in mattermost.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *string* ("plain" or "table")
 - Example:
+
   ```toml
   NickFormatter=plain
   ```
@@ -177,6 +190,7 @@ How many nicks to list per row for formatters that support this.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *int*
 - Example:
+
   ```toml
   NicksPerRow=4
   ```
@@ -188,6 +202,7 @@ Whether to prefix messages from other bridges to mattermost with the sender's ni
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   PrefixMessagesWithNick=false
   ```
@@ -199,6 +214,7 @@ Disable sending of edits to other bridges.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   EditDisable=false
   ```
@@ -210,6 +226,7 @@ Message to be appended to every edited message.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *string*
 - Example:
+
   ```toml
   EditSuffix=" (edited)"
   ```

@@ -13,12 +13,12 @@ The API spec is in [contrib/api.yaml](../../contrib/api.yaml). The upstream matt
 
 ## Example discord/api gateway
 
-This example creates a gateway containing 2 bridges: discord, and api.   
+This example creates a gateway containing 2 bridges: discord, and api.
 The API will listen on localhost port 4242.
 
 ### Configure betterbridge.toml
 
-This is based on the example in https://github.com/42wim/matterbridge/wiki/How-to-create-your-config
+This is based on the example in <https://github.com/42wim/matterbridge/wiki/How-to-create-your-config>
 
 We first add the API account configuration to this example, this makes the API listen on localhost port 4242 with a buffer of 1000 messages and the nicks we receive will look like "{nick}".
 
@@ -67,9 +67,8 @@ channel="api"
 If we now type a "test" message in our "general" channel on discord, we get the following result
 
 ```bash
-$ curl http://localhost:4242/api/messages
+curl http://localhost:4242/api/messages
 ```
-
 
 ```json
 [
@@ -94,7 +93,7 @@ $ curl http://localhost:4242/api/messages
 After we got this message (and we didn't type anything else), the buffer will be empty and doing a curl will now give an empty result
 
 ```bash
-$ curl http://localhost:4242/api/messages
+curl http://localhost:4242/api/messages
 ```
 
 ```json
@@ -106,7 +105,7 @@ $ curl http://localhost:4242/api/messages
 If we now type a "test" message in our "general" channel on discord, we get the following result
 
 ```bash
-$ curl http://localhost:4242/api/stream
+curl http://localhost:4242/api/stream
 ```
 
 ```json
@@ -131,6 +130,7 @@ curl -XPOST -H 'Content-Type: application/json'  -d '{"text":"test","username":"
 ```
 
 ## Security
+
 You can also protect the API with a token by adding a `token` option to your api account configuration.
 
 ```toml
@@ -140,6 +140,7 @@ Buffer=1000
 RemoteNickFormat="{NICK}"
 Token="verys3cret"
 ```
+
 If you now want to sent a message with curl you'll have to add a `Authorization: Bearer <token>` header
 
 ```bash

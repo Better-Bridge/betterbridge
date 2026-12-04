@@ -24,6 +24,7 @@ This guide explains how to create a new protocol backend to support a new gatewa
 Below is a feature list that you might copy to your issue.
 
 Features:
+
 - [ ] Connect to external service
 - [ ] Get all active chats
 - [ ] Check if chosen channels exist externally
@@ -36,7 +37,7 @@ Features:
 - [ ] Handle reply/thread messages
 - [ ] Handle deletes
 - [ ] Handle edits
-- [ ] Handle notifications 
+- [ ] Handle notifications
 - [ ] Create a channel if it doesn't exist
 - [ ] Sync channel metadata (name, topic, etc.)
 - [ ] Document settings in `betterbridge.toml.sample`
@@ -46,6 +47,7 @@ Features:
 - [ ] Document code
 
 Handle messages
+
 - [ ] text from the bridge
 - [ ] text to the bridge
 - [ ] image
@@ -53,7 +55,6 @@ Handle messages
 - [ ] video
 - [ ] contacts?
 - [ ] any other?
-
 
 ## FAQ
 
@@ -64,6 +65,7 @@ Handle messages
 **Why on Slack I see bot name instead of remote username?**
 
 Check if you:
+
 - [ ] did set `Message.Username` on the message being relayed
 - [ ] did set `RemoteNickFormat` in config file
 

@@ -5,13 +5,14 @@
 
 ## Login
 
-Username of the bot, normally called yourbot-bot@yourserver.zulipchat.com.
+Username of the bot, normally called `yourbot-bot@yourserver.zulipchat.com`.
 
 See `username` in `Settings` → `Your bots`.
 
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Login="yourbot-bot@yourserver.zulipchat.com"
   ```
@@ -23,6 +24,7 @@ URL of your zulip instance.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="https://yourserver.zulipchat.com"
   ```
@@ -34,6 +36,7 @@ Zulip API token (called bot API key in `Settings` → `Your bots`).
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Token="Yourtokenhere"
   ```

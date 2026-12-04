@@ -10,6 +10,7 @@ Uid of your guild. You can get this by right click on your guild and click "Copy
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="yourguilduid"
   ```
@@ -21,6 +22,7 @@ Token to connect with Fluxer API/Gateway.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Token="Bot YOUR_TOKEN_HERE"
   ```
@@ -32,6 +34,7 @@ Third party instance's API requests URL.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   BaseURL="https://api.my-fluxerserver.local"
   ```
@@ -43,6 +46,7 @@ Third party instance's Gateway URL.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   GatewayURL="wss://gateway.my-fluxerserver.local"
   ```
@@ -54,6 +58,7 @@ Third party instance's UGC URL.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   BaseURL="https://ugc.my-fluxerserver.local"
   ```
@@ -73,6 +78,7 @@ prevents the ping/notification.
   - `"roles"` allows `@role` mentions
   - `"users"` allows `@user` mentions
 - Example:
+
   ```toml
   AllowMention=["everyone", "roles", "users"]
   ```
@@ -84,6 +90,7 @@ Shows title, description and URL of embedded messages (sent by other bots)
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   ShowEmbeds=true
   ```
@@ -95,6 +102,7 @@ Shows the username instead of the server nickname
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseUserName=true
   ```
@@ -106,6 +114,7 @@ Show `#xxxx` discriminator with `UseUserName`
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseDiscriminator=true
   ```

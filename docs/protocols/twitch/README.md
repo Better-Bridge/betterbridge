@@ -8,7 +8,7 @@
 
 > [!WARNING]
 > Twitch gets A LOT OF messages in almost any chatroom and this will be an
-> issue for other bridges that will ratelimit/ban you.   
+> issue for other bridges that will ratelimit/ban you.
 > So be sure to do this only in rooms with not much users
 
 > [!WARNING]

@@ -5,7 +5,7 @@
 - Features: ???
 
 > [!INFO]
-> 
+>
 > As of 2026, this is the new default whatsapp bridge implementation, based on the [whatsmeow](https://github.com/tulir/whatsmeow) library. This backend was previously known as `whatsappmulti`, but has been renamed `whatsapp`. You do not need to change your settings: they will still use the `whatsapp` config key.
 
 ## Configuration
@@ -42,11 +42,13 @@ To setup a gateway between two protocols in betterbridge, you need to specify a 
 Use `tengo`:
 
 Save below snippet as `myremotenickformat.tengo`
+
 ```
 if channel == "48111222333-1549986983@g.us" {
         result = "[CfP #Code for Pakistan] @"+nick
 }
 ```
+
 Add `RemoteNickFormat="{TENGO}"` to the specific bridge
 
 and add the following in betterbridge.toml
@@ -56,4 +58,4 @@ and add the following in betterbridge.toml
 RemoteNickFormat="myremotenickformat.tengo"
 ```
 
-For context see: https://github.com/42wim/matterbridge/issues/725
+For context see: <https://github.com/42wim/matterbridge/issues/725>

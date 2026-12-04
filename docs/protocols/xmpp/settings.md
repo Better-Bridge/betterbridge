@@ -15,6 +15,7 @@ Jabber Identifier, the XMPP login for betterbridge's account.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Jid="user@example.com"
   ```
@@ -33,17 +34,19 @@ TODO: test if a betterbridge instance can be connected to the same account
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Muc="conference.jabber.example.com"
   ```
 
-## Nick 
+## Nick
 
 Your nick in the rooms
 
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Nick="xmppbot"
   ```
@@ -57,6 +60,7 @@ Your nick in the rooms
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoTLS=true
   ```
@@ -71,6 +75,7 @@ should only be used in a local testing environment.
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseDirectTLS=true
   ```
@@ -84,6 +89,7 @@ should only be used in a local testing environment.
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoStartTLS=true
   ```
@@ -95,6 +101,7 @@ Password for the Jid's account.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Password="yourpass"
   ```
@@ -106,6 +113,7 @@ XMPP server to connect to.
 - Setting: **REQUIRED**
 - Format: *string* (hostname:port)
 - Example:
+
   ```toml
   Server="jabber.example.com:5222"
   ```
@@ -119,6 +127,7 @@ bugs. If you don't understand it, you don't need it.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   Mechanism="PLAIN"
   ```
@@ -133,6 +142,7 @@ only establishing a secure handshake such as [SCRAM](https://en.wikipedia.org/wi
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoPLAIN=true
   ```
@@ -144,6 +154,6 @@ only establishing a secure handshake such as [SCRAM](https://en.wikipedia.org/wi
 > module [mod_slack_webhooks](https://modules.prosody.im/mod_slack_webhooks.html) which may
 > or may not still be functional, but is not documented to work with the latest prosody
 > releases.
-> 
+>
 > If you are still successfully using this feature, please open an issue documenting
 > your setup so that we can support it again in the future.

@@ -1,6 +1,6 @@
 # Credits
 
-Huge thanks to @42wim (https://42.be) for starting the project back in 2015 and maintaining it over the years.
+Huge thanks to @42wim (<https://42.be>) for starting the project back in 2015 and maintaining it over the years.
 
 Betterbridge, and matterbridge before it, wouldn't exist without these libraries:
 

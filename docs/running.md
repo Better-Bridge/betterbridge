@@ -57,6 +57,7 @@ Reload systemd with `sudo systemctl daemon-reload`, enable on system start and n
 A sample OpenRC service to run betterbridge in the background.
 
 /etc/init.d/betterbridge
+
 ```sh
 #!/sbin/openrc-run
 # Copyright 2021-2022 Gentoo Authors
@@ -69,9 +70,10 @@ pidfile="/run/${RC_SVCNAME}.pid"
 command_background=1
 
 depend() {
-	need net
+    need net
 }
 ```
+
 Enable with `sudo rc-update add betterbridge default`
 
 Start with `sudo rc-service betterbridge start`

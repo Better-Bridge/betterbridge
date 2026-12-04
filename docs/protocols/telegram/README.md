@@ -169,9 +169,10 @@ betterbridge shows "unknown user" when Telegram sends a message without its send
 
 This requires the external dependency `lottie`, which can be installed like this:
 `pip install lottie cairosvg`
-https://github.com/42wim/matterbridge/issues/874
+<https://github.com/42wim/matterbridge/issues/874>
 
 Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated. Betterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into your `~/.profile`:
+
 ```
 PATH=$HOME/.local/bin:$PATH
 export PATH

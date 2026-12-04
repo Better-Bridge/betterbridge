@@ -10,6 +10,7 @@ Extra slack specific debug info, warning this generates a lot of output.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   Debug=true
   ```
@@ -25,6 +26,7 @@ both slack and slack-legacy type. Context in issue #624.
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   PreserveThreading=true
   ```
@@ -38,6 +40,7 @@ and so the message will say "Someone (over chat bridge) is typing".
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   ShowUserTyping=true
   ```
@@ -50,6 +53,7 @@ Only works syncing topic changes from slack bridge for now
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   SyncTopic=true
   ```
@@ -61,6 +65,7 @@ Token to connect with the Slack API to perform actions via its Web API.
 - Setting: **REQUIRED** for bot-based setup, for both classic and modern Slack app.
 - Format: *string*
 - Example:
+
   ```toml
   Token="xoxb-*****"
   ```
@@ -69,13 +74,14 @@ Token to connect with the Slack API to perform actions via its Web API.
 
 App Token to connect with the Slack API using socket mode Events API to receive messages to bridge.
 
-For a bot token belonging to a _classic_ Slack apps, this **MUST** be unset or set to empty value.
+For a bot token belonging to a *classic* Slack apps, this **MUST** be unset or set to empty value.
 For modern socket mode Events API based setup, this **MUST** be set to the app token
 with the `connections:write` scope associated to it.
 
 - Setting: **REQUIRED** (see above remarks)
 - Format: *string*
 - Example:
+
   ```toml
   AppToken="xapp-*****"
   ```
@@ -95,6 +101,7 @@ The string "{PROTOCOL}" (case sensitive) will be replaced by the protocol used b
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   IconURL="https://robohash.org/{NICK}.png?size=48x48"
   ```
@@ -111,6 +118,7 @@ See account settings - integrations - outgoing webhooks on slack
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookBindAddress="0.0.0.0:9999"
   ```
@@ -127,6 +135,7 @@ See account settings - integrations - incoming webhooks on slack
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookURL="https://hooks.slack.com/services/yourhook"
   ```

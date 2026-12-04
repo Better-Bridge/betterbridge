@@ -2,10 +2,10 @@
 
 1. Create an mastodon Application
 
-   Go to this url, change the domain to your mastodon website: https://mastodon.social/settings/applications/new
-   
+   Go to this url, change the domain to your mastodon website: <https://mastodon.social/settings/applications/new>
+
 2. Set the following values:
-   
+
    **Application name:** `BetterBridge`
 
    **Redirect URL:** `urn:ietf:wg:oauth:2.0:oob`

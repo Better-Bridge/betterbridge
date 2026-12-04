@@ -49,7 +49,6 @@ Then, just provide `AutoWebhooks=true` for the Discord account settings, as show
     AutoWebhooks=true
 ```
 
-
 <details><summary>If you would like to create webhooks yourself, instead of letting the bot manage them, follow these instructions.</summary>
 
 1. On Discord, go to Server Settings, then Integrations, then Webhooks -> "Create Webhook"
@@ -108,11 +107,12 @@ If you want roles/groups mentions to be shown with names instead of ID,  you'll 
 ### Can I join the bot to a server I don't own?
 
 You need permissions on the server to be able to join the bot, if you're allowed to here's how you do it:
-Click on the bot here: https://discordapp.com/developers/applications/me
+Click on the bot here: <https://discordapp.com/developers/applications/me>
 
 Click the "Generate OAUTH" button, copy the URL and paste it into your address bar, open the page and you'll see the drop down menu for adding the bot to any server you have permissions on.
 
 ### Messages not being edited, but a new message with (edit) appears?
+
 Message editing is not supported by discord using webhooks. If you want message editing, disable webhooks and use token only
 
 ### Error obtaining server members: HTTP 403 Forbidden
@@ -124,9 +124,9 @@ See <https://github.com/42wim/matterbridge/issues/1263> for more info
 
 ### Do I need to allow inbound connections for webhooks to work
 
-No. 
+No.
 
 ### Replies show the botname instead of the username/avatar
 
-This is a discord limitation: https://github.com/42wim/matterbridge/issues/1558#issuecomment-1030713994
+This is a discord limitation: <https://github.com/42wim/matterbridge/issues/1558#issuecomment-1030713994>
 You can do a workaround by setting `PreserveThreading=false`

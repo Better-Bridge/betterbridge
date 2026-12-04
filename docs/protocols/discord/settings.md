@@ -12,6 +12,7 @@ For example, If you want to bridge `https://discord.com/channels/AAAA/BBBB`, the
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="yourservername"
   ```
@@ -26,6 +27,7 @@ permission.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Token="YOUR_TOKEN_HERE"
   ```
@@ -38,6 +40,7 @@ will be shown in member lists on Discord, as well as the bot's profile.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   CustomStatus="Bridging your chats"
   ```
@@ -57,6 +60,7 @@ prevents the ping/notification.
   - `"roles"` allows `@role` mentions
   - `"users"` allows `@user` mentions
 - Example:
+
   ```toml
   AllowMention=["everyone", "roles", "users"]
   ```
@@ -68,6 +72,7 @@ Shows title, description and URL of embedded messages (sent by other bots)
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   ShowEmbeds=true
   ```
@@ -80,6 +85,7 @@ The only available placeholders are `{TITLE}`, `{URL}` (a URL), `{DESCRIPTION}`,
 - Setting: **OPTIONAL** (default `" embed: {TITLE} - {DESCRIPTION} - {URL}"`), **RELOADABLE**
 - Format: *string*
 - Example:
+
   ```toml
   EmbedFormat="\n# {TITLE} ({URL}) by {AUTHOR} ({AUTHORURL})\n{DESCRIPTION}\n{TIME}\n{FOOTER}"
   ```
@@ -91,6 +97,7 @@ Shows the username instead of the server nickname
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseUserName=true
   ```
@@ -102,6 +109,7 @@ Show `#xxxx` discriminator with `UseUserName`
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseDiscriminator=true
   ```
@@ -118,6 +126,7 @@ for each gateway and not in the account configuration.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookURL="Yourwebhooktokenhere"
   ```
@@ -130,7 +139,6 @@ AutoWebhooks automatically configures message sending in the style of puppets.
 This is an easier alternative to manually configuring "WebhookURL" for each gateway,
 as turning this on will automatically load or create webhooks for each channel.
 This feature requires the "Manage Webhooks" permission (either globally or as per-channel).
-
 
 Setting: OPTIONAL \
 Format: boolean \
@@ -147,6 +155,7 @@ Disable quotes in reply messages. Disable if your destination bridges understand
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   QuoteDisable=true
   ```
@@ -159,6 +168,7 @@ Format quoted/reply messages
 - Format: *string*
 - Default: `"{MESSAGE} (re @{QUOTENICK}: {QUOTEMESSAGE})"`
 - Example:
+
   ```toml
   QuoteFormat="{@{QUOTENICK}, {MESSAGE}}"
   ```
@@ -172,6 +182,7 @@ TODO: does this cut graphemes or bytes?
 - Setting: **OPTIONAL**
 - Format: *int*
 - Example:
+
   ```toml
   QuoteLengthLimit=46
   ```

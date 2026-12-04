@@ -19,9 +19,10 @@ If applicable, add screenshots to help explain your problem.
 Use logs from running `betterbridge -debug` if possible.
 
 **Environment (please complete the following information):**
- - OS: [e.g. linux]
- - Betterbridge version: output of  `betterbridge -version`
- - If self compiled: output of `git rev-parse HEAD`
+
+- OS: [e.g. linux]
+- Betterbridge version: output of  `betterbridge -version`
+- If self compiled: output of `git rev-parse HEAD`
 
 **Additional context**
 Please add your configuration file  (be sure to exclude or anonymize private data (tokens/passwords))

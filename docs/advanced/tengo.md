@@ -9,23 +9,24 @@ OutMessage="yourotherscript.tengo"
 RemoteNickFormat="remotenickformat.tengo"
 ```
 
-More information about tengo on: https://github.com/d5/tengo/blob/master/docs/tutorial.md and https://github.com/d5/tengo/blob/master/docs/stdlib.md
+More information about tengo on: <https://github.com/d5/tengo/blob/master/docs/tutorial.md> and <https://github.com/d5/tengo/blob/master/docs/stdlib.md>
 
 ## InMessage
 
-InMessage allows you to specify the location of a tengo (https://github.com/d5/tengo/) script.  
-This script will receive every incoming message and can be used to modify the Username and the Text of that message. 
- 
+InMessage allows you to specify the location of a tengo (<https://github.com/d5/tengo/>) script.  
+This script will receive every incoming message and can be used to modify the Username and the Text of that message.
+
 The script will have the following global variables: \
 to modify: `msgUsername` and `msgText` \
 to read: `msgChannel` and `msgAccount`
 
 The script is reloaded on every message, so you can modify the script on the fly.
 
-Example script can be found in https://github.com/42wim/matterbridge/tree/master/gateway/bench.tengo
-and https://github.com/42wim/matterbridge/tree/master/contrib/example.tengo
+Example script can be found in <https://github.com/42wim/matterbridge/tree/master/gateway/bench.tengo>
+and <https://github.com/42wim/matterbridge/tree/master/contrib/example.tengo>
 
 The example below will check if the text contains blah and if so, it'll replace the text and the username of that message.
+
 ```
 text := import("text")
 if text.re_match("blah",msgText) {
@@ -59,7 +60,7 @@ is compiled in and will be executed if no script is specified.
 
 ## RemoteNickFormat
 
-RemoteNickFormat allows you to specify the location of a tengo (https://github.com/d5/tengo/) script.
+RemoteNickFormat allows you to specify the location of a tengo (<https://github.com/d5/tengo/>) script.
 
 The script will have the following global variables: \
 to modify: `result` \
@@ -76,6 +77,7 @@ Example script can be found in <https://github.com/42wim/matterbridge/tree/maste
 ## More information
 
 You can find more tengo examples/info here:
+
 - <https://github.com/42wim/matterbridge/issues?q=is%3Aissue+tengo+label%3Atengo+is%3Aclosed>
 - <https://github.com/42wim/matterbridge/tree/master/internal/tengo>
 - <https://github.com/42wim/matterbridge/tree/master/contrib>

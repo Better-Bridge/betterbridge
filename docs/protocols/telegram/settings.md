@@ -12,6 +12,7 @@ tied to the account that created them and can't be regenerated: never share them
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   ApiHash="0123456789abcdef0123456789abcdef"
   ```
@@ -23,6 +24,7 @@ The "App api_id" of your Telegram API credentials, which goes with `ApiHash`.
 - Setting: **REQUIRED**
 - Format: *int*
 - Example:
+
   ```toml
   ApiID=1234567
   ```
@@ -40,6 +42,7 @@ If it isn't set, the login is kept in memory only, and betterbridge logs a warni
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   SessionFile="/var/lib/betterbridge/telegram.session"
   ```
@@ -51,9 +54,10 @@ Convert Tgs (Telegram animated sticker) images to some other file format before 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *string*
 - Possible values:
-    - `"png"` (still-image)
-    - `"webp"` (animated webp)
+  - `"png"` (still-image)
+  - `"webp"` (animated webp)
 - Example:
+
   ```toml
   MediaConvertTgs="png"
   ```
@@ -65,6 +69,7 @@ Convert WebP images to PNG before upload to the media server or other bridges (f
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   MediaConvertWebPToPNG=true
   ```
@@ -82,6 +87,7 @@ TODO: is this only for outgoing messages?
   - `"HTMLNick"`. This only allows HTML for the nick, the message itself will be html-escaped.
 - Default: `""`
 - Example:
+
   ```toml
   MessageFormat="MarkdownV2"
   ```
@@ -93,6 +99,7 @@ Disable quotes in reply messages. Disable if your destination bridges understand
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   QuoteDisable=true
   ```
@@ -105,6 +112,7 @@ Format quoted/reply messages
 - Format: *string*
 - Default: `"{MESSAGE} (re @{QUOTENICK}: {QUOTEMESSAGE})"`
 - Example:
+
   ```toml
   QuoteFormat="{@{QUOTENICK}, {MESSAGE}}"
   ```
@@ -118,6 +126,7 @@ TODO: does this cut graphemes or bytes?
 - Setting: **OPTIONAL**
 - Format: *int*
 - Example:
+
   ```toml
   QuoteLengthLimit=46
   ```
@@ -129,6 +138,7 @@ Disables link previews for links in messages
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   DisableWebPagePreview=true
   ```
@@ -141,6 +151,7 @@ this bot over MTProto, which also needs `ApiID` and `ApiHash`.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Token="123456789:Yourtokenhere"
   ```
@@ -154,6 +165,7 @@ If all names are empty, username will be "unknown"
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseFirstName=true
   ```
@@ -167,6 +179,7 @@ If all names are empty, username will be "unknown"
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseFullName=true
   ```

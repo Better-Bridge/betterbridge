@@ -5,12 +5,13 @@
 
 ## Login
 
-login needs to be the login with email address! user@domain.com
+login needs to be the login with email address! `user@domain.com`
 Use a dedicated user for this and not your own!
 
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Login="yourlogin@domain.com"
   ```
@@ -20,17 +21,19 @@ Use a dedicated user for this and not your own!
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Password="yourpass"
   ```
 
-## Server 
+## Server
 
 The rocketchat hostname. (prefix it with http or https)
 
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="https://yourrocketchatserver.domain.com:443"
   ```
@@ -43,6 +46,7 @@ See administration - integrations - new integration - outgoing webhook
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookBindAddress="0.0.0.0:9999"
   ```
@@ -54,6 +58,7 @@ Your nick/username as specified in your incoming webhook "Post as" setting
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   Nick="matterbot"
   ```
@@ -66,6 +71,7 @@ See administration - integrations - new integration - incoming webhook
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   WebhookURL="https://yourdomain/hooks/yourhookkey"
   ```
@@ -77,6 +83,7 @@ Enable this to make a http connection (instead of https) to your rocketchat.
 - Setting: **OPTIONAL**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoTLS=false
   ```

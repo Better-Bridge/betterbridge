@@ -12,6 +12,7 @@ Unless this option is set, the Matrix client is unencrypted and MxID based login
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   DeviceID="yourdeviceid"
   ```
@@ -23,6 +24,7 @@ By default, betterbridge uses [goldmark](https://github.com/yuin/goldmark) to pa
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   DisableMarkdownParsing=true
   ```
@@ -30,11 +32,12 @@ By default, betterbridge uses [goldmark](https://github.com/yuin/goldmark) to pa
 ## HTMLDisable
 
 Whether to disable sending of HTML content to matrix
-See https://github.com/42wim/matterbridge/issues/1022
+See <https://github.com/42wim/matterbridge/issues/1022>
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   HTMLDisable=true
   ```
@@ -48,6 +51,7 @@ Messages sent from this user will not be relayed to avoid loops.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Login="yourlogin"
   ```
@@ -61,6 +65,7 @@ Messages sent from this user will not be relayed to avoid loops.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   MxID="@yourbot:example.net"
   ```
@@ -73,6 +78,7 @@ to other bridges, or only send "username".(true only sends username)
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   NoHomeServerSuffix=true
   ```
@@ -84,6 +90,7 @@ password of your bot.
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Password="yourpass"
   ```
@@ -97,6 +104,7 @@ Unless this option is set, the Matrix client is unencrypted.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   Password="yourpicklekey"
   ```
@@ -110,17 +118,19 @@ Unless this option is set, the Matrix client won't be verified for encryption.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   RecoveryKey="yourrecoverykey"
   ```
 
 ## Server
 
-Server is your homeserver (eg https://matrix.org)
+Server is your homeserver (eg <https://matrix.org>)
 
 - Setting: **REQUIRED**
 - Format: *string*
 - Example:
+
   ```toml
   Server="https://matrix.org"
   ```
@@ -134,6 +144,7 @@ Unless this option is set, the Matrix client is unencrypted.
 - Setting: **OPTIONAL**
 - Format: *string*
 - Example:
+
   ```toml
   SessionFile="yourdatabasefile.db"
   ```
@@ -145,6 +156,7 @@ Shows the username instead of the displayname
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseUserName=true
   ```
@@ -158,6 +170,7 @@ But if you for example use mattermost or discord with webhooks you'll need to en
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   KeepQuotedReply=false
   ```
@@ -169,17 +182,19 @@ Rename the bot in the current room to the username of the message. This will mak
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   SpoofUsername=false
   ```
 
 ## UseMSC4144
 
-Use MSC4144 to set nick per-message. See https://github.com/matrix-org/matrix-spec-proposals/pull/4144. At the moment this is an open proposal and is subject to change. Clients that don't support this will display e.g. `Nick: msg` with the nick in bold.
+Use MSC4144 to set nick per-message. See <https://github.com/matrix-org/matrix-spec-proposals/pull/4144>. At the moment this is an open proposal and is subject to change. Clients that don't support this will display e.g. `Nick: msg` with the nick in bold.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*
 - Example:
+
   ```toml
   UseMSC4144=true
   ```

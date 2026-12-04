@@ -16,9 +16,11 @@ On this page you will find information about global betterbridge settings. Most 
 * **GENERAL:** this setting can be also set under `[general]` which means it's active for all bridges.
 
 # Shared
+
 Only settings which have the `ALL` setting are usable for all bridges.
 
 ## EditDisable
+
 Disable sending of edits to other bridges
 
 Setting: OPTIONAL, RELOADABLE \
@@ -28,15 +30,17 @@ Example: enable it
 `EditDisable=true`
 
 ## EditSuffix
+
 Message to be appended to every edited message
 
 Setting: OPTIONAL, RELOADABLE \
 Format: string \
-Example: 
+Example:
 
 `EditSuffix=" (edited)"`
 
 ## EditMaxDays
+
 Edits of messages older than this number of days are ignored. The default of 0 disables this.
 So far only works for discord.
 
@@ -47,9 +51,10 @@ Example: ignore edits of messages older than 2 weeks
 `EditMaxDays=14`
 
 ## IgnoreMessages
+
 Messages you want to ignore.\
 Messages matching these regex will be ignored and not sent to other bridges.\
-See https://regex-golang.appspot.com/assets/html/index.html for more regex info.
+See <https://regex-golang.appspot.com/assets/html/index.html> for more regex info.
 
 Setting: OPTIONAL, RELOADABLE, ALL \
 Format: space seperated regex string \
@@ -58,6 +63,7 @@ Example: ignores messages starting with ~~ or messages containing badword
 `IgnoreMessages="^~~ badword"`
 
 ## IgnoreNicks
+
 Nicks you want to ignore.\
 Messages from those users will not be sent to other bridges.
 
@@ -68,6 +74,7 @@ Example: ignore messages from ircspammer1 and ircspammer2
 `IgnoreNicks="ircspammer1 ircspammer2"`
 
 ## Label
+
 Extra label that can be used in the `RemoteNickFormat`
 
 Setting: OPTIONAL, RELOADABLE, ALL \
@@ -77,6 +84,7 @@ Example: add the label `mychat`
 `Label="mychat"`
 
 ## PrefixMessagesWithNick
+
 Whether to prefix messages from other bridges with the sender's nick.
 Useful if username overrides for incoming webhooks isn't enabled.
  If you set PrefixMessagesWithNick to true, each message
@@ -85,12 +93,12 @@ however, modify how the messages appear, by setting (and modifying) `RemoteNickF
 
 Setting: OPTIONAL, RELOADABLE \
 Format: boolean \
-Example: 
+Example:
 
 `PrefixMessagesWithNick=true`
 
-
 ## Reactions
+
 Bridge emoji reactions on bridged messages. A bridge sends its reactions to other bridges
 only when this is enabled for it, and shows reactions from other bridges only when this is
 enabled for it too.
@@ -122,7 +130,8 @@ Example: enable it
 
 `Reactions=true`
 
-## RemoteNickFormat 
+## RemoteNickFormat
+
 Defines how remote users appear on this bridge. \
 The string "{NICK}" (case sensitive) will be replaced by the actual nick / username. \
 The string "{BRIDGE}" (case sensitive) will be replaced by the sending bridge. \
@@ -131,7 +140,7 @@ The string "{PROTOCOL}" (case sensitive) will be replaced by the protocol used b
 The string "{GATEWAY}" (case sensitive) will be replaced by the origin gateway name that is replicating the message. \
 The string "{CHANNEL}" (case sensitive) will be replaced by the origin channel name used by the bridge. \
 The string "{TENGO}" (case sensitive) will be replaced by the output of the RemoteNickFormat script under `[tengo]` \
-The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the nick, so the irc user with the same nick won't get pinged. See https://github.com/42wim/matterbridge/issues/175 for more information
+The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the nick, so the irc user with the same nick won't get pinged. See <https://github.com/42wim/matterbridge/issues/175> for more information
 
 Setting: OPTIONAL, RELOADABLE, GENERAL, ALL \
 Format: string \
@@ -140,6 +149,7 @@ Example: add PROTOCOL and NICK
 `RemoteNickFormat="[{PROTOCOL}] <{NICK}> "`
 
 ## ReplaceMessages
+
 Messages you want to replace. \
 It replaces outgoing messages from the bridge. \
 So you need to place it by the sending bridge definition.\
@@ -152,6 +162,7 @@ Example: this replaces cat => dog and sleep => awake
 `ReplaceMessages=[ ["cat","dog"], ["sleep","awake"] ]`
 
 ## ReplaceNicks
+
 Nicks you want to replace. \
 See `ReplaceMessages` for the syntax
 
@@ -162,6 +173,7 @@ Example: this replaces user-- => user
 `ReplaceNicks=[ ["user--","user"] ]`
 
 ## ShowJoinPart
+
 Enable to show users joins/parts from other bridges \
 Currently works for messages from the following bridges: irc, mattermost, slack
 
@@ -172,8 +184,9 @@ Example: enable it
 `ShowJoinPart=true`
 
 ## ShowTopicChange
+
 Enable to show topic changes from other bridges. \
-Only works hiding/show topic changes from slack bridge for now. 
+Only works hiding/show topic changes from slack bridge for now.
 
 Setting: OPTIONAL, RELOADABLE, ALL \
 Format: boolean \
@@ -182,6 +195,7 @@ Example: enable it
 `ShowTopicChange=true`
 
 ## SkipTLSVerify
+
 Enable to not verify the certificate on your server.
 e.g. when using selfsigned certificates
 
@@ -192,7 +206,8 @@ Example: enable it
 `SkipTLSVerify=true`
 
 ## StripNick
-StripNick only allows alphanumerical nicks. See https://github.com/42wim/matterbridge/issues/285
+
+StripNick only allows alphanumerical nicks. See <https://github.com/42wim/matterbridge/issues/285>
 It will strip other characters from the nick
 
 Setting: OPTIONAL, RELOADABLE, GENERAL, ALL \
@@ -217,10 +232,11 @@ Example: `["irc"]` - this example will guess the avatar coming from the `irc` pl
 
 Configuration that can be set under `[general]`
 
-## IgnoreFailureOnStart 
-Allows you to ignore failing bridges on startup. 
+## IgnoreFailureOnStart
+
+Allows you to ignore failing bridges on startup.
 Betterbridge will disable the failed bridge and continue with the other ones. \
-Context: https://github.com/42wim/matterbridge/issues/455
+Context: <https://github.com/42wim/matterbridge/issues/455>
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: boolean \
@@ -231,7 +247,7 @@ Example: enable it
 ## LogFile
 
 LogFile defines the location of a file to write logs into, rather than stdout.
-Logging will still happen on stdout if the file cannot be opened for #writing, or if the value is empty. 
+Logging will still happen on stdout if the file cannot be opened for #writing, or if the value is empty.
 Note that the log won't roll, so you might want to use logrotate(8) with this feature.
 
 Setting: OPTIONAL, GENERAL \
@@ -240,10 +256,11 @@ Example:
 
 `LogFile="/var/log/betterbridge.log"`
 
-## MediaDownloadBlacklist 
+## MediaDownloadBlacklist
+
 Allows you to blacklist specific files from being downloaded.
 Filenames matching these regex will not be download/uploaded to the mediaserver. \
-You can use regex for this, see https://regex-golang.appspot.com/assets/html/index.html for more regex info
+You can use regex for this, see <https://regex-golang.appspot.com/assets/html/index.html> for more regex info
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: string array \
@@ -252,15 +269,17 @@ Example: do not upload html and htm extension
 `MediaDownloadBlacklist=[".html$",".htm$"]`
 
 ## MediaDownloadPath
+
 MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if betterbridge has write access to the directory your webserver is serving. [More information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: string \
-Example: 
+Example:
 
 `MediaDownloadPath="/srv/http/yourserver.com/public/download"`
 
 ## MediaDownloadSize
+
 Maximum size in bytes betterbridge will download for use with upload to the
 media server or to other bridges.
 
@@ -271,14 +290,14 @@ Example:
 
 `MediaDownloadSize=1000000`
 
-
 ## MediaServerDownload
+
 The MediaServerDownload will be used so that bridges without native uploading support:
 irc and xmpp will be shown links to the files on MediaServerDownload
-More information https://github.com/42wim/matterbridge/wiki/Mediaserver-setup-%28advanced%29
+More information <https://github.com/42wim/matterbridge/wiki/Mediaserver-setup-%28advanced%29>
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: string \
-Example: 
+Example:
 
 `MediaServerDownload="https://youserver.com/download"`

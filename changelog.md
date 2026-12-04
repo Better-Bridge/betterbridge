@@ -1,3 +1,6 @@
+<!-- One H1 per release and repeated section names are this file's layout. -->
+<!-- markdownlint-disable MD024 MD025 -->
+
 # unreleased
 
 ## BREAKING
@@ -14,7 +17,7 @@
   service files are `contrib/betterbridge.service` and `contrib/betterbridge.openrc`, run
   as the `betterbridge` user; the OpenRC one reads `BETTERBRIDGE_CONF` and
   `BETTERBRIDGE_ARGS`, falling back to the `MATTERBRIDGE_` ones.
-- Main development repository is now https://github.com/matterbridge-org/matterbridge
+- Main development repository is now <https://github.com/matterbridge-org/matterbridge>
 - History was rewritten to remove the vendor/ folder, easing PR reviews and making the
   repository much lighter. [See issue community/#5](https://github.com/matterbridge-org/community/issues/5).
 - Removed protocols, see [issue community/#9](https://github.com/matterbridge-org/matterbridge/issues/9)
@@ -546,7 +549,7 @@ This release couldn't exist without the following contributors:
 
 ## New features
 
-- telegram: Support Telegram animated stickers (tgs) format (#1173). See https://github.com/42wim/matterbridge/wiki/Settings#mediaConverttgs for more info
+- telegram: Support Telegram animated stickers (tgs) format (#1173). See <https://github.com/42wim/matterbridge/wiki/Settings#mediaConverttgs> for more info
 
 ## Enhancements
 
@@ -678,7 +681,7 @@ This release couldn't exist without the following contributors:
 ## New features
 
 - msteams: new protocol added. Add initial Microsoft Teams support #967
-  See https://github.com/42wim/matterbridge/wiki/MS-Teams-setup for a complete walkthrough
+  See <https://github.com/42wim/matterbridge/wiki/MS-Teams-setup> for a complete walkthrough
 - discord: Add ability to procure avatars from the destination bridge #1000
 - matrix: Add support for avatars from matrix. #1007
 - general: support JSON and YAML config formats #1045
@@ -834,21 +837,21 @@ This release couldn't exist without the following contributors:
 ## New features
 
 - Add scripting (tengo) support for every outgoing message (#806)
-  See https://github.com/42wim/matterbridge/wiki/Settings#tengo and
-  https://github.com/42wim/matterbridge/wiki/Settings#outmessage for more information
+  See <https://github.com/42wim/matterbridge/wiki/Settings#tengo> and
+  <https://github.com/42wim/matterbridge/wiki/Settings#outmessage> for more information
 - Add tengo support to RemoteNickFormat (#793)
-  See https://github.com/42wim/matterbridge/wiki/Settings#remotenickformat-2
+  See <https://github.com/42wim/matterbridge/wiki/Settings#remotenickformat-2>
   - Deprecated `Message` under `[tengo]` to `InMessage`
 
 ## Enhancements
 
 - general: Forward only user-typing messages if supported by protocol (#832)
-- general: updated wiki with all possible settings: https://github.com/42wim/matterbridge/wiki/Settings
+- general: updated wiki with all possible settings: <https://github.com/42wim/matterbridge/wiki/Settings>
 - tengo: Add msg event to tengo
 - xmpp: Verify TLS against JID domain, not the host. (xmpp) (#834)
 - xmpp: Allow messages with timestamp (xmpp). Fixes #835 (#847)
 - irc: Add verbose IRC joins/parts (ident@host) (#805)
-  See https://github.com/42wim/matterbridge/wiki/Settings#verbosejoinpart
+  See <https://github.com/42wim/matterbridge/wiki/Settings#verbosejoinpart>
 - rocketchat: Add useraction support (rocketchat). Closes #772 (#794)
 
 ## Bugfix
@@ -910,7 +913,7 @@ This release couldn't exist without the following contributors:
 ## New features
 
 - whatsapp: new protocol added. Add initial WhatsApp support (#711) Thanks to @KrzysztofMadejski
-- facebook messenger: new protocol via matterbridge api. See https://github.com/VictorNine/fbridge/ for more information.
+- facebook messenger: new protocol via matterbridge api. See <https://github.com/VictorNine/fbridge/> for more information.
 - general: Add scripting (tengo) support for every incoming message (#731). See `TengoModifyMessage`
 - general: Allow regexs in ignoreNicks. Closes #690 (#720)
 - general: Support rewriting messages from relaybots using ExtractNicks. Fixes #466 (#730). See `ExtractNicks` in matterbridge.toml.sample
@@ -951,7 +954,7 @@ This release couldn't exist without the following contributors:
 
 # v1.13.1
 
-This release fixes go modules issues because of https://github.com/labstack/echo/issues/1272
+This release fixes go modules issues because of <https://github.com/labstack/echo/issues/1272>
 
 ## Bugfix
 
@@ -970,7 +973,7 @@ This release fixes go modules issues because of https://github.com/labstack/echo
 - matrix: Add support for markdown to HTML conversion (matrix). Closes #663 (#670)
 - discord: Improve error reporting on failure to join Discord. Fixes #672 (#680)
 - discord: Use only one webhook if possible (discord) (#681)
-- discord: Allow to bridge non-bot Discord users (discord) (#689) If you prefix a token with `User ` it'll treat is as a user token.
+- discord: Allow to bridge non-bot Discord users (discord) (#689) If you prefix a token with `User` it'll treat is as a user token.
 
 ## Bugfix
 
@@ -1130,7 +1133,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## New features
 
 - general: Add support for reloading all settings automatically after changing config except connection and gateway configuration. Closes #373
-- zulip: New protocol support added (https://zulipchat.com)
+- zulip: New protocol support added (<https://zulipchat.com>)
 
 ## Enhancements
 
@@ -1257,7 +1260,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- sshchat: New protocol support added (https://github.com/shazow/ssh-chat)
+- sshchat: New protocol support added (<https://github.com/shazow/ssh-chat>)
 - general: Allow specifying maximum download size of media using MediaDownloadSize (slack,telegram,matrix)
 - api: Add (simple, one listener) long-polling support (api). Closes #307
 - telegram: Add support for forwarded messages. Closes #313
@@ -1281,7 +1284,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## New features
 
 - general: remote mediaserver support. See MediaServerDownload and MediaServerUpload in matterbridge.toml.sample
-  more information on https://github.com/42wim/matterbridge/wiki/Mediaserver-setup-%5Badvanced%5D
+  more information on <https://github.com/42wim/matterbridge/wiki/Mediaserver-setup-%5Badvanced%5D>
 - general: Add support for ReplaceNicks using regexp to replace nicks. Closes #269 (see matterbridge.toml.sample)
 - general: Add support for ReplaceMessages using regexp to replace messages. #269 (see matterbridge.toml.sample)
 - irc: Add MessageSplit option to split messages on MessageLength (irc). Closes #281
@@ -1360,7 +1363,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## Breaking changes
 
 - If you're running a discord bridge, update to this release before 16 october otherwise
-  it will stop working. (see https://discordapp.com/developers/docs/reference)
+  it will stop working. (see <https://discordapp.com/developers/docs/reference>)
 
 ## New features
 
@@ -1400,7 +1403,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 - mattermost: use API v4 (removes support for mattermost < 3.8)
 - mattermost: add support for personal access tokens (since mattermost 4.1)
   Use `Token="yourtoken"` in mattermost config
-  See https://docs.mattermost.com/developer/personal-access-tokens.html for more info
+  See <https://docs.mattermost.com/developer/personal-access-tokens.html> for more info
 - matrix: Relay notices (matrix). Closes #243
 - irc: Add a charset option. Closes #247
 
@@ -1450,7 +1453,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- general: binary builds against latest commit are now available on https://bintray.com/42wim/nightly/Matterbridge/_latestVersion
+- general: binary builds against latest commit are now available on <https://bintray.com/42wim/nightly/Matterbridge/_latestVersion>
 
 ## Bugfix
 
@@ -1485,7 +1488,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## New features
 
 - mattermost: add support for mattermost 4.0
-- steam: New protocol support added (http://store.steampowered.com/)
+- steam: New protocol support added (<http://store.steampowered.com/>)
 - discord: Support for embedded messages (sent by other bots)
   Shows title, description and URL of embedded messages (sent by other bots)
   To enable add `ShowEmbeds=true` to your discord config
@@ -1547,7 +1550,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- steam: New protocol support added (http://store.steampowered.com/)
+- steam: New protocol support added (<http://store.steampowered.com/>)
 - discord: WebhookURL posting support added (thanks @saury07) #204
   Discord API does not allow to change the name of the user posting, but webhooks does.
 
@@ -1607,7 +1610,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
   Maximum length of message sent to irc server. If it exceeds <message clipped> will be add to the message.
 - irc: Add NOPINGNICK option.
   The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the nick, so the irc user with the same nick won't get pinged.
-  See https://github.com/42wim/matterbridge/issues/175 for more information
+  See <https://github.com/42wim/matterbridge/issues/175> for more information
 
 ## Bugfix
 
@@ -1699,7 +1702,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- matrix: New protocol support added (https://matrix.org)
+- matrix: New protocol support added (<https://matrix.org>)
 - mattermost: works with mattermost release v3.7.0
 - discord: Replace role ids in mentions to role names (discord). Closes #133
 
@@ -1745,7 +1748,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- Rocket.Chat: New protocol support added (https://rocket.chat)
+- Rocket.Chat: New protocol support added (<https://rocket.chat>)
 - irc: add channel key support #27 (see matterbrige.toml.sample for example)
 - xmpp: add SkipTLSVerify #106
 
@@ -1760,7 +1763,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 
 ## New features
 
-- Telegram: New protocol support added (https://telegram.org)
+- Telegram: New protocol support added (<https://telegram.org>)
 - Hipchat: Add sample config to connect to hipchat via xmpp
 - discord: add "Bot " tag to discord tokens automatically
 - slack: Add support for dynamic Iconurl #43
@@ -1804,7 +1807,7 @@ Release because of breaking mattermost API changes
 
 ## Breaking config changes from 0.6 to 0.7
 
-Matterbridge now uses TOML configuration (https://github.com/toml-lang/toml)
+Matterbridge now uses TOML configuration (<https://github.com/toml-lang/toml>)
 See matterbridge.toml.sample for an example
 
 ## New features
@@ -1817,7 +1820,7 @@ See matterbridge.toml.sample for an example
 - Samechannelgateway support added, easier configuration for 1:1 mapping of protocols with same channel names. #35
 - Support for override from environment variables. #50
 - Better debugging output.
-- discord: New protocol support added. (http://www.discordapp.com)
+- discord: New protocol support added. (<http://www.discordapp.com>)
 - mattermost: Support attachments.
 - irc: Strip colors. #33
 - irc: Anti-flooding support. #40
