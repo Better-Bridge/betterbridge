@@ -714,47 +714,12 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 
 	// trailing param is message content.
 	// we'll treat it as a byte slice first, convert to utf-8 if needed, then do our own version of StripAction
-	rmsg.Text = event.Params[len(event.Params)-1]
-
-	mycharset := b.GetString("Charset")
-
-	switch mycharset {
-	case "utf8", utf8charset:
-		break
-	case "gbk", "gb18030", "gb2312", "big5", "euc-kr", "euc-jp", "shift-jis", "iso-2022-jp":
-		rmsg.Text = toUTF8(mycharset, rmsg.Text)
-	case "autodetect": // start detecting the charset.  fixes #120 (mostly)
-		if utf8.ValidString(rmsg.Text) { // check for valid utf-8 before any other checks
-			break
-		}
-		// detect what were sending so that we convert it to utf-8
-		detector := chardet.NewTextDetector()
-
-		result, err := detector.DetectBest([]byte(rmsg.Text))
-		if err != nil {
-			b.Log.Infof("detection failed for rmsg.Text: %#v", rmsg.Text)
-			return
-		}
-
-		b.Log.Debugf("detected %s confidence %#v", result.Charset, result.Confidence)
-		mycharset = result.Charset
-		// if we're not sure, just pick ISO-8859-1
-		if result.Confidence < 80 {
-			mycharset = "ISO-8859-1"
-		}
-
-		fallthrough
-	default:
-		r, err := charset.NewReader(mycharset, strings.NewReader(rmsg.Text))
-		if err != nil {
-			b.Log.Errorf("charset to utf-8 conversion failed: %s", err)
-			return
-		}
-
-		output, _ := io.ReadAll(r)
-
-		rmsg.Text = string(output)
+	text, ok := b.toUTF8Text(event.Params[len(event.Params)-1])
+	if !ok {
+		return
 	}
+
+	rmsg.Text = text
 
 	// let's make sure only to modify the message text AFTER the possible utf-8 conversion.
 	// strip action, we made an event if it was an action
@@ -765,6 +730,48 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 	b.Log.Debugf("<= Sending message from %s on %s to gateway", event.Params[0], b.Account)
 
 	b.Remote <- rmsg
+}
+
+// toUTF8Text converts text received from the server from the Charset setting to UTF-8.
+// It reports false when the conversion failed and the message should be dropped.
+func (b *Birc) toUTF8Text(text string) (string, bool) {
+	mycharset := b.GetString("Charset")
+
+	switch mycharset {
+	case "utf8", utf8charset:
+		return text, true
+	case "gbk", "gb18030", "gb2312", "big5", "euc-kr", "euc-jp", "shift-jis", "iso-2022-jp":
+		return toUTF8(mycharset, text), true
+	case "autodetect": // start detecting the charset.  fixes #120 (mostly)
+		if utf8.ValidString(text) { // check for valid utf-8 before any other checks
+			return text, true
+		}
+		// detect what were sending so that we convert it to utf-8
+		detector := chardet.NewTextDetector()
+
+		result, err := detector.DetectBest([]byte(text))
+		if err != nil {
+			b.Log.Infof("detection failed for rmsg.Text: %#v", text)
+			return "", false
+		}
+
+		b.Log.Debugf("detected %s confidence %#v", result.Charset, result.Confidence)
+		mycharset = result.Charset
+		// if we're not sure, just pick ISO-8859-1
+		if result.Confidence < 80 {
+			mycharset = "ISO-8859-1"
+		}
+	}
+
+	r, err := charset.NewReader(mycharset, strings.NewReader(text))
+	if err != nil {
+		b.Log.Errorf("charset to utf-8 conversion failed: %s", err)
+		return "", false
+	}
+
+	output, _ := io.ReadAll(r)
+
+	return string(output), true
 }
 
 func (b *Birc) handleRunCommands() {

@@ -254,30 +254,39 @@ func (b *Birc) Send(msg config.Message) (string, error) {
 	//
 	// For now, we'll repurpose the MessageSplit setting to hand off the whole message to girc when set to false.
 	if b.GetBool("MessageSplit") {
-		msgLines := helper.GetSubLinesWords(msg.Text, b.MessageLength-prefix, b.GetString("MessageClipped"))
-		for i := range msgLines {
-			if len(b.Local) >= b.MessageQueue {
-				b.Log.Debugf("flooding, dropping message (queue at %d)", len(b.Local))
-				return localID, nil
-			}
+		b.queueSplit(msg, localID, prefix)
 
-			msg.Text = msgLines[i]
-
-			if i == 0 {
-				b.Local <- withLocalID(msg, localID)
-			} else {
-				b.Local <- msg
-			}
-		}
-	} else { // Not splitting messages.  Hopefully girc does it, or else the server might silently drop it
-		if len(msg.Text)+prefix > (b.maxLen + defaultMaxPrefix) {
-			b.Log.Warn("Warning: Large message possibly dropped instead of sent")
-		}
-
-		b.Local <- withLocalID(msg, localID)
+		return localID, nil
 	}
 
+	// Not splitting messages.  Hopefully girc does it, or else the server might silently drop it
+	if len(msg.Text)+prefix > (b.maxLen + defaultMaxPrefix) {
+		b.Log.Warn("Warning: Large message possibly dropped instead of sent")
+	}
+
+	b.Local <- withLocalID(msg, localID)
+
 	return localID, nil
+}
+
+// queueSplit splits msg into lines that fit MessageLength after prefix and queues them,
+// dropping the rest when the queue is full. The first line carries localID.
+func (b *Birc) queueSplit(msg config.Message, localID string, prefix int) {
+	msgLines := helper.GetSubLinesWords(msg.Text, b.MessageLength-prefix, b.GetString("MessageClipped"))
+	for i := range msgLines {
+		if len(b.Local) >= b.MessageQueue {
+			b.Log.Debugf("flooding, dropping message (queue at %d)", len(b.Local))
+			return
+		}
+
+		msg.Text = msgLines[i]
+
+		if i == 0 {
+			b.Local <- withLocalID(msg, localID)
+		} else {
+			b.Local <- msg
+		}
+	}
 }
 
 // withLocalID returns a copy of msg marked as the first line of a message, with its
@@ -419,104 +428,107 @@ func (b *Birc) doSend() {
 
 		<-throttle.C
 
-		username := msg.Username
 		// Optional support for the proposed RELAYMSG extension, described at
 		// https://github.com/jlu5/ircv3-specifications/blob/master/extensions/relaymsg.md
-		//nolint:nestif
-		if b.GetBool("UseRelayMsg") { // Let's check this by itself first.
-			// Avoid needlessly querying the irc lib on each msg, in case it takes out any locks
-			if b.i.HasCapability("overdrivenetworks.com/relaymsg") || b.i.HasCapability("draft/relaymsg") {
-				// nick is now sanitized in gateway.go
-				text := msg.Text
-
-				// Work around girc chomping leading commas on single word messages?
-				if b.GetBool("DoubleColonPrefix") {
-					if strings.HasPrefix(text, ":") && !strings.ContainsRune(text, ' ') {
-						b.Log.Warn("This option may be deprecated in the future. If you are using it, please help us understand the usecase by commenting on this issue: https://github.com/matterbridge-org/matterbridge/issues/122")
-
-						text = ":" + text
-					}
-				} else {
-					// TODO: This is so spammy when using RelayMsg.  Remove it at first opportunity
-					b.Log.Debug("Leading colon workaround has been disabled; reenable it with `DoubleColonPrefix=true`.")
-				}
-
-				if msg.Event == config.EventUserAction {
-					if !b.GetBool("MessageSplit") {
-						err := b.i.Cmd.SendRawf("RELAYMSG %s %s :\x01ACTION %s\x01", msg.Channel, username, text)
-						if err != nil {
-							b.Log.Warn("Error in SendRawf")
-						}
-					} else {
-						cmdline := fmt.Sprintf("RELAYMSG %s %s :\x01ACTION %s\x01\r\n", msg.Channel, username, text)
-
-						err := b.i.Cmd.SendRawNoSplit(cmdline)
-						if err != nil {
-							b.Log.Warn("Error in SendRawNoSplit")
-						}
-					}
-				} else {
-					b.Log.Debugf("Sending RELAYMSG to channel %s: nick=%s", msg.Channel, username)
-
-					if !b.GetBool("MessageSplit") {
-						err := b.i.Cmd.SendRawf("RELAYMSG %s %s :%s", msg.Channel, username, text)
-						if err != nil {
-							b.Log.Warn("Error in SendRawf")
-						}
-					} else {
-						cmdline := fmt.Sprintf("RELAYMSG %s %s :%s\r\n", msg.Channel, username, text)
-
-						err := b.i.Cmd.SendRawNoSplit(cmdline)
-						if err != nil {
-							b.Log.Warn("Error in SendRawNoSplit")
-						}
-					}
-				}
-
-				continue // fix for #235
-			} else { // We have UseRelayMsg set but lack the capability.  Log a warning
-				b.Log.Warn("WARNING!  UseRelayMsg was set, but the irc server does not support it.")
-			}
+		if b.GetBool("UseRelayMsg") && b.sendRelayMsg(msg) { // Let's check this by itself first.
+			continue // fix for #235
 		}
 
-		command, text := girc.PRIVMSG, username+msg.Text
-		switch msg.Event {
-		case config.EventUserAction:
-			text = "\x01ACTION " + text + "\x01"
+		b.sendPrivmsg(msg)
+	}
+}
 
-			b.Log.Debugf("Sending action to channel %s", msg.Channel)
-		case config.EventNoticeIRC:
-			command = girc.NOTICE
+// sendRelayMsg sends msg with RELAYMSG and reports whether it did; it does not when the
+// server lacks the capability.
+func (b *Birc) sendRelayMsg(msg config.Message) bool {
+	// Avoid needlessly querying the irc lib on each msg, in case it takes out any locks
+	if !b.i.HasCapability("overdrivenetworks.com/relaymsg") && !b.i.HasCapability("draft/relaymsg") {
+		// We have UseRelayMsg set but lack the capability.  Log a warning
+		b.Log.Warn("WARNING!  UseRelayMsg was set, but the irc server does not support it.")
 
-			b.Log.Debugf("Sending notice to channel %s", msg.Channel)
-		default:
-			b.Log.Debugf("Sending to channel %s", msg.Channel)
+		return false
+	}
+
+	// nick is now sanitized in gateway.go
+	username, text := msg.Username, b.relayMsgText(msg.Text)
+
+	if msg.Event == config.EventUserAction {
+		b.sendLine(fmt.Sprintf("RELAYMSG %s %s :\x01ACTION %s\x01", msg.Channel, username, text))
+	} else {
+		b.Log.Debugf("Sending RELAYMSG to channel %s: nick=%s", msg.Channel, username)
+		b.sendLine(fmt.Sprintf("RELAYMSG %s %s :%s", msg.Channel, username, text))
+	}
+
+	return true
+}
+
+// relayMsgText applies the DoubleColonPrefix workaround to text.
+func (b *Birc) relayMsgText(text string) string {
+	// Work around girc chomping leading commas on single word messages?
+	if !b.GetBool("DoubleColonPrefix") {
+		// TODO: This is so spammy when using RelayMsg.  Remove it at first opportunity
+		b.Log.Debug("Leading colon workaround has been disabled; reenable it with `DoubleColonPrefix=true`.")
+
+		return text
+	}
+
+	if strings.HasPrefix(text, ":") && !strings.ContainsRune(text, ' ') {
+		b.Log.Warn("This option may be deprecated in the future. If you are using it, please help us understand the usecase by commenting on this issue: https://github.com/matterbridge-org/matterbridge/issues/122")
+
+		return ":" + text
+	}
+
+	return text
+}
+
+// sendPrivmsg sends msg as a PRIVMSG, an action or a NOTICE, with the edit and reply tags
+// on the first line of a split message.
+func (b *Birc) sendPrivmsg(msg config.Message) {
+	command, text := girc.PRIVMSG, msg.Username+msg.Text
+	switch msg.Event {
+	case config.EventUserAction:
+		text = "\x01ACTION " + text + "\x01"
+
+		b.Log.Debugf("Sending action to channel %s", msg.Channel)
+	case config.EventNoticeIRC:
+		command = girc.NOTICE
+
+		b.Log.Debugf("Sending notice to channel %s", msg.Channel)
+	default:
+		b.Log.Debugf("Sending to channel %s", msg.Channel)
+	}
+
+	// Only the first line of a split message carries the edit and reply tags.
+	var tags string
+	if isFirstLine(msg) {
+		tags = b.messageTags(msg)
+	}
+
+	cmdline := fmt.Sprintf("%s%s %s :%s", tags, command, msg.Channel, text)
+
+	// Record the line before sending it, as its echo can come back at once.
+	if b.i.HasCapability("echo-message") {
+		b.ids.sent(msg.Channel, text, localIDOf(msg))
+	}
+
+	b.sendLine(cmdline)
+}
+
+// sendLine sends one raw IRC line. With MessageSplit we have split it already, so girc
+// must not split it again.
+func (b *Birc) sendLine(cmdline string) {
+	if !b.GetBool("MessageSplit") {
+		err := b.i.Cmd.SendRaw(cmdline)
+		if err != nil {
+			b.Log.Warn("Error in SendRaw")
 		}
 
-		// Only the first line of a split message carries the edit and reply tags.
-		var tags string
-		if isFirstLine(msg) {
-			tags = b.messageTags(msg)
-		}
+		return
+	}
 
-		cmdline := fmt.Sprintf("%s%s %s :%s", tags, command, msg.Channel, text)
-
-		// Record the line before sending it, as its echo can come back at once.
-		if b.i.HasCapability("echo-message") {
-			b.ids.sent(msg.Channel, text, localIDOf(msg))
-		}
-
-		if !b.GetBool("MessageSplit") {
-			err := b.i.Cmd.SendRaw(cmdline)
-			if err != nil {
-				b.Log.Warn("Error in SendRaw")
-			}
-		} else {
-			err := b.i.Cmd.SendRawNoSplit(cmdline + "\r\n")
-			if err != nil {
-				b.Log.Warn("Error in SendRawNoSplit")
-			}
-		}
+	err := b.i.Cmd.SendRawNoSplit(cmdline + "\r\n")
+	if err != nil {
+		b.Log.Warn("Error in SendRawNoSplit")
 	}
 }
 
@@ -532,19 +544,7 @@ func (b *Birc) getClient() (*girc.Client, error) {
 		return nil, err
 	}
 
-	user := b.GetString("UserName")
-	if user == "" {
-		user = b.GetString("Nick")
-	}
-	// fix strict user handling of girc
-	for !girc.IsValidUser(user) {
-		if len(user) == 1 || len(user) == 0 {
-			user = "betterbridge"
-			break
-		}
-
-		user = user[1:]
-	}
+	user := b.ircUser()
 
 	realName := b.GetString("RealName")
 	if realName == "" {
@@ -588,6 +588,25 @@ func (b *Birc) getClient() (*girc.Client, error) {
 	})
 
 	return i, nil
+}
+
+// ircUser returns the UserName setting, or the Nick, trimmed from the front until girc
+// accepts it; "betterbridge" if nothing valid is left.
+func (b *Birc) ircUser() string {
+	user := b.GetString("UserName")
+	if user == "" {
+		user = b.GetString("Nick")
+	}
+	// fix strict user handling of girc
+	for !girc.IsValidUser(user) {
+		if len(user) == 1 || len(user) == 0 {
+			return "betterbridge"
+		}
+
+		user = user[1:]
+	}
+
+	return user
 }
 
 func (b *Birc) endNames(client *girc.Client, event girc.Event) {
