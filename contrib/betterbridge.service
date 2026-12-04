@@ -1,11 +1,11 @@
 [Unit]
-Description=matterbridge
+Description=betterbridge
 After=network.target
 
 [Service]
 ExecStart=/usr/bin/betterbridge -conf /etc/betterbridge/bridge.toml
-User=matterbridge
-Group=matterbridge
+User=betterbridge
+Group=betterbridge
 
 [Install]
 WantedBy=multi-user.target

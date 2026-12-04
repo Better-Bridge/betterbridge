@@ -10,7 +10,10 @@
   `MATTERBRIDGE_` variables still work; both log a warning to rename them. The Docker
   image reads `/etc/betterbridge/betterbridge.toml`, and still reads a config mounted at
   the old `/etc/matterbridge/matterbridge.toml` or `/matterbridge.toml`, with a warning.
-  Example paths in the docs and samples now use `betterbridge` folders.
+  Example paths in the docs and samples now use `betterbridge` folders. The sample
+  service files are `contrib/betterbridge.service` and `contrib/betterbridge.openrc`, run
+  as the `betterbridge` user; the OpenRC one reads `BETTERBRIDGE_CONF` and
+  `BETTERBRIDGE_ARGS`, falling back to the `MATTERBRIDGE_` ones.
 - Main development repository is now https://github.com/matterbridge-org/matterbridge
 - History was rewritten to remove the vendor/ folder, easing PR reviews and making the
   repository much lighter. [See issue community/#5](https://github.com/matterbridge-org/community/issues/5).

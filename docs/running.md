@@ -30,13 +30,13 @@ Compose, and how to build it yourself.
 
 ## systemd
 
-A sample systemd unit to run matterbridge in the background, restarting if necessary.
+A sample systemd unit to run betterbridge in the background, restarting if necessary.
 
 `/etc/systemd/system/betterbridge.service`, remember to correct `ExecStart=` and `User=`
 
 ```dosini
 [Unit]
-Description=Matterbridge daemon
+Description=Betterbridge daemon
 After=network-online.target
 
 [Service]
@@ -44,7 +44,7 @@ Type=simple
 ExecStart=/path/to/your/betterbridge/binary -conf /path/to/your/betterbridge.toml
 Restart=always
 RestartSec=5s
-User=matterbridge
+User=betterbridge
 
 [Install]
 WantedBy=multi-user.target
@@ -54,7 +54,7 @@ Reload systemd with `sudo systemctl daemon-reload`, enable on system start and n
 
 ## OpenRC
 
-A sample OpenRC service to run matterbridge in the background.
+A sample OpenRC service to run betterbridge in the background.
 
 /etc/init.d/betterbridge
 ```sh
@@ -63,8 +63,8 @@ A sample OpenRC service to run matterbridge in the background.
 # Distributed under the terms of the GNU General Public License v2
 
 command=/usr/bin/betterbridge
-command_args="-conf ${MATTERBRIDGE_CONF:-/etc/betterbridge/betterbridge.toml} ${MATTERBRIDGE_ARGS}"
-command_user="matterbridge:matterbridge"
+command_args="-conf ${BETTERBRIDGE_CONF:-${MATTERBRIDGE_CONF:-/etc/betterbridge/betterbridge.toml}} ${BETTERBRIDGE_ARGS:-${MATTERBRIDGE_ARGS}}"
+command_user="betterbridge:betterbridge"
 pidfile="/run/${RC_SVCNAME}.pid"
 command_background=1
 

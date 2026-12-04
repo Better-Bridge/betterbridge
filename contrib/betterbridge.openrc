@@ -3,8 +3,8 @@
 # Distributed under the terms of the GNU General Public License v2
 
 command=/usr/bin/betterbridge
-command_args="-conf ${MATTERBRIDGE_CONF:-/etc/betterbridge/bridge.toml} ${MATTERBRIDGE_ARGS}"
-command_user="matterbridge:matterbridge"
+command_args="-conf ${BETTERBRIDGE_CONF:-${MATTERBRIDGE_CONF:-/etc/betterbridge/bridge.toml}} ${BETTERBRIDGE_ARGS:-${MATTERBRIDGE_ARGS}}"
+command_user="betterbridge:betterbridge"
 pidfile="/run/${RC_SVCNAME}.pid"
 command_background=1
 output_log="/var/log/${RC_SVCNAME}.log"

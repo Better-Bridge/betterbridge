@@ -1,9 +1,13 @@
+project_name: betterbridge
+
 release:
   prerelease: auto
   name_template: "{{.ProjectName}} v{{.Version}}"
 
 builds:
-- env:
+- id: betterbridge
+  binary: betterbridge
+  env:
     - CGO_ENABLED=0
   goos:
     - freebsd
@@ -26,9 +30,9 @@ builds:
 
 archives:
   -
-    id: matterbridge
+    id: betterbridge
     builds:
-    - matterbridge
+    - betterbridge
     name_template: "{{ .Binary }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
     format: binary
     files:

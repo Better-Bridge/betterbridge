@@ -71,14 +71,14 @@ jobs:
           go-version: stable
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Build/upload matterbridge for ${{ matrix.platform.goos }}-${{ matrix.arch }}
+      - name: Build/upload betterbridge for ${{ matrix.platform.goos }}-${{ matrix.arch }}
         env:
           GOOS: ${{ matrix.platform.goos }}
           GOARCH: ${{ matrix.arch }}
         run: |
-          CGO_ENABLED=0 go build -tags goolm -ldflags "-s -X github.com/Better-Bridge/betterbridge/version.GitHash=$(git log --pretty=format:'%h' -n 1)" -o matterbridge
-      - name: Upload matterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
+          CGO_ENABLED=0 go build -tags goolm -ldflags "-s -X github.com/Better-Bridge/betterbridge/version.GitHash=$(git log --pretty=format:'%h' -n 1)" -o betterbridge
+      - name: Upload betterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
         uses: actions/upload-artifact@v7
         with:
-          name: matterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
-          path: matterbridge
+          name: betterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
+          path: betterbridge
