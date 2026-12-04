@@ -5,7 +5,7 @@ RUN apk add \
     go \
     git \
   && cd /go/src/betterbridge \
-  && CGO_ENABLED=0 go build -tags goolm -mod vendor -ldflags "-X github.com/Better-Bridge/betterbridge/version.GitHash=$(git log --pretty=format:'%h' -n 1)" -o /bin/betterbridge
+  && CGO_ENABLED=0 go build -tags goolm -ldflags "-X github.com/Better-Bridge/betterbridge/version.GitHash=$(git log --pretty=format:'%h' -n 1)" -o /bin/betterbridge
 
 FROM alpine
 RUN apk --no-cache add \
@@ -25,8 +25,12 @@ RUN apk --no-cache add \
     py3-wheel \
     python3-dev \
     zlib-dev \
-  && pip3 install --no-cache-dir lottie[PNG] \
+  && python3 -m venv /opt/lottie \
+  && /opt/lottie/bin/pip install --no-cache-dir lottie cairosvg "pillow<12" \
   && apk --no-cache del .compile
+
+# Alpine's Python refuses system-wide pip installs, so lottie lives in a venv.
+ENV PATH="/opt/lottie/bin:$PATH"
 
 COPY --from=builder /bin/betterbridge /bin/betterbridge
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
