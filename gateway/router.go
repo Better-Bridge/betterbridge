@@ -26,7 +26,7 @@ type Router struct {
 // NewRouter initializes a new Matterbridge router for the specified configuration and
 // sets up all required gateways.
 func NewRouter(rootLogger *logrus.Logger, cfg config.Config, bridgeMap map[string]bridge.Factory) (*Router, error) {
-	logger := rootLogger.WithFields(logrus.Fields{"prefix": "router"})
+	logger := rootLogger.WithFields(logrus.Fields{logPrefixField: "router"})
 
 	r := &Router{
 		Config:           cfg,

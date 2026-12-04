@@ -9,6 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testMattermostAccount = "mattermost.test"
+	testSlackAccount      = "slack.test"
+)
+
 const testConfig = `
 [mattermost.test]
 [slack.test]
@@ -28,37 +33,37 @@ var (
 		Out:    []config.Bridge(nil),
 		InOut: []config.Bridge{
 			{
-				Account:     "mattermost.test",
+				Account:     testMattermostAccount,
 				Channel:     "testing",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,
 			},
 			{
-				Account:     "mattermost.test",
+				Account:     testMattermostAccount,
 				Channel:     "testing2",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,
 			},
 			{
-				Account:     "mattermost.test",
+				Account:     testMattermostAccount,
 				Channel:     "testing10",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,
 			},
 			{
-				Account:     "slack.test",
+				Account:     testSlackAccount,
 				Channel:     "testing",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,
 			},
 			{
-				Account:     "slack.test",
+				Account:     testSlackAccount,
 				Channel:     "testing2",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,
 			},
 			{
-				Account:     "slack.test",
+				Account:     testSlackAccount,
 				Channel:     "testing10",
 				Options:     config.ChannelOptions{Key: ""},
 				SameChannel: true,

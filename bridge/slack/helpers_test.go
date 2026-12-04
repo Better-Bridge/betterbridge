@@ -9,17 +9,22 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testTopic = "foo bar"
+	topicType = "topic"
+)
+
 func TestExtractTopicOrPurpose(t *testing.T) {
 	testcases := map[string]struct {
 		input          string
 		wantChangeType string
 		wantOutput     string
 	}{
-		"success - topic type":   {"@someone set channel topic: foo bar", "topic", "foo bar"},
-		"success - purpose type": {"@someone set channel purpose: foo bar", "purpose", "foo bar"},
-		"success - one line":     {"@someone set channel topic: foo bar", "topic", "foo bar"},
-		"success - multi-line":   {"@someone set channel topic: foo\nbar", "topic", "foo\nbar"},
-		"success - cleared":      {"@someone cleared channel topic", "topic", ""},
+		"success - topic type":   {"@someone set channel topic: foo bar", topicType, testTopic},
+		"success - purpose type": {"@someone set channel purpose: foo bar", "purpose", testTopic},
+		"success - one line":     {"@someone set channel topic: foo bar", topicType, testTopic},
+		"success - multi-line":   {"@someone set channel topic: foo\nbar", topicType, "foo\nbar"},
+		"success - cleared":      {"@someone cleared channel topic", topicType, ""},
 		"error - unhandled":      {"some unmatched message", "unknown", ""},
 	}
 

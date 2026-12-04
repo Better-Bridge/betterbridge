@@ -6,6 +6,8 @@ import (
 	"github.com/lrstanley/girc"
 )
 
+const testChannel = "#chan"
+
 func TestFormatJoinLeaveText(t *testing.T) {
 	src := func(name, ident, host string) *girc.Source {
 		return &girc.Source{Name: name, Ident: ident, Host: host}
@@ -19,38 +21,38 @@ func TestFormatJoinLeaveText(t *testing.T) {
 	}{
 		{
 			name:  "join",
-			event: girc.Event{Source: src("alice", "alice", "host"), Command: "JOIN", Params: []string{"#chan"}},
+			event: girc.Event{Source: src(testNick, testNick, "host"), Command: "JOIN", Params: []string{testChannel}},
 			want:  "alice joins",
 		},
 		{
 			name:  "part",
-			event: girc.Event{Source: src("alice", "alice", "host"), Command: "PART", Params: []string{"#chan"}},
+			event: girc.Event{Source: src(testNick, testNick, "host"), Command: "PART", Params: []string{testChannel}},
 			want:  "alice parts",
 		},
 		{
 			name:  "quit",
-			event: girc.Event{Source: src("alice", "alice", "host"), Command: "QUIT", Params: []string{"Bye"}},
+			event: girc.Event{Source: src(testNick, testNick, "host"), Command: "QUIT", Params: []string{"Bye"}},
 			want:  "alice quits",
 		},
 		{
 			name:  "kick with reason",
-			event: girc.Event{Source: src("vjt", "vjt", "host"), Command: "KICK", Params: []string{"#chan", "alice", "spam"}},
+			event: girc.Event{Source: src("vjt", "vjt", "host"), Command: girc.KICK, Params: []string{testChannel, testNick, "spam"}},
 			want:  "vjt kicked alice (spam)",
 		},
 		{
 			name:  "kick without reason",
-			event: girc.Event{Source: src("vjt", "vjt", "host"), Command: "KICK", Params: []string{"#chan", "alice"}},
+			event: girc.Event{Source: src("vjt", "vjt", "host"), Command: girc.KICK, Params: []string{testChannel, testNick}},
 			want:  "vjt kicked alice",
 		},
 		{
 			name:    "verbose join",
-			event:   girc.Event{Source: src("alice", "alice", "host.example"), Command: "JOIN", Params: []string{"#chan"}},
+			event:   girc.Event{Source: src(testNick, testNick, "host.example"), Command: "JOIN", Params: []string{testChannel}},
 			verbose: true,
 			want:    "alice (alice@host.example) joins",
 		},
 		{
 			name:    "verbose kick",
-			event:   girc.Event{Source: src("vjt", "vjt", "host.example"), Command: "KICK", Params: []string{"#chan", "alice", "bye"}},
+			event:   girc.Event{Source: src("vjt", "vjt", "host.example"), Command: girc.KICK, Params: []string{testChannel, testNick, "bye"}},
 			verbose: true,
 			want:    "vjt (vjt@host.example) kicked alice (bye)",
 		},

@@ -152,9 +152,22 @@ enable=true
 `)
 
 const (
-	ircTestAccount   = "irc.zzz"
-	tgTestAccount    = "telegram.zzz"
-	slackTestAccount = "slack.zzz"
+	ircTestAccount    = "irc.zzz"
+	tgTestAccount     = "telegram.zzz"
+	slackTestAccount  = "slack.zzz"
+	testGateway       = "bridge"
+	testGateway1      = "bridge1"
+	testGateway2      = "bridge2"
+	testGateway3      = "bridge3"
+	testAnnouncements = "announcements"
+	testMainChannel   = "#main"
+	testHelpChannel   = "#main-help"
+	testTgChannel3    = "--333333333333"
+	testDirInOut      = "inout"
+	testDirOut        = "out"
+	testText          = "a text message"
+	testABC           = "abc"
+	testUser          = "user"
 )
 
 func maketestRouter(input []byte) *Router {
@@ -173,49 +186,49 @@ func maketestRouter(input []byte) *Router {
 func TestNewRouter(t *testing.T) {
 	r := maketestRouter(testconfig)
 	assert.Equal(t, 1, len(r.Gateways))
-	assert.Equal(t, 3, len(r.Gateways["bridge1"].Bridges))
-	assert.Equal(t, 3, len(r.Gateways["bridge1"].Channels))
+	assert.Equal(t, 3, len(r.Gateways[testGateway1].Bridges))
+	assert.Equal(t, 3, len(r.Gateways[testGateway1].Channels))
 	r = maketestRouter(testconfig2)
 	assert.Equal(t, 2, len(r.Gateways))
-	assert.Equal(t, 3, len(r.Gateways["bridge1"].Bridges))
-	assert.Equal(t, 2, len(r.Gateways["bridge2"].Bridges))
-	assert.Equal(t, 3, len(r.Gateways["bridge1"].Channels))
-	assert.Equal(t, 2, len(r.Gateways["bridge2"].Channels))
+	assert.Equal(t, 3, len(r.Gateways[testGateway1].Bridges))
+	assert.Equal(t, 2, len(r.Gateways[testGateway2].Bridges))
+	assert.Equal(t, 3, len(r.Gateways[testGateway1].Channels))
+	assert.Equal(t, 2, len(r.Gateways[testGateway2].Channels))
 	assert.Equal(t, &config.ChannelInfo{
-		Name:        "general",
-		Direction:   "inout",
+		Name:        testDiscordChannel,
+		Direction:   testDirInOut,
 		ID:          "generaldiscord.test",
-		Account:     "discord.test",
-		SameChannel: map[string]bool{"bridge1": false},
-	}, r.Gateways["bridge1"].Channels["generaldiscord.test"])
+		Account:     testDiscordAccount,
+		SameChannel: map[string]bool{testGateway1: false},
+	}, r.Gateways[testGateway1].Channels["generaldiscord.test"])
 }
 
 func TestGetDestChannel(t *testing.T) {
 	r := maketestRouter(testconfig2)
 
-	msg := &config.Message{Text: "test", Channel: "general", Account: "discord.test", Gateway: "bridge1", Protocol: "discord", Username: "test"}
-	for _, br := range r.Gateways["bridge1"].Bridges {
+	msg := &config.Message{Text: "test", Channel: testDiscordChannel, Account: testDiscordAccount, Gateway: testGateway1, Protocol: "discord", Username: "test"}
+	for _, br := range r.Gateways[testGateway1].Bridges {
 		switch br.Account {
-		case "discord.test":
+		case testDiscordAccount:
 			assert.Equal(t, []config.ChannelInfo{{
-				Name:        "general",
-				Account:     "discord.test",
-				Direction:   "inout",
+				Name:        testDiscordChannel,
+				Account:     testDiscordAccount,
+				Direction:   testDirInOut,
 				ID:          "generaldiscord.test",
-				SameChannel: map[string]bool{"bridge1": false},
+				SameChannel: map[string]bool{testGateway1: false},
 				Options:     config.ChannelOptions{Key: ""},
-			}}, r.Gateways["bridge1"].getDestChannel(msg, *br))
+			}}, r.Gateways[testGateway1].getDestChannel(msg, *br))
 		case "slack.test":
 			assert.Equal(t, []config.ChannelInfo{{
 				Name:        "testing",
 				Account:     "slack.test",
-				Direction:   "out",
+				Direction:   testDirOut,
 				ID:          "testingslack.test",
-				SameChannel: map[string]bool{"bridge1": false},
+				SameChannel: map[string]bool{testGateway1: false},
 				Options:     config.ChannelOptions{Key: ""},
-			}}, r.Gateways["bridge1"].getDestChannel(msg, *br))
+			}}, r.Gateways[testGateway1].getDestChannel(msg, *br))
 		case "irc.freenode":
-			assert.Equal(t, []config.ChannelInfo(nil), r.Gateways["bridge1"].getDestChannel(msg, *br))
+			assert.Equal(t, []config.ChannelInfo(nil), r.Gateways[testGateway1].getDestChannel(msg, *br))
 		}
 	}
 }
@@ -229,7 +242,7 @@ func TestGetDestChannelAdvanced(t *testing.T) {
 
 	for _, gw := range r.Gateways {
 		for _, channel := range gw.Channels {
-			msgs = append(msgs, &config.Message{Text: "text" + strconv.Itoa(i), Channel: channel.Name, Account: channel.Account, Gateway: gw.Name, Username: "user" + strconv.Itoa(i)})
+			msgs = append(msgs, &config.Message{Text: "text" + strconv.Itoa(i), Channel: channel.Name, Account: channel.Account, Gateway: gw.Name, Username: testUser + strconv.Itoa(i)})
 			i++
 		}
 	}
@@ -246,69 +259,69 @@ func TestGetDestChannelAdvanced(t *testing.T) {
 				}
 
 				switch gw.Name {
-				case "bridge":
-					if (msg.Channel == "#main" || msg.Channel == "-1111111111111" || msg.Channel == "irc") &&
+				case testGateway:
+					if (msg.Channel == testMainChannel || msg.Channel == "-1111111111111" || msg.Channel == "irc") &&
 						(msg.Account == ircTestAccount || msg.Account == tgTestAccount || msg.Account == slackTestAccount) {
 						hits[gw.Name]++
 
 						switch br.Account {
 						case ircTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
-								Name:        "#main",
+								Name:        testMainChannel,
 								Account:     ircTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "#mainirc.zzz",
-								SameChannel: map[string]bool{"bridge": false},
+								SameChannel: map[string]bool{testGateway: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						case tgTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
 								Name:        "-1111111111111",
 								Account:     tgTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "-1111111111111telegram.zzz",
-								SameChannel: map[string]bool{"bridge": false},
+								SameChannel: map[string]bool{testGateway: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						case slackTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
 								Name:        "irc",
 								Account:     slackTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "ircslack.zzz",
-								SameChannel: map[string]bool{"bridge": false},
+								SameChannel: map[string]bool{testGateway: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						}
 					}
-				case "bridge2":
-					if (msg.Channel == "#main-help" || msg.Channel == "--444444444444") &&
+				case testGateway2:
+					if (msg.Channel == testHelpChannel || msg.Channel == "--444444444444") &&
 						(msg.Account == ircTestAccount || msg.Account == tgTestAccount) {
 						hits[gw.Name]++
 
 						switch br.Account {
 						case ircTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
-								Name:        "#main-help",
+								Name:        testHelpChannel,
 								Account:     ircTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "#main-helpirc.zzz",
-								SameChannel: map[string]bool{"bridge2": false},
+								SameChannel: map[string]bool{testGateway2: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						case tgTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
 								Name:        "--444444444444",
 								Account:     tgTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "--444444444444telegram.zzz",
-								SameChannel: map[string]bool{"bridge2": false},
+								SameChannel: map[string]bool{testGateway2: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						}
 					}
-				case "bridge3":
-					if (msg.Channel == "#main-telegram" || msg.Channel == "--333333333333") &&
+				case testGateway3:
+					if (msg.Channel == "#main-telegram" || msg.Channel == testTgChannel3) &&
 						(msg.Account == ircTestAccount || msg.Account == tgTestAccount) {
 						hits[gw.Name]++
 
@@ -317,23 +330,23 @@ func TestGetDestChannelAdvanced(t *testing.T) {
 							assert.Equal(t, []config.ChannelInfo{{
 								Name:        "#main-telegram",
 								Account:     ircTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "#main-telegramirc.zzz",
-								SameChannel: map[string]bool{"bridge3": false},
+								SameChannel: map[string]bool{testGateway3: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						case tgTestAccount:
 							assert.Equal(t, []config.ChannelInfo{{
-								Name:        "--333333333333",
+								Name:        testTgChannel3,
 								Account:     tgTestAccount,
-								Direction:   "inout",
+								Direction:   testDirInOut,
 								ID:          "--333333333333telegram.zzz",
-								SameChannel: map[string]bool{"bridge3": false},
+								SameChannel: map[string]bool{testGateway3: false},
 								Options:     config.ChannelOptions{Key: ""},
 							}}, channels)
 						}
 					}
-				case "announcements":
+				case testAnnouncements:
 					if msg.Channel != "-2222222222222" && msg.Account != "telegram" {
 						assert.Equal(t, []config.ChannelInfo(nil), channels)
 						continue
@@ -345,37 +358,37 @@ func TestGetDestChannelAdvanced(t *testing.T) {
 					case ircTestAccount:
 						assert.Len(t, channels, 2)
 						assert.Contains(t, channels, config.ChannelInfo{
-							Name:        "#main",
+							Name:        testMainChannel,
 							Account:     ircTestAccount,
-							Direction:   "out",
+							Direction:   testDirOut,
 							ID:          "#mainirc.zzz",
-							SameChannel: map[string]bool{"announcements": false},
+							SameChannel: map[string]bool{testAnnouncements: false},
 							Options:     config.ChannelOptions{Key: ""},
 						})
 						assert.Contains(t, channels, config.ChannelInfo{
-							Name:        "#main-help",
+							Name:        testHelpChannel,
 							Account:     ircTestAccount,
-							Direction:   "out",
+							Direction:   testDirOut,
 							ID:          "#main-helpirc.zzz",
-							SameChannel: map[string]bool{"announcements": false},
+							SameChannel: map[string]bool{testAnnouncements: false},
 							Options:     config.ChannelOptions{Key: ""},
 						})
 					case slackTestAccount:
 						assert.Equal(t, []config.ChannelInfo{{
-							Name:        "general",
+							Name:        testDiscordChannel,
 							Account:     slackTestAccount,
-							Direction:   "out",
+							Direction:   testDirOut,
 							ID:          "generalslack.zzz",
-							SameChannel: map[string]bool{"announcements": false},
+							SameChannel: map[string]bool{testAnnouncements: false},
 							Options:     config.ChannelOptions{Key: ""},
 						}}, channels)
 					case tgTestAccount:
 						assert.Equal(t, []config.ChannelInfo{{
-							Name:        "--333333333333",
+							Name:        testTgChannel3,
 							Account:     tgTestAccount,
-							Direction:   "out",
+							Direction:   testDirOut,
 							ID:          "--333333333333telegram.zzz",
-							SameChannel: map[string]bool{"announcements": false},
+							SameChannel: map[string]bool{testAnnouncements: false},
 							Options:     config.ChannelOptions{Key: ""},
 						}}, channels)
 					}
@@ -384,7 +397,7 @@ func TestGetDestChannelAdvanced(t *testing.T) {
 		}
 	}
 
-	assert.Equal(t, map[string]int{"bridge3": 4, "bridge": 9, "announcements": 3, "bridge2": 4}, hits)
+	assert.Equal(t, map[string]int{testGateway3: 4, testGateway: 9, testAnnouncements: 3, testGateway2: 4}, hits)
 }
 
 type ignoreTestSuite struct {
@@ -455,22 +468,22 @@ func (s *ignoreTestSuite) TestIgnoreTexts() {
 		output bool
 	}{
 		"no regex": {
-			input:  "a text message",
+			input:  testText,
 			re:     []string{},
 			output: false,
 		},
 		"simple regex": {
-			input:  "a text message",
+			input:  testText,
 			re:     []string{"text"},
 			output: true,
 		},
 		"multiple regex fail": {
-			input:  "a text message",
-			re:     []string{"abc", "123$"},
+			input:  testText,
+			re:     []string{testABC, "123$"},
 			output: false,
 		},
 		"multiple regex pass": {
-			input:  "a text message",
+			input:  testText,
 			re:     []string{"lala", "sage$"},
 			output: true,
 		},
@@ -488,23 +501,23 @@ func (s *ignoreTestSuite) TestIgnoreNicks() {
 		output bool
 	}{
 		"no entry": {
-			input:  "user",
+			input:  testUser,
 			re:     []string{},
 			output: false,
 		},
 		"one entry": {
-			input:  "user",
-			re:     []string{"user"},
+			input:  testUser,
+			re:     []string{testUser},
 			output: true,
 		},
 		"multiple entries": {
-			input:  "user",
-			re:     []string{"abc", "user"},
+			input:  testUser,
+			re:     []string{testABC, testUser},
 			output: true,
 		},
 		"multiple entries fail": {
-			input:  "user",
-			re:     []string{"abc", "def"},
+			input:  testUser,
+			re:     []string{testABC, "def"},
 			output: false,
 		},
 	}
@@ -515,7 +528,7 @@ func (s *ignoreTestSuite) TestIgnoreNicks() {
 }
 
 func BenchmarkTengo(b *testing.B) {
-	msg := &config.Message{Username: "user", Text: "blah testing", Account: "protocol.account", Channel: "mychannel"}
+	msg := &config.Message{Username: testUser, Text: "blah testing", Account: "protocol.account", Channel: "mychannel"}
 	for range b.N {
 		err := modifyInMessageTengo("bench.tengo", msg)
 		if err != nil {

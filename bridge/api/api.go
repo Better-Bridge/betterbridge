@@ -147,8 +147,8 @@ func (b *API) handlePostMessage(c echo.Context) error {
 		return err
 	}
 	// these values are fixed
-	message.Channel = "api"
-	message.Protocol = "api"
+	message.Channel = protocolName
+	message.Protocol = protocolName
 	message.Account = b.Account
 	message.ID = ""
 	message.Timestamp = time.Now()
@@ -186,7 +186,7 @@ func (b *API) handlePostMessage(c echo.Context) error {
 		message.Extra["file"][i] = fi
 	}
 
-	b.Log.Debugf("Sending message from %s on %s to gateway", message.Username, "api")
+	b.Log.Debugf("Sending message from %s on %s to gateway", message.Username, protocolName)
 
 	b.Remote <- message
 
@@ -244,8 +244,8 @@ func (b *API) handleStream(c echo.Context) error {
 }
 
 func (b *API) handleWebsocketMessage(message config.Message, s *melody.Session) {
-	message.Channel = "api"
-	message.Protocol = "api"
+	message.Channel = protocolName
+	message.Protocol = protocolName
 	message.Account = b.Account
 	message.ID = ""
 	message.Timestamp = time.Now()
@@ -258,7 +258,7 @@ func (b *API) handleWebsocketMessage(message config.Message, s *melody.Session) 
 
 	_ = b.mrouter.BroadcastOthers(data, s)
 
-	b.Log.Debugf("Sending websocket message from %s on %s to gateway", message.Username, "api")
+	b.Log.Debugf("Sending websocket message from %s on %s to gateway", message.Username, protocolName)
 
 	b.Remote <- message
 }

@@ -7,7 +7,15 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-const testLineLength = 64
+const (
+	testLineLength = 64
+	testShort      = "short"
+	testLorem      = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut " +
+		"labore et dolore magna aliqua."
+	testLoremStart = "Lorem ipsum dolor sit amet, consectetur adipiscing"
+	testMultiLine  = "I\ncan't\nget\nno\nsatisfaction!"
+	testClipping   = "?!?!"
+)
 
 var lineSplittingTestCases = map[string]struct {
 	input          string
@@ -15,21 +23,21 @@ var lineSplittingTestCases = map[string]struct {
 	nonSplitOutput []string
 }{
 	"Short single-line message": {
-		input:          "short",
-		splitOutput:    []string{"short"},
-		nonSplitOutput: []string{"short"},
+		input:          testShort,
+		splitOutput:    []string{testShort},
+		nonSplitOutput: []string{testShort},
 	},
 	"Long single-line message": {
-		input: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+		input: testLorem,
 		splitOutput: []string{
 			"Lorem ipsum dolor sit amet, consectetur adipis <clipped message>",
 			"cing elit, sed do eiusmod tempor incididunt ut <clipped message>",
 			" labore et dolore magna aliqua.",
 		},
-		nonSplitOutput: []string{"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."},
+		nonSplitOutput: []string{testLorem},
 	},
 	"Short multi-line message": {
-		input: "I\ncan't\nget\nno\nsatisfaction!",
+		input: testMultiLine,
 		splitOutput: []string{
 			"I",
 			"can't",
@@ -65,7 +73,7 @@ var lineSplittingTestCases = map[string]struct {
 			"im id est laborum.",
 		},
 		nonSplitOutput: []string{
-			"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+			testLorem,
 			"Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
 			"Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
 			"Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
@@ -144,75 +152,75 @@ var clippingOrSplittingTestCases = map[string]struct {
 	expectedOutput  []string
 }{
 	"Short single-line message, split 3": {
-		inputText:       "short",
+		inputText:       testShort,
 		clipSplitLength: 20,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        3,
-		expectedOutput:  []string{"short"},
+		expectedOutput:  []string{testShort},
 	},
 	"Short single-line message, split 1": {
-		inputText:       "short",
+		inputText:       testShort,
 		clipSplitLength: 20,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        1,
-		expectedOutput:  []string{"short"},
+		expectedOutput:  []string{testShort},
 	},
 	"Short single-line message, split 0": {
 		// Mainly check that we don't crash.
-		inputText:       "short",
+		inputText:       testShort,
 		clipSplitLength: 20,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        0,
-		expectedOutput:  []string{"short"},
+		expectedOutput:  []string{testShort},
 	},
 	"Long single-line message, noclip": {
-		inputText:       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+		inputText:       testLorem,
 		clipSplitLength: 50,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        10,
 		expectedOutput: []string{
-			"Lorem ipsum dolor sit amet, consectetur adipiscing",
+			testLoremStart,
 			" elit, sed do eiusmod tempor incididunt ut labore ",
 			"et dolore magna aliqua.",
 		},
 	},
 	"Long single-line message, noclip tight": {
-		inputText:       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+		inputText:       testLorem,
 		clipSplitLength: 50,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        3,
 		expectedOutput: []string{
-			"Lorem ipsum dolor sit amet, consectetur adipiscing",
+			testLoremStart,
 			" elit, sed do eiusmod tempor incididunt ut labore ",
 			"et dolore magna aliqua.",
 		},
 	},
 	"Long single-line message, clip custom": {
-		inputText:       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+		inputText:       testLorem,
 		clipSplitLength: 50,
-		clippingMessage: "?!?!",
+		clippingMessage: testClipping,
 		splitMax:        2,
 		expectedOutput: []string{
-			"Lorem ipsum dolor sit amet, consectetur adipiscing",
+			testLoremStart,
 			" elit, sed do eiusmod tempor incididunt ut lab?!?!",
 		},
 	},
 	"Long single-line message, clip built-in": {
-		inputText:       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+		inputText:       testLorem,
 		clipSplitLength: 50,
 		clippingMessage: "",
 		splitMax:        2,
 		expectedOutput: []string{
-			"Lorem ipsum dolor sit amet, consectetur adipiscing",
+			testLoremStart,
 			" elit, sed do eiusmod tempor inc <clipped message>",
 		},
 	},
 	"Short multi-line message": {
-		inputText:       "I\ncan't\nget\nno\nsatisfaction!",
+		inputText:       testMultiLine,
 		clipSplitLength: 50,
 		clippingMessage: "",
 		splitMax:        2,
-		expectedOutput:  []string{"I\ncan't\nget\nno\nsatisfaction!"},
+		expectedOutput:  []string{testMultiLine},
 	},
 	"Long message containing UTF-8 multi-byte runes": {
 		inputText:       "人人生而自由，在尊嚴和權利上一律平等。 他們都具有理性和良知，應該以兄弟情誼的精神對待彼此。",

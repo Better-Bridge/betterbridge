@@ -8,6 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	testEmbedTitle       = "blah"
+	testEmbedDescription = "blah2"
+	testEmbedURL         = "blah3"
+)
+
 func handleEmbed(embed *discordgo.MessageEmbed) string {
 	var result string
 
@@ -35,35 +41,35 @@ func TestHandleEmbed(t *testing.T) {
 		},
 		"one": {
 			embed: &discordgo.MessageEmbed{
-				Title: "blah",
+				Title: testEmbedTitle,
 			},
 			result: " embed: blah -  - \n",
 		},
 		"two": {
 			embed: &discordgo.MessageEmbed{
-				Title:       "blah",
-				Description: "blah2",
+				Title:       testEmbedTitle,
+				Description: testEmbedDescription,
 			},
 			result: " embed: blah - blah2 - \n",
 		},
 		"three": {
 			embed: &discordgo.MessageEmbed{
-				Title:       "blah",
-				Description: "blah2",
-				URL:         "blah3",
+				Title:       testEmbedTitle,
+				Description: testEmbedDescription,
+				URL:         testEmbedURL,
 			},
 			result: " embed: blah - blah2 - blah3\n",
 		},
 		"twob": {
 			embed: &discordgo.MessageEmbed{
-				Description: "blah2",
-				URL:         "blah3",
+				Description: testEmbedDescription,
+				URL:         testEmbedURL,
 			},
 			result: " embed:  - blah2 - blah3\n",
 		},
 		"oneb": {
 			embed: &discordgo.MessageEmbed{
-				URL: "blah3",
+				URL: testEmbedURL,
 			},
 			result: " embed:  -  - blah3\n",
 		},

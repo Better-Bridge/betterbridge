@@ -86,7 +86,7 @@ func (b *Bmumble) handleConnect(event *gumble.ConnectEvent) {
 		}
 
 		b.Remote <- config.Message{
-			Username: "system",
+			Username: systemUsername,
 			Text:     "rejoin",
 			Channel:  "",
 			Account:  b.Account,
@@ -120,21 +120,21 @@ func (b *Bmumble) handleJoinLeave(event *gumble.UserChangeEvent) {
 		}
 	case event.Type&gumble.UserChangeConnected > 0:
 		if event.User.Channel != nil && event.User.Channel.ID == *b.Channel {
-			text = " joined"
+			text = joinedText
 		}
 	case event.Type&gumble.UserChangeChannel > 0:
 		// Treat Mumble channel changes the same as connects/disconnects; as far as matterbridge is concerned, they are identical
 		if event.User.Channel != nil && event.User.Channel.ID == *b.Channel {
-			text = " joined"
+			text = joinedText
 		} else {
 			text = " left"
 		}
 	}
 
 	if text != "" {
-		if text == " joined" {
+		if text == joinedText {
 			b.Remote <- config.Message{
-				Username: "system",
+				Username: systemUsername,
 				Text:     event.User.Name + text,
 				Channel:  strconv.FormatUint(uint64(*b.Channel), 10),
 				Account:  b.Account,
@@ -142,7 +142,7 @@ func (b *Bmumble) handleJoinLeave(event *gumble.UserChangeEvent) {
 			}
 		} else {
 			b.Remote <- config.Message{
-				Username: "system",
+				Username: systemUsername,
 				Text:     event.User.Name + text,
 				Channel:  strconv.FormatUint(uint64(*b.Channel), 10),
 				Account:  b.Account,

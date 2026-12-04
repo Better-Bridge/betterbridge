@@ -112,7 +112,7 @@ func DownloadFileAuthRocket(url, token, userID string) (*[]byte, error) {
 // breaking formatting and other stylistic effects.
 func GetSubLines(message string, maxLineLength int, clippingMessage string) []string {
 	if clippingMessage == "" {
-		clippingMessage = " <clipped message>"
+		clippingMessage = defaultClippedMessage
 	}
 
 	var lines []string
@@ -160,7 +160,7 @@ func GetSubLines(message string, maxLineLength int, clippingMessage string) []st
 // length and insert a warning marker that the line was clipped. It tries to respect word boundaries.
 func GetSubLinesWords(message string, maxLineLength int, clippingMessage string) []string {
 	if clippingMessage == "" {
-		clippingMessage = " <clipped message>"
+		clippingMessage = defaultClippedMessage
 	}
 
 	var lines []string
@@ -301,7 +301,7 @@ func HandleDownloadData2(logger *logrus.Entry, msg *config.Message, name, id, co
 // to the message in case it does so.
 func ClipMessage(text string, length int, clippingMessage string) string {
 	if clippingMessage == "" {
-		clippingMessage = " <clipped message>"
+		clippingMessage = defaultClippedMessage
 	}
 
 	if len(text) > length {

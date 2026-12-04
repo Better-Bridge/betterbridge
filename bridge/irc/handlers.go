@@ -158,7 +158,7 @@ func (b *Birc) handleJoinPartKICK(client *girc.Client, event girc.Event) {
 		// TODO: Do this another way, without sleeping
 		time.Sleep(time.Duration(b.GetInt("RejoinDelay")) * time.Second)
 
-		b.Remote <- config.Message{Username: "system", Text: "rejoin", Channel: channel, Account: b.Account, Event: config.EventRejoinChannels}
+		b.Remote <- config.Message{Username: systemUsername, Text: "rejoin", Channel: channel, Account: b.Account, Event: config.EventRejoinChannels}
 	}
 }
 
@@ -180,7 +180,7 @@ func (b *Birc) handleJoinPartQUIT(client *girc.Client, event girc.Event) {
 		b.CasemapFailures = 0
 		b.RelayMsgFailures = 0
 
-		b.Remote <- config.Message{Username: "system", Text: "reconnect", Channel: channel, Account: b.Account, Event: config.EventFailure}
+		b.Remote <- config.Message{Username: systemUsername, Text: "reconnect", Channel: channel, Account: b.Account, Event: config.EventFailure}
 	}
 }
 

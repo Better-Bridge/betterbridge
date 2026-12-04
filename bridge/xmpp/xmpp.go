@@ -141,7 +141,7 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 			b.Log.Debugf("=> Sending attachement message %#v", rmsg)
 
 			_, err = b.xc.Send(xmpp.Chat{
-				Type:   "groupchat",
+				Type:   groupchatType,
 				Remote: rmsg.Channel + "@" + b.GetString("Muc"),
 				Text:   rmsg.Username + rmsg.Text,
 			})
@@ -160,7 +160,7 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 	b.Log.Debugf("=> Sending message %#v", msg)
 
 	if _, err := b.xc.Send(xmpp.Chat{
-		Type:   "groupchat",
+		Type:   groupchatType,
 		Remote: msg.Channel + "@" + b.GetString("Muc"),
 		Text:   msg.Username + msg.Text,
 	}); err != nil {
@@ -330,7 +330,7 @@ func (b *Bxmpp) handleXMPP() error {
 				continue
 			}
 
-			if v.Type == "groupchat" {
+			if v.Type == groupchatType {
 				b.Log.Debugf("== Receiving %#v", v)
 
 				// Skip invalid messages.

@@ -57,7 +57,7 @@ func (gw *Gateway) AddBridge(cfg *config.Bridge) error {
 		br = bridge.New(cfg)
 		br.Config = gw.Router.Config
 		br.General = &gw.BridgeValues().General
-		br.Log = gw.logger.WithFields(logrus.Fields{"prefix": br.Protocol})
+		br.Log = gw.logger.WithFields(logrus.Fields{logPrefixField: br.Protocol})
 
 		// Instantiate bridge's HTTP client
 		http_client, err := br.NewHttpClient(br.GetString("http_proxy"))
@@ -128,7 +128,7 @@ func (gw *Gateway) FindCanonicalMsgID(protocol string, mID string) string {
 // New creates a new Gateway object associated with the specified router and
 // following the given configuration.
 func New(rootLogger *logrus.Logger, cfg *config.Gateway, r *Router) *Gateway {
-	logger := rootLogger.WithFields(logrus.Fields{"prefix": "gateway"})
+	logger := rootLogger.WithFields(logrus.Fields{logPrefixField: "gateway"})
 
 	cache, _ := lru.New[string, []*BrMsgID](5000)
 	origins, _ := lru.New[string, string](5000)

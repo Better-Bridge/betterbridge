@@ -65,7 +65,7 @@ func (b *Bxmpp) handleUploadFile(msg *config.Message) {
 		text := msg.Username + msg.Text
 
 		_, err := b.xc.Send(xmpp.Chat{
-			Type:   "groupchat",
+			Type:   groupchatType,
 			Remote: room,
 			Text:   text,
 		})
