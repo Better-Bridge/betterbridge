@@ -85,44 +85,9 @@ func (b *Bwhatsapp) Connect() error {
 	b.wc = whatsmeow.NewClient(device, waLog.Stdout("Client", "INFO", true))
 	b.wc.AddEventHandler(b.eventHandler)
 
-	firstlogin := false
-
-	var qrChan <-chan whatsmeow.QRChannelItem
-
-	if b.wc.Store.ID == nil {
-		firstlogin = true
-
-		qrChan, err = b.wc.GetQRChannel(context.Background())
-		if err != nil && !errors.Is(err, whatsmeow.ErrQRStoreContainsID) {
-			return fmt.Errorf("failed to get QR channel: %w", err)
-		}
-	}
-
-	err = b.wc.Connect()
+	err = b.login()
 	if err != nil {
-		return fmt.Errorf("failed to connect to WhatsApp: %w", err)
-	}
-
-	if b.wc.Store.ID == nil {
-		for evt := range qrChan {
-			if evt.Event == "code" {
-				qrterminal.GenerateHalfBlock(evt.Code, qrterminal.L, os.Stdout)
-			} else {
-				b.Log.Infof("QR channel result: %s", evt.Event)
-			}
-		}
-	}
-
-	// disconnect and reconnect on our first login/pairing
-	// for some reason the GetJoinedGroups in JoinChannel doesn't work on first login
-	if firstlogin {
-		b.wc.Disconnect()
-		time.Sleep(time.Second)
-
-		err = b.wc.Connect()
-		if err != nil {
-			return fmt.Errorf("failed to connect to WhatsApp: %w", err)
-		}
+		return err
 	}
 
 	b.Log.Infoln("WhatsApp connection successful")
@@ -139,31 +104,8 @@ func (b *Bwhatsapp) Connect() error {
 
 	b.startedAt = time.Now()
 
-	// map all the users
-	for id, contact := range b.contacts {
-		if !isGroupJid(id.String()) && id.String() != "status@broadcast" {
-			// it is user
-			b.users[id.String()] = contact
-		}
-	}
-
-	// get user avatar asynchronously
-	b.Log.Info("Getting user avatars..")
-
-	for jid := range b.users {
-		info, err := b.GetProfilePicThumb(jid)
-		if err != nil {
-			b.Log.Warnf("Could not get profile photo of %s: %v", jid, err)
-		} else {
-			b.Lock()
-			if info != nil {
-				b.userAvatars[jid] = info.URL
-			}
-			b.Unlock()
-		}
-	}
-
-	b.Log.Info("Finished getting avatars..")
+	b.mapUsers()
+	b.loadAvatars()
 
 	return nil
 }
@@ -396,55 +338,134 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 		}
 	}
 
-	// Handle Upload a file
 	if msg.Extra["file"] != nil {
-		fi, isFile := msg.Extra["file"][0].(config.FileInfo)
-		if !isFile {
-			return "", errNotFileInfo
-		}
+		return b.sendFile(msg)
+	}
 
-		filetype := mime.TypeByExtension(filepath.Ext(fi.Name))
+	return b.sendText(msg)
+}
 
-		b.Log.Debugf("Extra file is %#v", filetype)
+// login connects the client, and pairs it by QR code first when it has no session yet.
+func (b *Bwhatsapp) login() error {
+	firstlogin := b.wc.Store.ID == nil
 
-		// TODO: add different types
-		// TODO: add webp conversion
-		switch filetype {
-		case "image/jpeg", "image/png", "image/gif":
-			return b.PostImageMessage(msg, filetype)
-		case "video/mp4", "video/3gpp": // TODO: Check if codecs are supported by WA
-			return b.PostVideoMessage(msg, filetype)
-		case "audio/ogg":
-			return b.PostAudioMessage(msg, "audio/ogg; codecs=opus") // TODO: Detect if it is actually OPUS
-		case "audio/aac", "audio/mp4", "audio/amr", "audio/mpeg":
-			return b.PostAudioMessage(msg, filetype)
-		default:
-			return b.PostDocumentMessage(msg, filetype)
+	var qrChan <-chan whatsmeow.QRChannelItem
+
+	if firstlogin {
+		var err error
+
+		qrChan, err = b.wc.GetQRChannel(context.Background())
+		if err != nil && !errors.Is(err, whatsmeow.ErrQRStoreContainsID) {
+			return fmt.Errorf("failed to get QR channel: %w", err)
 		}
 	}
 
-	var message waE2E.Message
+	err := b.wc.Connect()
+	if err != nil {
+		return fmt.Errorf("failed to connect to WhatsApp: %w", err)
+	}
 
+	if b.wc.Store.ID == nil {
+		for evt := range qrChan {
+			if evt.Event == "code" {
+				qrterminal.GenerateHalfBlock(evt.Code, qrterminal.L, os.Stdout)
+			} else {
+				b.Log.Infof("QR channel result: %s", evt.Event)
+			}
+		}
+	}
+
+	if !firstlogin {
+		return nil
+	}
+
+	// disconnect and reconnect on our first login/pairing
+	// for some reason the GetJoinedGroups in JoinChannel doesn't work on first login
+	b.wc.Disconnect()
+	time.Sleep(time.Second)
+
+	err = b.wc.Connect()
+	if err != nil {
+		return fmt.Errorf("failed to connect to WhatsApp: %w", err)
+	}
+
+	return nil
+}
+
+// mapUsers indexes the contacts that are users, not groups or the status broadcast.
+func (b *Bwhatsapp) mapUsers() {
+	for id, contact := range b.contacts {
+		if !isGroupJid(id.String()) && id.String() != "status@broadcast" {
+			b.users[id.String()] = contact
+		}
+	}
+}
+
+// loadAvatars fetches the profile photo URL of every user.
+func (b *Bwhatsapp) loadAvatars() {
+	b.Log.Info("Getting user avatars..")
+
+	for jid := range b.users {
+		info, err := b.GetProfilePicThumb(jid)
+		if err != nil {
+			b.Log.Warnf("Could not get profile photo of %s: %v", jid, err)
+			continue
+		}
+
+		b.Lock()
+		if info != nil {
+			b.userAvatars[jid] = info.URL
+		}
+		b.Unlock()
+	}
+
+	b.Log.Info("Finished getting avatars..")
+}
+
+// sendFile sends the message's first file as the kind of WhatsApp message its type fits.
+func (b *Bwhatsapp) sendFile(msg config.Message) (string, error) {
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return "", errNotFileInfo
+	}
+
+	filetype := mime.TypeByExtension(filepath.Ext(fi.Name))
+
+	b.Log.Debugf("Extra file is %#v", filetype)
+
+	// TODO: add different types
+	// TODO: add webp conversion
+	switch filetype {
+	case "image/jpeg", "image/png", "image/gif":
+		return b.PostImageMessage(msg, filetype)
+	case "video/mp4", "video/3gpp": // TODO: Check if codecs are supported by WA
+		return b.PostVideoMessage(msg, filetype)
+	case "audio/ogg":
+		return b.PostAudioMessage(msg, "audio/ogg; codecs=opus") // TODO: Detect if it is actually OPUS
+	case "audio/aac", "audio/mp4", "audio/amr", "audio/mpeg":
+		return b.PostAudioMessage(msg, filetype)
+	default:
+		return b.PostDocumentMessage(msg, filetype)
+	}
+}
+
+// sendText sends the message's text, as a reply when its parent is known.
+func (b *Bwhatsapp) sendText(msg config.Message) (string, error) {
 	text := msg.Username + msg.Text
 
-	// If we have a parent ID send an extended message
 	if msg.ParentID != "" {
 		replyContext, err := b.getNewReplyContext(msg.ParentID)
 		if err == nil {
-			message = waE2E.Message{
+			return b.sendMessage(msg, &waE2E.Message{
 				ExtendedTextMessage: &waE2E.ExtendedTextMessage{
 					Text:        &text,
 					ContextInfo: replyContext,
 				},
-			}
-
-			return b.sendMessage(msg, &message)
+			})
 		}
 	}
 
-	message.Conversation = &text
-
-	return b.sendMessage(msg, &message)
+	return b.sendMessage(msg, &waE2E.Message{Conversation: &text})
 }
 
 // uploadAttachment uploads the message's first file as mediaType and returns the file,

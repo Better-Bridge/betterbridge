@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"mime"
+	"slices"
 	"strings"
 
 	"github.com/Better-Bridge/betterbridge/bridge/config"
@@ -133,43 +134,8 @@ func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.
 		return
 	}
 
-	var text string
-
-	switch {
-	case msg.GetExtendedTextMessage() == nil:
-		text = msg.GetConversation()
-	case msg.GetExtendedTextMessage().GetContextInfo() == nil:
-		// Handle pure text message with a link preview
-		// A pure text message with a link preview acts as an extended text message but will not contain any context info
-		text = msg.GetExtendedTextMessage().GetText()
-	default:
-		text = msg.GetExtendedTextMessage().GetText()
-		ci := msg.GetExtendedTextMessage().GetContextInfo()
-
-		if senderJID == (types.JID{}) && ci.Participant != nil {
-			senderJID = types.NewJID(ci.GetParticipant(), types.DefaultUserServer)
-		}
-
-		if ci.MentionedJID != nil {
-			// handle user mentions
-			for _, mentionedJID := range ci.GetMentionedJID() {
-				numberAndSuffix := strings.SplitN(mentionedJID, "@", 2)
-
-				// mentions comes as telephone numbers and we don't want to expose it to other bridges
-				// replace it with something more meaninful to others
-				mention := b.getSenderNotify(types.NewJID(numberAndSuffix[0], types.DefaultUserServer))
-
-				text = strings.Replace(text, "@"+numberAndSuffix[0], "@"+mention, 1)
-			}
-		}
-	}
-
-	parentID := ""
-
-	if msg.GetExtendedTextMessage() != nil {
-		ci := msg.GetExtendedTextMessage().GetContextInfo()
-		parentID = getParentIdFromCtx(ci)
-	}
+	text, senderJID := b.messageText(msg, senderJID)
+	parentID := getParentIdFromCtx(msg.GetExtendedTextMessage().GetContextInfo())
 
 	rmsg := config.Message{
 		UserID:   senderJID.String(),
@@ -191,6 +157,39 @@ func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.
 	b.Log.Debugf("<= Message is %#v", rmsg)
 
 	b.Remote <- rmsg
+}
+
+// messageText returns the text of msg with mentions replaced by names, and the sender,
+// taken from the reply context when senderJID is empty.
+func (b *Bwhatsapp) messageText(msg *waE2E.Message, senderJID types.JID) (string, types.JID) {
+	ext := msg.GetExtendedTextMessage()
+	if ext == nil {
+		return msg.GetConversation(), senderJID
+	}
+
+	text := ext.GetText()
+
+	// A pure text message with a link preview is an extended text message without context info
+	ci := ext.GetContextInfo()
+	if ci == nil {
+		return text, senderJID
+	}
+
+	if senderJID == (types.JID{}) && ci.Participant != nil {
+		senderJID = types.NewJID(ci.GetParticipant(), types.DefaultUserServer)
+	}
+
+	for _, mentionedJID := range ci.GetMentionedJID() {
+		numberAndSuffix := strings.SplitN(mentionedJID, "@", 2)
+
+		// mentions comes as telephone numbers and we don't want to expose it to other bridges
+		// replace it with something more meaninful to others
+		mention := b.getSenderNotify(types.NewJID(numberAndSuffix[0], types.DefaultUserServer))
+
+		text = strings.Replace(text, "@"+numberAndSuffix[0], "@"+mention, 1)
+	}
+
+	return text, senderJID
 }
 
 // HandleImageMessage sent from WhatsApp, relay it to the brige
@@ -291,21 +290,7 @@ func (b *Bwhatsapp) handleVideoMessage(msg *events.Message) {
 		return
 	}
 
-	if len(fileExt) == 0 {
-		fileExt = append(fileExt, ".mp4")
-	}
-
-	// Prefer .mp4 extension, otherwise fallback to first index
-	fileExtIndex := 0
-
-	for i, n := range fileExt {
-		if n == ".mp4" {
-			fileExtIndex = i
-			break
-		}
-	}
-
-	filename := fmt.Sprintf("%v%v", msg.Info.ID, fileExt[fileExtIndex])
+	filename := fmt.Sprintf("%v%v", msg.Info.ID, videoExtension(fileExt))
 
 	b.Log.Debugf("Trying to download %s with size %#v and type %s", filename, imsg.GetFileLength(), imsg.GetMimetype())
 
@@ -323,6 +308,16 @@ func (b *Bwhatsapp) handleVideoMessage(msg *events.Message) {
 	b.Log.Debugf("<= Message is %#v", rmsg)
 
 	b.Remote <- rmsg
+}
+
+// videoExtension prefers .mp4 among exts, and otherwise takes the first one. Without
+// any, it uses .mp4.
+func videoExtension(exts []string) string {
+	if len(exts) == 0 || slices.Contains(exts, ".mp4") {
+		return ".mp4"
+	}
+
+	return exts[0]
 }
 
 // HandleAudioMessage downloads audio messages
