@@ -8,9 +8,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/gateway/bridgemap"
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/gateway/bridgemap"
 )
 
 // handleEventFailure handles failures and reconnects bridges.

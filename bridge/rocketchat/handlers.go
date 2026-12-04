@@ -3,8 +3,8 @@ package brocketchat
 import (
 	"fmt"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 
 	// Library even upstream no longer actively maintained, should be replaced:
 	"github.com/matterbridge/Rocket.Chat.Go.SDK/models"

@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	birc "github.com/matterbridge-org/matterbridge/bridge/irc"
+	birc "github.com/Better-Bridge/betterbridge/bridge/irc"
 )
 
 func init() {

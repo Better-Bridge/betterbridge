@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/gotd/td/constant"
 	"github.com/gotd/td/crypto"
 	"github.com/gotd/td/telegram/message/entity"
@@ -15,8 +17,6 @@ import (
 	"github.com/gotd/td/telegram/message/unpack"
 	"github.com/gotd/td/telegram/updates"
 	"github.com/gotd/td/tg"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 )
 
 const (

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/sirupsen/logrus"
 )
 

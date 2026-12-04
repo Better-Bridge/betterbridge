@@ -3,8 +3,8 @@ package bwhatsapp
 import (
 	"context"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"

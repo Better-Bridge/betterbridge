@@ -4,9 +4,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/bwmarrin/discordgo"
 	"github.com/davecgh/go-spew/spew"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 func (b *Bdiscord) messageDelete(s *discordgo.Session, m *discordgo.MessageDelete) { //nolint:unparam

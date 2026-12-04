@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bvk "github.com/matterbridge-org/matterbridge/bridge/vk"
+	bvk "github.com/Better-Bridge/betterbridge/bridge/vk"
 )
 
 func init() {

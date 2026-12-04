@@ -23,10 +23,10 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 
 	mautrix "maunium.net/go/mautrix"
 	"maunium.net/go/mautrix/crypto/cryptohelper"

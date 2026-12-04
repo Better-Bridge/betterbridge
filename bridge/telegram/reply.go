@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/gotd/td/tg"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 const (

@@ -4,9 +4,9 @@ import (
 	"context"
 	"sync"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/gotd/td/tg"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 )
 
 // avatarCache maps senders' IDs to the SHA the media server stored their avatar under.

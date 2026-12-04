@@ -4,9 +4,9 @@ import (
 	"io"
 	"testing"
 
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"go.mau.fi/whatsmeow/proto/waCommon"

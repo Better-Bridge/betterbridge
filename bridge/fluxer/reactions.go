@@ -3,9 +3,9 @@ package bfluxer
 import (
 	"context"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/fluxer-flo/flo"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 )
 
 // sendReaction adds or removes the bot's reaction on a message. Reactions made on Fluxer

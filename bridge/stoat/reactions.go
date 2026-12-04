@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"codeberg.org/jersey/lightning/pkg/lightning"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 )
 
 // sendReaction adds or removes the bot's own reaction on a message. Reactions made on Stoat

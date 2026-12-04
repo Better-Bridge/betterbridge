@@ -5,8 +5,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"maunium.net/go/mautrix/event"

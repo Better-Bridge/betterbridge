@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	btelegram "github.com/matterbridge-org/matterbridge/bridge/telegram"
+	btelegram "github.com/Better-Bridge/betterbridge/bridge/telegram"
 )
 
 func init() {

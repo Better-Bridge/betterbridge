@@ -6,12 +6,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/discord/transmitter"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/bwmarrin/discordgo"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/discord/transmitter"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 )
 
 const (

@@ -1,7 +1,7 @@
 package samechannel
 
 import (
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 )
 
 type SameChannelGateway struct {

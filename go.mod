@@ -1,4 +1,4 @@
-module github.com/matterbridge-org/matterbridge
+module github.com/Better-Bridge/betterbridge
 
 require (
 	codeberg.org/jersey/lightning v0.9.8

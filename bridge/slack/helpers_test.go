@@ -4,7 +4,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/matterbridge-org/matterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 )

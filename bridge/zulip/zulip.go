@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
-	"github.com/matterbridge-org/matterbridge/version"
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/version"
 
 	// Seems not significantly different from upstream https://github.com/ifo/gozulipbot replace?
 	gzb "github.com/matterbridge/gozulipbot"

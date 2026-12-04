@@ -1,7 +1,7 @@
 package gateway
 
 import (
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 )
 
 // reactionState is what the gateway knows about one emoji on one message. Every

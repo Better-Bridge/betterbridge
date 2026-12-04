@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	brocketchat "github.com/matterbridge-org/matterbridge/bridge/rocketchat"
+	brocketchat "github.com/Better-Bridge/betterbridge/bridge/rocketchat"
 )
 
 func init() {

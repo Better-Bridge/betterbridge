@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bwhatsapp "github.com/matterbridge-org/matterbridge/bridge/whatsappmulti"
+	bwhatsapp "github.com/Better-Bridge/betterbridge/bridge/whatsappmulti"
 )
 
 func init() {

@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/gateway"
+	"github.com/Better-Bridge/betterbridge/gateway/bridgemap"
+	"github.com/Better-Bridge/betterbridge/version"
 	"github.com/google/gops/agent"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/gateway"
-	"github.com/matterbridge-org/matterbridge/gateway/bridgemap"
-	"github.com/matterbridge-org/matterbridge/version"
 	prefixed "github.com/matterbridge/logrus-prefixed-formatter"
 	"github.com/sirupsen/logrus"
 )

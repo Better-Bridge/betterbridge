@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/gotd/td/constant"
 	"github.com/gotd/td/tg"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
 )
 
 const (

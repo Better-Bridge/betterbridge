@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bfluxer "github.com/matterbridge-org/matterbridge/bridge/fluxer"
+	bfluxer "github.com/Better-Bridge/betterbridge/bridge/fluxer"
 )
 
 func init() { //nolint:gochecknoinits

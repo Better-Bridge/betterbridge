@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bslack "github.com/matterbridge-org/matterbridge/bridge/slack"
+	bslack "github.com/Better-Bridge/betterbridge/bridge/slack"
 )
 
 func init() {

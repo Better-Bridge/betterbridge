@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bmastodon "github.com/matterbridge-org/matterbridge/bridge/mastodon"
+	bmastodon "github.com/Better-Bridge/betterbridge/bridge/mastodon"
 )
 
 //nolint:gochecknoinits

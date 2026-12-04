@@ -1,7 +1,7 @@
 package bridgemap
 
 import (
-	"github.com/matterbridge-org/matterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge"
 )
 
 var (

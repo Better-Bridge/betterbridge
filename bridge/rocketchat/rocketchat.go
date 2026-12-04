@@ -5,12 +5,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/hook/rockethook"
+	"github.com/Better-Bridge/betterbridge/matterhook"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
-	"github.com/matterbridge-org/matterbridge/hook/rockethook"
-	"github.com/matterbridge-org/matterbridge/matterhook"
 	// Library even upstream no longer actively maintained, should be replaced:
 	"github.com/matterbridge/Rocket.Chat.Go.SDK/models"
 	"github.com/matterbridge/Rocket.Chat.Go.SDK/realtime"

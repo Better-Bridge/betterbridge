@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/fluxer-flo/flo"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 func (b *Bfluxer) handleQuote(m *flo.Message, msg string) string {

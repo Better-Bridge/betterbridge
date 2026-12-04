@@ -11,11 +11,11 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/gotd/td/crypto"
 	"github.com/gotd/td/telegram/message/unpack"
 	"github.com/gotd/td/telegram/uploader"
 	"github.com/gotd/td/tg"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 const (

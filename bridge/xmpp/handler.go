@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"path"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/rs/xid"
 	"github.com/xmppo/go-xmpp"
 )

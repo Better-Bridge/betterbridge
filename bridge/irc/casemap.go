@@ -7,7 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"golang.org/x/text/secure/precis"
 	"golang.org/x/text/unicode/norm"
 )

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/gotd/td/tg"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 func (b *Btelegram) handleDeleteMessages(_ context.Context, _ tg.Entities, u *tg.UpdateDeleteMessages) error {

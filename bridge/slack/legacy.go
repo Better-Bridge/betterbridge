@@ -3,8 +3,8 @@ package bslack
 import (
 	"errors"
 
-	"github.com/matterbridge-org/matterbridge/bridge"
-	"github.com/matterbridge-org/matterbridge/matterhook"
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/matterhook"
 	"github.com/slack-go/slack"
 )
 

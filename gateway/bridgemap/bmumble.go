@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bmumble "github.com/matterbridge-org/matterbridge/bridge/mumble"
+	bmumble "github.com/Better-Bridge/betterbridge/bridge/mumble"
 )
 
 func init() {

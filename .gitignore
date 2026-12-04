@@ -1,4 +1,6 @@
-# Exclude matterbridge binary
+# Exclude the binary, under its new and old names
+/betterbridge
+/betterbridge.exe
 /matterbridge
 /matterbridge.exe
 

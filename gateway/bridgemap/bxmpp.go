@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bxmpp "github.com/matterbridge-org/matterbridge/bridge/xmpp"
+	bxmpp "github.com/Better-Bridge/betterbridge/bridge/xmpp"
 )
 
 func init() {

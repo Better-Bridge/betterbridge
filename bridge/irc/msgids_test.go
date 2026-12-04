@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/lrstanley/girc"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 	"github.com/stretchr/testify/assert"
 )
 

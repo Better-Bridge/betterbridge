@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/matterbridge-org/matterbridge/bridge/config"
-	"github.com/matterbridge-org/matterbridge/bridge/helper"
-	"github.com/matterbridge-org/matterbridge/hook/rockethook"
-	"github.com/matterbridge-org/matterbridge/matterhook"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
+	"github.com/Better-Bridge/betterbridge/hook/rockethook"
+	"github.com/Better-Bridge/betterbridge/matterhook"
 	"github.com/nelsonken/gomf"
 
 	// Library even upstream no longer actively maintained, should be replaced:

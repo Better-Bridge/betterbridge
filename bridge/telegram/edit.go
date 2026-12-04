@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/gotd/td/tg"
 	lru "github.com/hashicorp/golang-lru/v2"
-	"github.com/matterbridge-org/matterbridge/bridge/config"
 )
 
 const (

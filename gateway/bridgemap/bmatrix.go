@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bmatrix "github.com/matterbridge-org/matterbridge/bridge/matrix"
+	bmatrix "github.com/Better-Bridge/betterbridge/bridge/matrix"
 )
 
 func init() {

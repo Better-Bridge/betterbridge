@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bsshchat "github.com/matterbridge-org/matterbridge/bridge/sshchat"
+	bsshchat "github.com/Better-Bridge/betterbridge/bridge/sshchat"
 )
 
 func init() {

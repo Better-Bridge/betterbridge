@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bstoat "github.com/matterbridge-org/matterbridge/bridge/stoat"
+	bstoat "github.com/Better-Bridge/betterbridge/bridge/stoat"
 )
 
 func init() { //nolint:gochecknoinits

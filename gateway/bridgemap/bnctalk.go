@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	btalk "github.com/matterbridge-org/matterbridge/bridge/nctalk"
+	btalk "github.com/Better-Bridge/betterbridge/bridge/nctalk"
 )
 
 func init() {

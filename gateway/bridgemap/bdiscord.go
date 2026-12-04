@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bdiscord "github.com/matterbridge-org/matterbridge/bridge/discord"
+	bdiscord "github.com/Better-Bridge/betterbridge/bridge/discord"
 )
 
 func init() {

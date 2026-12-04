@@ -3,7 +3,7 @@
 package bridgemap
 
 import (
-	bzulip "github.com/matterbridge-org/matterbridge/bridge/zulip"
+	bzulip "github.com/Better-Bridge/betterbridge/bridge/zulip"
 )
 
 func init() {
