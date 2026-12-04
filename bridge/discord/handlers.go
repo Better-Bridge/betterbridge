@@ -180,13 +180,27 @@ func (b *Bdiscord) handleQuote(s *discordgo.Session, m *discordgo.Message, msg s
 	return format
 }
 
+// senderName returns the name to relay for the author of m: the server nick, or with
+// UseUserName the username (plus the discriminator with UseDiscriminator). Webhook
+// messages always use the name they were sent with.
+func (b *Bdiscord) senderName(m *discordgo.MessageCreate) string {
+	fromWebhook := m.WebhookID != ""
+	if !fromWebhook && !b.GetBool("UseUserName") {
+		return b.getNick(m.Author, m.GuildID)
+	}
+
+	if !fromWebhook && b.GetBool("UseDiscriminator") {
+		return m.Author.Username + "#" + m.Author.Discriminator
+	}
+
+	return m.Author.Username
+}
+
 func (b *Bdiscord) messageCreate(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if m.GuildID != b.guildID {
 		b.Log.Debugf("Ignoring messageCreate because it originates from a different guild")
 		return
 	}
-
-	var err error
 
 	// not relay our own messages
 	if m.Author.Username == b.nick {
@@ -201,36 +215,12 @@ func (b *Bdiscord) messageCreate(s *discordgo.Session, m *discordgo.MessageCreat
 
 	b.Log.Debugf("== Receiving event %#v", m.Message)
 
-	if m.Content != "" {
-		m.Content = b.replaceChannelMentions(m.Content)
-
-		rmsg.Text, err = m.ContentWithMoreMentionsReplaced(b.c)
-		if err != nil {
-			b.Log.Errorf("ContentWithMoreMentionsReplaced failed: %s", err)
-
-			rmsg.Text = m.ContentWithMentionsReplaced()
-		}
-	}
+	rmsg.Text = b.messageText(m)
 
 	// set channel name
 	rmsg.Channel = b.getChannelName(m.ChannelID)
 
-	fromWebhook := m.WebhookID != ""
-	if !fromWebhook && !b.GetBool("UseUserName") {
-		rmsg.Username = b.getNick(m.Author, m.GuildID)
-	} else {
-		rmsg.Username = m.Author.Username
-		if !fromWebhook && b.GetBool("UseDiscriminator") {
-			rmsg.Username += "#" + m.Author.Discriminator
-		}
-	}
-
-	// if we have embedded content add it to text
-	if b.GetBool("ShowEmbeds") && m.Embeds != nil {
-		for _, embed := range m.Embeds {
-			rmsg.Text += b.handleEmbed(embed)
-		}
-	}
+	rmsg.Username = b.senderName(m)
 
 	// do we have a /me action
 	var ok bool
@@ -269,29 +259,61 @@ func (b *Bdiscord) messageCreate(s *discordgo.Session, m *discordgo.MessageCreat
 	// We process attachments last, after all pre-processing is done
 	// Perform the operations in the background, so we can process other
 	// messages while we download the attachments.
-	go func() {
-		count := 0
+	go b.sendWithAttachments(rmsg, m)
+}
 
-		for _, attach := range m.Attachments {
-			err := b.AddAttachmentFromURL(&rmsg, attach.Filename, attach.ID, "", attach.URL)
-			if err != nil {
-				b.Log.WithError(err).Warnf("Failed to download attachment %s", attach.Filename)
-				continue
-			}
+// messageText returns the text of m with channel and user mentions replaced, plus its
+// embeds when ShowEmbeds is set.
+func (b *Bdiscord) messageText(m *discordgo.MessageCreate) string {
+	var text strings.Builder
 
-			count += 1
+	if m.Content != "" {
+		m.Content = b.replaceChannelMentions(m.Content)
+
+		content, err := m.ContentWithMoreMentionsReplaced(b.c)
+		if err != nil {
+			b.Log.Errorf("ContentWithMoreMentionsReplaced failed: %s", err)
+
+			content = m.ContentWithMentionsReplaced()
 		}
 
-		if rmsg.Text == "" && count == 0 {
-			b.Log.Warnf("Skipping message because there is no text and file uploads all failed")
-			return
+		text.WriteString(content)
+	}
+
+	// if we have embedded content add it to text
+	if b.GetBool("ShowEmbeds") && m.Embeds != nil {
+		for _, embed := range m.Embeds {
+			text.WriteString(b.handleEmbed(embed))
+		}
+	}
+
+	return text.String()
+}
+
+// sendWithAttachments downloads the attachments of m into rmsg and sends it to the gateway,
+// unless it has no text and every download failed.
+func (b *Bdiscord) sendWithAttachments(rmsg config.Message, m *discordgo.MessageCreate) {
+	count := 0
+
+	for _, attach := range m.Attachments {
+		err := b.AddAttachmentFromURL(&rmsg, attach.Filename, attach.ID, "", attach.URL)
+		if err != nil {
+			b.Log.WithError(err).Warnf("Failed to download attachment %s", attach.Filename)
+			continue
 		}
 
-		b.Log.Debugf("<= Sending message attachments from %s on %s to gateway", m.Author.Username, b.Account)
-		b.Log.Debugf("<= Message is %#v", rmsg)
+		count += 1
+	}
 
-		b.Remote <- rmsg
-	}()
+	if rmsg.Text == "" && count == 0 {
+		b.Log.Warnf("Skipping message because there is no text and file uploads all failed")
+		return
+	}
+
+	b.Log.Debugf("<= Sending message attachments from %s on %s to gateway", m.Author.Username, b.Account)
+	b.Log.Debugf("<= Message is %#v", rmsg)
+
+	b.Remote <- rmsg
 }
 
 func (b *Bdiscord) memberUpdate(s *discordgo.Session, m *discordgo.GuildMemberUpdate) {

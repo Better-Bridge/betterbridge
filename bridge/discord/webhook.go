@@ -131,12 +131,7 @@ func (b *Bdiscord) webhookSend(msg *config.Message, channelID string) (string, e
 
 func (b *Bdiscord) handleEventWebhook(msg *config.Message, channelID string) (string, error) {
 	// skip events
-	if msg.Event != "" &&
-		msg.Event != config.EventUserAction &&
-		msg.Event != config.EventJoinLeave &&
-		msg.Event != config.EventJoin &&
-		msg.Event != config.EventLeave &&
-		msg.Event != config.EventTopicChange {
+	if !isWebhookEvent(msg.Event) {
 		return "", nil
 	}
 
@@ -152,30 +147,7 @@ func (b *Bdiscord) handleEventWebhook(msg *config.Message, channelID string) (st
 	}
 
 	if msg.ID != "" {
-		// Exploit that a discord message ID is actually just a large number, and we encode a list of IDs by separating them with ";".
-		msgIds := strings.Split(msg.ID, ";")
-
-		msgParts := helper.ClipOrSplitMessage(b.replaceUserMentions(msg.Text), MessageLength, b.GetString("MessageClipped"), len(msgIds))
-		for len(msgParts) < len(msgIds) {
-			msgParts = append(msgParts, "((obsoleted by edit))")
-		}
-
-		b.Log.Debugf("Editing webhook message")
-
-		var editErr error = nil
-		for i := range msgParts {
-			// In case of split-messages where some parts remain the same (i.e. only a typo-fix in a huge message), this causes some noop-updates.
-			// TODO: Optimize away noop-updates of un-edited messages
-			editErr = b.transmitter.Edit(channelID, msgIds[i], &discordgo.WebhookParams{
-				Content:         msgParts[i],
-				Username:        msg.Username,
-				AllowedMentions: b.getAllowedMentions(),
-			})
-			if editErr != nil {
-				break
-			}
-		}
-
+		editErr := b.editWebhookMessage(msg, channelID)
 		if editErr == nil {
 			return msg.ID, nil
 		}
@@ -193,4 +165,39 @@ func (b *Bdiscord) handleEventWebhook(msg *config.Message, channelID string) (st
 	}
 
 	return msgID, nil
+}
+
+// isWebhookEvent reports whether messages with event are sent through webhooks; other
+// events are skipped.
+func isWebhookEvent(event string) bool {
+	switch event {
+	case "", config.EventUserAction, config.EventJoinLeave, config.EventJoin, config.EventLeave,
+		config.EventTopicChange:
+		return true
+	}
+
+	return false
+}
+
+// editWebhookMessage edits every webhook message that msg.ID lists with the new text,
+// stopping at the first failure.
+func (b *Bdiscord) editWebhookMessage(msg *config.Message, channelID string) error {
+	msgIds, msgParts := b.editParts(msg.ID, msg.Text)
+
+	b.Log.Debugf("Editing webhook message")
+
+	for i := range msgParts {
+		// In case of split-messages where some parts remain the same (i.e. only a typo-fix in a huge message), this causes some noop-updates.
+		// TODO: Optimize away noop-updates of un-edited messages
+		err := b.transmitter.Edit(channelID, msgIds[i], &discordgo.WebhookParams{
+			Content:         msgParts[i],
+			Username:        msg.Username,
+			AllowedMentions: b.getAllowedMentions(),
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
