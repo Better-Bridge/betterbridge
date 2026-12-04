@@ -133,7 +133,7 @@ func (b *Brocketchat) JoinChannel(channel config.ChannelInfo) error {
 func (b *Brocketchat) Send(msg config.Message) (string, error) {
 	// strip the # if people has set this
 	msg.Channel = strings.TrimPrefix(msg.Channel, "#")
-	channel := &models.Channel{ID: b.getChannelID(msg.Channel), Name: msg.Channel}
+	channelID := b.getChannelID(msg.Channel)
 
 	// Make a action /me of the message
 	if msg.Event == config.EventUserAction {
@@ -191,7 +191,7 @@ func (b *Brocketchat) Send(msg config.Message) (string, error) {
 	}
 
 	smsg := &models.Message{
-		RoomID: channel.ID,
+		RoomID: channelID,
 		Msg:    msg.Text,
 		PostMessage: models.PostMessage{
 			Avatar: msg.Avatar,
