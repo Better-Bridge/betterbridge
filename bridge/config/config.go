@@ -39,19 +39,19 @@ const (
 const ParentIDNotFound = "msg-parent-not-found"
 
 type Message struct {
-	Text      string    `json:"text"`
-	Channel   string    `json:"channel"`
-	Username  string    `json:"username"`
-	UserID    string    `json:"userid"` // userid on the bridge
-	Avatar    string    `json:"avatar"`
-	Account   string    `json:"account"`
-	Event     string    `json:"event"`
-	Protocol  string    `json:"protocol"`
-	Gateway   string    `json:"gateway"`
-	ParentID  string    `json:"parent_id"`
-	Timestamp time.Time `json:"timestamp"`
-	ID        string    `json:"id"`
-	Extra     map[string][]any
+	Text      string           `json:"text"`
+	Channel   string           `json:"channel"`
+	Username  string           `json:"username"`
+	UserID    string           `json:"userid"` // userid on the bridge
+	Avatar    string           `json:"avatar"`
+	Account   string           `json:"account"`
+	Event     string           `json:"event"`
+	Protocol  string           `json:"protocol"`
+	Gateway   string           `json:"gateway"`
+	ParentID  string           `json:"parent_id"`
+	Timestamp time.Time        `json:"timestamp"`
+	ID        string           `json:"id"`
+	Extra     map[string][]any `json:"Extra"`
 }
 
 func (m Message) ParentNotFound() bool {
@@ -111,14 +111,14 @@ func (m Message) FileComment(fi *FileInfo) string {
 // and populate the URL/SHA fields. The Data/Size fields are not removed
 // in this process. See handleFiles in gateway/handlers.go
 type FileInfo struct {
-	Name     string
-	Data     *[]byte
-	Comment  string
-	URL      string
-	Size     int64
-	Avatar   bool
-	SHA      string
-	NativeID string
+	Name     string  `json:"Name"     mapstructure:"Name"`
+	Data     *[]byte `json:"Data"     mapstructure:"Data"`
+	Comment  string  `json:"Comment"  mapstructure:"Comment"`
+	URL      string  `json:"URL"      mapstructure:"URL"`
+	Size     int64   `json:"Size"     mapstructure:"Size"`
+	Avatar   bool    `json:"Avatar"   mapstructure:"Avatar"`
+	SHA      string  `json:"SHA"      mapstructure:"SHA"`
+	NativeID string  `json:"NativeID" mapstructure:"NativeID"`
 }
 
 var errFileCast = errors.New("failed to cast config.FileInfo")
