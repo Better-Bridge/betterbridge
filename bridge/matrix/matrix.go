@@ -1193,7 +1193,7 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 
 	req, err2 := http.NewRequest(http.MethodGet, u.String(), nil)
 	if err2 != nil {
-		b.Log.Debugf("HTTP GET for avatar error: %#v", err)
+		b.Log.Debugf("HTTP GET for avatar error: %#v", err2)
 		return ""
 	}
 
@@ -1201,14 +1201,14 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 
 	resp, err3 := client.Do(req)
 	if err3 != nil {
-		b.Log.Debugf("HTTP GET for avatar error: %#v", err)
+		b.Log.Debugf("HTTP GET for avatar error: %#v", err3)
 		return ""
 	}
 
 	defer func() {
 		err4 := resp.Body.Close()
 		if err4 != nil {
-			b.Log.Debugf("Error closing HTTP body: %#v", err)
+			b.Log.Debugf("Error closing HTTP body: %#v", err4)
 		}
 	}()
 
@@ -1227,7 +1227,7 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 
 	res, err5 := b.mc.UploadMedia(context.TODO(), media)
 	if err5 != nil {
-		b.Log.Debugf("error uploading avatar to matrix homeserver: %#v", err)
+		b.Log.Debugf("error uploading avatar to matrix homeserver: %#v", err5)
 		return ""
 	}
 

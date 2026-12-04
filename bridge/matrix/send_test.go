@@ -19,20 +19,22 @@ import (
 )
 
 const (
-	testChannel    = "general"
-	testSentID     = "$sent"
-	testEditedID   = "$old"
-	testParentID   = "$parent"
-	testSendUser   = "alice: "
-	testSendText   = "hello"
-	keyBody        = "body"
-	keyFormatted   = "formatted_body"
-	keyMsgType     = "msgtype"
-	keyRelatesTo   = "m.relates_to"
-	keyNewContent  = "m.new_content"
-	keyPerMsgProf  = "com.beeper.per_message_profile"
-	pathSendMsg    = "/send/m.room.message/"
-	pathRoomMember = "/state/m.room.member/"
+	testChannel     = "general"
+	testSentID      = "$sent"
+	testLoginToken  = "new-session-token"
+	testLoginDevice = "LOGINDEV"
+	testEditedID    = "$old"
+	testParentID    = "$parent"
+	testSendUser    = "alice: "
+	testSendText    = "hello"
+	keyBody         = "body"
+	keyFormatted    = "formatted_body"
+	keyMsgType      = "msgtype"
+	keyRelatesTo    = "m.relates_to"
+	keyNewContent   = "m.new_content"
+	keyPerMsgProf   = "com.beeper.per_message_profile"
+	pathSendMsg     = "/send/m.room.message/"
+	pathRoomMember  = "/state/m.room.member/"
 )
 
 type sentRequest struct {
@@ -56,24 +58,34 @@ func (f *fakeHomeserver) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.requests = append(f.requests, sentRequest{path: r.URL.Path, body: body})
 	f.Unlock()
 
-	_, _ = io.WriteString(w, `{"event_id":"`+testSentID+`"}`)
+	switch {
+	case strings.HasSuffix(r.URL.Path, "/sync"):
+		w.WriteHeader(http.StatusInternalServerError)
+	case strings.HasSuffix(r.URL.Path, "/login"):
+		_, _ = io.WriteString(w, `{"user_id":"`+testBot.String()+`","access_token":"`+testLoginToken+`","device_id":"`+testLoginDevice+`"}`)
+	default:
+		_, _ = io.WriteString(w, `{"event_id":"`+testSentID+`"}`)
+	}
 }
 
+// newSendTestBridge returns a bridge whose client talks to a fake homeserver. "{SERVER}"
+// in settings is replaced with the fake homeserver's URL.
 func newSendTestBridge(t *testing.T, settings string) (*Bmatrix, *fakeHomeserver) {
 	t.Helper()
+
+	hs := &fakeHomeserver{}
+	server := httptest.NewServer(hs)
+	t.Cleanup(server.Close)
 
 	logger := logrus.New()
 	logger.SetOutput(io.Discard)
 
 	var br bridge.Bridge
 
+	settings = strings.ReplaceAll(settings, "{SERVER}", server.URL)
 	br.Account, br.Log = "matrix.test", logrus.NewEntry(logger)
 	br.Config = config.NewConfigFromString(logger, []byte("[matrix.test]\n"+settings))
 	br.General = &config.Protocol{}
-
-	hs := &fakeHomeserver{}
-	server := httptest.NewServer(hs)
-	t.Cleanup(server.Close)
 
 	b, _ := New(&bridge.Config{Bridge: &br}).(*Bmatrix)
 	b.UserID = testBot
