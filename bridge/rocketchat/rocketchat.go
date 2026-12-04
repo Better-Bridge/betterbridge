@@ -167,19 +167,7 @@ func (b *Brocketchat) Send(msg config.Message) (string, error) {
 
 	// Upload a file if it exists
 	if msg.Extra != nil {
-		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
-			// strip the # if people has set this
-			rmsg.Channel = strings.TrimPrefix(rmsg.Channel, "#")
-
-			smsg := &models.Message{
-				RoomID: b.getChannelID(rmsg.Channel),
-				Msg:    rmsg.Username + rmsg.Text,
-				PostMessage: models.PostMessage{
-					Avatar: rmsg.Avatar,
-					Alias:  rmsg.Username,
-				},
-			}
-
+		for _, smsg := range b.extraMessages(&msg) {
 			_, err := b.c.SendMessage(smsg)
 			if err != nil {
 				b.Log.Errorf("SendMessage failed: %s", err)
@@ -206,4 +194,22 @@ func (b *Brocketchat) Send(msg config.Message) (string, error) {
 	}
 
 	return rmsg.ID, err
+}
+
+// extraMessages builds the notices for msg.Extra, such as files that were too big to download.
+func (b *Brocketchat) extraMessages(msg *config.Message) []*models.Message {
+	var smsgs []*models.Message
+
+	for _, rmsg := range helper.HandleExtra(msg, b.General) {
+		smsgs = append(smsgs, &models.Message{
+			RoomID: b.getChannelID(strings.TrimPrefix(rmsg.Channel, "#")),
+			Msg:    rmsg.Username + rmsg.Text,
+			PostMessage: models.PostMessage{
+				Avatar: rmsg.Avatar,
+				Alias:  rmsg.Username,
+			},
+		})
+	}
+
+	return smsgs
 }
