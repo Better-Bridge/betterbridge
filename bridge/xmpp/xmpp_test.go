@@ -17,6 +17,9 @@ const (
 	testRemote  = "room@muc.example.org/alice"
 	testMedia   = "https://media.example.org"
 	testText    = "hello"
+	formTypeVar = "FORM_TYPE"
+	maxSizeVar  = "max-file-size"
+	uploadNS    = "urn:xmpp:http:upload:0"
 )
 
 // newChatTestBridge returns a bridge that already knows testRemote's avatar, so handling a
@@ -110,8 +113,8 @@ func TestAvatarURLIsEmptyUntilTheAvatarIsAvailable(t *testing.T) {
 
 func TestHandleDiscoResultRecordsOnlyFileStores(t *testing.T) {
 	sizeForm := []xmpp.DiscoX{{Field: []xmpp.DiscoXField{
-		{Var: "FORM_TYPE", Value: []string{"urn:xmpp:http:upload:0"}},
-		{Var: "max-file-size", Value: []string{"1024"}},
+		{Var: formTypeVar, Value: []string{uploadNS}},
+		{Var: maxSizeVar, Value: []string{"1024"}},
 	}}}
 
 	b, _ := newChatTestBridge()
@@ -130,4 +133,29 @@ func TestHandleDiscoResultRecordsOnlyFileStores(t *testing.T) {
 	})
 	assert.Equal(t, "upload.example.org", b.httpUploadComponent)
 	assert.Equal(t, int64(1024), b.httpUploadMaxSize)
+}
+
+func TestExtractMaxSizeFromXToleratesFieldsWithoutValues(t *testing.T) {
+	uploadType := xmpp.DiscoXField{Var: formTypeVar, Value: []string{uploadNS}}
+	size := xmpp.DiscoXField{Var: maxSizeVar, Value: []string{"1024"}}
+
+	cases := []struct {
+		name   string
+		fields []xmpp.DiscoXField
+		want   int64
+	}{
+		{"upload form", []xmpp.DiscoXField{uploadType, size}, 1024},
+		{"other form", []xmpp.DiscoXField{{Var: formTypeVar, Value: []string{"urn:example:other"}}, size}, 0},
+		{"max-file-size first", []xmpp.DiscoXField{size}, 0},
+		{"previous field without a value", []xmpp.DiscoXField{{Var: formTypeVar}, size}, 0},
+		{"max-file-size without a value", []xmpp.DiscoXField{uploadType, {Var: maxSizeVar}}, 0},
+	}
+
+	for _, c := range cases {
+		b, _ := newChatTestBridge()
+
+		assert.NotPanics(t, func() {
+			assert.Equal(t, c.want, b.extractMaxSizeFromX(&[]xmpp.DiscoX{{Field: c.fields}}), c.name)
+		}, c.name)
+	}
 }

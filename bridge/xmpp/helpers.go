@@ -79,12 +79,12 @@ func (b *Bxmpp) announceUploadedFile(to string, text string, urlDesc string, url
 func (b *Bxmpp) extractMaxSizeFromX(disco_x *[]xmpp.DiscoX) int64 {
 	for _, x := range *disco_x {
 		for i, field := range x.Field {
-			if field.Var == "max-file-size" {
-				if i > 0 {
-					if x.Field[i-1].Value[0] == "urn:xmpp:http:upload:0" {
-						return b.extractMaxSizeFromXFieldValue(field.Value[0])
-					}
-				}
+			if field.Var != "max-file-size" || i == 0 || len(field.Value) == 0 {
+				continue
+			}
+
+			if prev := x.Field[i-1].Value; len(prev) > 0 && prev[0] == "urn:xmpp:http:upload:0" {
+				return b.extractMaxSizeFromXFieldValue(field.Value[0])
 			}
 		}
 	}
