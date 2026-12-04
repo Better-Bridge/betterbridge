@@ -1,0 +1,5 @@
+// GitHub issue templates start with front matter or comments, not a heading.
+{
+  "extends": "../.markdownlint.jsonc",
+  "MD041": false
+}

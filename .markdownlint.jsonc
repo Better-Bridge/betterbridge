@@ -1,0 +1,6 @@
+// markdownlint settings, read by markdownlint-cli2 and the editor extensions.
+{
+  "MD013": {
+    "line_length": 120
+  }
+}
