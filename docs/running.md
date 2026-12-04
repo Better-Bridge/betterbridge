@@ -18,20 +18,8 @@ Usage of ./matterbridge:
 
 ## docker-compose image
 
-From the directory where you have your configuration `matterbridge.toml`, create a file named `docker-compose.yml`:
-
-```yml
-version: '3.7'
-services:
-  matterbridge:
-    image: ghcr.io/matterbridge-org/matterbridge:latest
-    restart: unless-stopped
-    volumes:
-    - ./matterbridge.toml:/etc/matterbridge/matterbridge.toml:ro
-#    command: -debug
-```
-
-Afterwards, start the container with `docker-compose up -d`.
+See [Docker.md](../Docker.md) for the published image, how to run it with Docker
+Compose, and how to build it yourself.
 
 # Service integrations
 
