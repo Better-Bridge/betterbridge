@@ -1072,45 +1072,7 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 	case strings.Contains(mtype, "video"):
 		b.Log.Debugf("sendVideo %s", res.ContentURI)
 
-		err = b.retry(func() error {
-			var content event.MessageEventContent
-
-			if b.GetBool("UseMSC4144") {
-				avatar := b.handleAvatar(msg.Avatar)
-				content = event.MessageEventContent{
-					MsgType:  event.MsgVideo,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-					BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-						ID:          msg.UserID + "/" + username.plain,
-						Displayname: username.plain,
-						AvatarURL:   &avatar,
-						HasFallback: true,
-					},
-					Format:        event.FormatHTML,
-					FormattedBody: "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + fi.Name,
-					Body:          username.plain + ": " + fi.Name,
-				}
-			} else {
-				content = event.MessageEventContent{
-					MsgType:  event.MsgVideo,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-				}
-			}
-
-			_, err2 := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err2
-		})
+		err = b.sendFileEvent(roomID, event.MsgVideo, msg, username, fi, mtype, res.ContentURI)
 		if err != nil {
 			b.Log.Errorf("sendVideo failed: %#v", err)
 		}
@@ -1182,96 +1144,55 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 	}():
 		b.Log.Debugf("sendAudio %s", res.ContentURI)
 
-		err = b.retry(func() error {
-			var content event.MessageEventContent
-
-			if b.GetBool("UseMSC4144") {
-				avatar := b.handleAvatar(msg.Avatar)
-				content = event.MessageEventContent{
-					MsgType:  event.MsgAudio,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-					BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-						ID:          msg.UserID + "/" + username.plain,
-						Displayname: username.plain,
-						AvatarURL:   &avatar,
-						HasFallback: true,
-					},
-					Format:        event.FormatHTML,
-					FormattedBody: "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + fi.Name,
-					Body:          username.plain + ": " + fi.Name,
-				}
-			} else {
-				content = event.MessageEventContent{
-					MsgType:  event.MsgAudio,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-				}
-			}
-
-			_, err2 := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err2
-		})
+		err = b.sendFileEvent(roomID, event.MsgAudio, msg, username, fi, mtype, res.ContentURI)
 		if err != nil {
 			b.Log.Errorf("sendAudio failed: %#v", err)
 		}
 	default:
 		b.Log.Debugf("sendFile %s", res.ContentURI)
 
-		err = b.retry(func() error {
-			var content event.MessageEventContent
-
-			if b.GetBool("UseMSC4144") {
-				avatar := b.handleAvatar(msg.Avatar)
-				content = event.MessageEventContent{
-					MsgType:  event.MsgFile,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-					BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-						ID:          msg.UserID + "/" + username.plain,
-						Displayname: username.plain,
-						AvatarURL:   &avatar,
-						HasFallback: true,
-					},
-					Format:        event.FormatHTML,
-					FormattedBody: "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + fi.Name,
-					Body:          username.plain + ": " + fi.Name,
-				}
-			} else {
-				content = event.MessageEventContent{
-					MsgType:  event.MsgFile,
-					FileName: fi.Name,
-					URL:      id.ContentURIString(res.ContentURI.String()),
-					Info: &event.FileInfo{
-						MimeType: mtype,
-						Size:     len(*fi.Data),
-					},
-				}
-			}
-
-			_, err2 := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err2
-		})
+		err = b.sendFileEvent(roomID, event.MsgFile, msg, username, fi, mtype, res.ContentURI)
 		if err != nil {
 			b.Log.Errorf("sendFile failed: %#v", err)
 		}
 	}
 
 	b.Log.Debugf("result: %#v", res)
+}
+
+// sendFileEvent sends an uploaded file to roomID as a msgType event, carrying the
+// sender's profile when UseMSC4144 is set.
+func (b *Bmatrix) sendFileEvent(roomID id.RoomID, msgType event.MessageType, msg *config.Message,
+	username *matrixUsername, fi *config.FileInfo, mtype string, uri id.ContentURI,
+) error {
+	return b.retry(func() error {
+		content := event.MessageEventContent{
+			MsgType:  msgType,
+			FileName: fi.Name,
+			URL:      id.ContentURIString(uri.String()),
+			Info: &event.FileInfo{
+				MimeType: mtype,
+				Size:     len(*fi.Data),
+			},
+		}
+
+		if b.GetBool("UseMSC4144") {
+			avatar := b.handleAvatar(msg.Avatar)
+			content.BeeperPerMessageProfile = &event.BeeperPerMessageProfile{
+				ID:          msg.UserID + "/" + username.plain,
+				Displayname: username.plain,
+				AvatarURL:   &avatar,
+				HasFallback: true,
+			}
+			content.Format = event.FormatHTML
+			content.FormattedBody = "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + fi.Name
+			content.Body = username.plain + ": " + fi.Name
+		}
+
+		_, err := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
+
+		return err
+	})
 }
 
 func (b *Bmatrix) sendNormalMessage(roomID id.RoomID, body string, formattedBody string, username *matrixUsername, msg *config.Message) (string, error) {

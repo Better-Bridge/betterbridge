@@ -225,25 +225,15 @@ func (b *Bwhatsapp) JoinChannel(channel config.ChannelInfo) error {
 func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 
-	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
-	if !isFile {
-		return "", errNotFileInfo
-	}
-
-	caption := msg.Username + fi.Comment
-
-	resp, err := b.wc.Upload(context.Background(), *fi.Data, whatsmeow.MediaDocument)
+	fi, resp, ctx, err := b.uploadAttachment(&msg, whatsmeow.MediaDocument)
 	if err != nil {
 		return "", err
 	}
 
+	caption := msg.Username + fi.Comment
+
 	// Post document message
 	var message waE2E.Message
-
-	var ctx *waE2E.ContextInfo
-	if msg.ParentID != "" {
-		ctx, _ = b.getNewReplyContext(msg.ParentID)
-	}
 
 	message.DocumentMessage = &waE2E.DocumentMessage{
 		Title:         &fi.Name,
@@ -270,24 +260,14 @@ func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (st
 // PostImageMessage posts an image message from the bridge to WhatsApp.
 // It handles, for sure, image/jpeg, image/png and image/gif MIME types.
 func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (string, error) {
-	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
-	if !isFile {
-		return "", errNotFileInfo
-	}
-
-	caption := msg.Username + fi.Comment
-
-	resp, err := b.wc.Upload(context.Background(), *fi.Data, whatsmeow.MediaImage)
+	fi, resp, ctx, err := b.uploadAttachment(&msg, whatsmeow.MediaImage)
 	if err != nil {
 		return "", err
 	}
 
-	var message waE2E.Message
+	caption := msg.Username + fi.Comment
 
-	var ctx *waE2E.ContextInfo
-	if msg.ParentID != "" {
-		ctx, _ = b.getNewReplyContext(msg.ParentID)
-	}
+	var message waE2E.Message
 
 	message.ImageMessage = &waE2E.ImageMessage{
 		Mimetype:      &filetype,
@@ -308,24 +288,14 @@ func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (strin
 
 // PostVideoMessage posts a video message from the bridge to WhatsApp.
 func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (string, error) {
-	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
-	if !isFile {
-		return "", errNotFileInfo
-	}
-
-	caption := msg.Username + fi.Comment
-
-	resp, err := b.wc.Upload(context.Background(), *fi.Data, whatsmeow.MediaVideo)
+	fi, resp, ctx, err := b.uploadAttachment(&msg, whatsmeow.MediaVideo)
 	if err != nil {
 		return "", err
 	}
 
-	var message waE2E.Message
+	caption := msg.Username + fi.Comment
 
-	var ctx *waE2E.ContextInfo
-	if msg.ParentID != "" {
-		ctx, _ = b.getNewReplyContext(msg.ParentID)
-	}
+	var message waE2E.Message
 
 	message.VideoMessage = &waE2E.VideoMessage{
 		Mimetype:      &filetype,
@@ -348,22 +318,12 @@ func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (strin
 func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 
-	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
-	if !isFile {
-		return "", errNotFileInfo
-	}
-
-	resp, err := b.wc.Upload(context.Background(), *fi.Data, whatsmeow.MediaAudio)
+	fi, resp, ctx, err := b.uploadAttachment(&msg, whatsmeow.MediaAudio)
 	if err != nil {
 		return "", err
 	}
 
 	var message waE2E.Message
-
-	var ctx *waE2E.ContextInfo
-	if msg.ParentID != "" {
-		ctx, _ = b.getNewReplyContext(msg.ParentID)
-	}
 
 	message.AudioMessage = &waE2E.AudioMessage{
 		Mimetype:      &filetype,
@@ -485,6 +445,29 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 	message.Conversation = &text
 
 	return b.sendMessage(msg, &message)
+}
+
+// uploadAttachment uploads the message's first file as mediaType and returns the file,
+// the upload result and the reply context for the message.
+func (b *Bwhatsapp) uploadAttachment(msg *config.Message, mediaType whatsmeow.MediaType) (
+	config.FileInfo, whatsmeow.UploadResponse, *waE2E.ContextInfo, error,
+) {
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return config.FileInfo{}, whatsmeow.UploadResponse{}, nil, errNotFileInfo
+	}
+
+	resp, err := b.wc.Upload(context.Background(), *fi.Data, mediaType)
+	if err != nil {
+		return fi, resp, nil, err
+	}
+
+	var ctx *waE2E.ContextInfo
+	if msg.ParentID != "" {
+		ctx, _ = b.getNewReplyContext(msg.ParentID)
+	}
+
+	return fi, resp, ctx, nil
 }
 
 func (b *Bwhatsapp) sendMessage(rmsg config.Message, message *waE2E.Message) (string, error) {
