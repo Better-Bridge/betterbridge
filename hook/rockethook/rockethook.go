@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/http"
 	"regexp"
+	"strconv"
+	"time"
 )
 
 // Message for rocketchat outgoing webhook.
@@ -57,9 +59,15 @@ func New(url string, config Config) *Client {
 func (c *Client) StartServer() {
 	mux := http.NewServeMux()
 	mux.Handle("/", c)
+	srv := &http.Server{
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		Handler:      mux,
+		Addr:         c.BindAddress,
+	}
 	log.Printf("Listening on http://%v...\n", c.BindAddress)
 
-	err := http.ListenAndServe(c.BindAddress, mux)
+	err := srv.ListenAndServe()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -68,7 +76,7 @@ func (c *Client) StartServer() {
 // ServeHTTP implementation.
 func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		log.Println("invalid " + r.Method + " connection from " + r.RemoteAddr)
+		log.Println("invalid " + strconv.Quote(r.Method) + " connection from " + strconv.Quote(r.RemoteAddr))
 		http.NotFound(w, r)
 
 		return
@@ -94,7 +102,7 @@ func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if msg.Token == "" {
-		log.Println("no token from " + r.RemoteAddr)
+		log.Println("no token from " + strconv.Quote(r.RemoteAddr))
 		http.NotFound(w, r)
 
 		return
@@ -103,10 +111,10 @@ func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	msg.ChannelName = "#" + msg.ChannelName
 	if c.Token != "" {
 		if msg.Token != c.Token {
-			if regexp.MustCompile(`[^a-zA-Z0-9]+`).MatchString(msg.Token) {
-				log.Println("invalid token " + msg.Token + " from " + r.RemoteAddr)
+			if regexp.MustCompile(`^[a-zA-Z0-9]+$`).MatchString(msg.Token) {
+				log.Println("invalid token " + strconv.Quote(msg.Token) + " from " + strconv.Quote(r.RemoteAddr))
 			} else {
-				log.Println("invalid token from " + r.RemoteAddr)
+				log.Println("invalid token from " + strconv.Quote(r.RemoteAddr))
 			}
 
 			http.NotFound(w, r)

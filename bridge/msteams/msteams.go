@@ -2,6 +2,7 @@ package bmsteams
 
 import (
 	"context"
+	"errors"
 	"os"
 	"regexp"
 	"slices"
@@ -43,7 +44,11 @@ func (b *Bmsteams) Connect() error {
 
 	ctx := context.Background()
 	m := msauth.NewManager()
-	m.LoadFile(tokenCachePath) //nolint:errcheck
+
+	err := m.LoadFile(tokenCachePath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		b.Log.Warnf("Loading token cache %s failed: %s", tokenCachePath, err)
+	}
 
 	ts, err := m.DeviceAuthorizationGrant(ctx, b.GetString("TenantID"), b.GetString("ClientID"), defaultScopes, nil)
 	if err != nil {

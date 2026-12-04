@@ -60,7 +60,8 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 	}
 
 	// Call lottie to transform:
-	cmd := exec.Command("lottie_convert.py", "--input-format", "lottie", "--output-format", outputFormat, tmpInFileName, tmpOutFileName)
+	cmd := exec.Command("lottie_convert.py", "--input-format", "lottie", //nolint:gosec // no shell, format is checked
+		"--output-format", outputFormat, tmpInFileName, tmpOutFileName)
 	cmd.Stdout = nil
 	cmd.Stderr = nil
 	// NB: lottie writes progress into to stderr in all cases.

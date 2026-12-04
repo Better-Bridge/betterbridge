@@ -10,6 +10,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gorilla/schema"
@@ -107,7 +108,7 @@ func (c *Client) StartServer() {
 // ServeHTTP implementation.
 func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		log.Println("invalid " + r.Method + " connection from " + r.RemoteAddr)
+		log.Println("invalid " + strconv.Quote(r.Method) + " connection from " + strconv.Quote(r.RemoteAddr))
 		http.NotFound(w, r)
 
 		return
@@ -135,7 +136,7 @@ func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if msg.Token == "" {
-		log.Println("no token from " + r.RemoteAddr)
+		log.Println("no token from " + strconv.Quote(r.RemoteAddr))
 		http.NotFound(w, r)
 
 		return
@@ -143,7 +144,7 @@ func (c *Client) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if c.Token != "" {
 		if msg.Token != c.Token {
-			log.Println("invalid token " + msg.Token + " from " + r.RemoteAddr)
+			log.Println("invalid token " + strconv.Quote(msg.Token) + " from " + strconv.Quote(r.RemoteAddr))
 			http.NotFound(w, r)
 
 			return

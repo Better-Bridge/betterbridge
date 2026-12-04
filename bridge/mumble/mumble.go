@@ -141,7 +141,7 @@ func (b *Bmumble) buildTLSConfig() error {
 		b.tlsConfig.RootCAs.AppendCertsFromPEM(ca)
 	}
 
-	b.tlsConfig.InsecureSkipVerify = b.GetBool("SkipTLSVerify")
+	b.tlsConfig.InsecureSkipVerify = b.GetBool("SkipTLSVerify") //nolint:gosec // opt-in setting
 
 	return nil
 }

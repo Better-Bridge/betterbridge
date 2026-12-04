@@ -154,7 +154,7 @@ func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 	sha1sum := fmt.Sprintf("%x", sha1.Sum(*fi.Data))[:8] //nolint:gosec
 	dir := gw.BridgeValues().General.MediaDownloadPath + "/" + sha1sum
 
-	err := os.Mkdir(dir, os.ModePerm)
+	err := os.Mkdir(dir, os.ModePerm) //nolint:gosec // the media web server must read it
 	if err != nil && !os.IsExist(err) {
 		return fmt.Errorf("mediaserver path failed, could not mkdir: %w", err)
 	}
