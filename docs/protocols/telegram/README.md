@@ -4,7 +4,7 @@
 - Maintainers: @selfhoster1312
 - Features: messages, formatting, replies, edits, deletions, files, reactions, forum topics
 
-Matterbridge connects to Telegram as a bot, over MTProto (Telegram's own client
+Betterbridge connects to Telegram as a bot, over MTProto (Telegram's own client
 protocol, the one the Telegram apps use), with the [gotd](https://github.com/gotd/td)
 library. A bot over MTProto still needs a bot token, and also needs API credentials
 (`ApiID` and `ApiHash`) from <https://my.telegram.org/apps>.
@@ -35,7 +35,7 @@ few changes to existing configurations:
 - Add `SessionFile`, so the bot doesn't log in again on every start.
 - `Token`, the channel IDs in your gateways (`chatid` and `chatid/topicid`) and the other
   settings stay as they are.
-- `UseInsecureURL` does nothing any more: files are always downloaded, and matterbridge
+- `UseInsecureURL` does nothing any more: files are always downloaded, and betterbridge
   logs a warning when it is set.
 
 What changes for users:
@@ -60,7 +60,7 @@ MTProto needs API credentials for every connection, even for a bot:
    anything.
 3. Put "App api_id" in `ApiID` and "App api_hash" in `ApiHash`.
 
-The account is only used to create the credentials: matterbridge logs in as the bot, never
+The account is only used to create the credentials: betterbridge logs in as the bot, never
 as that account.
 
 The credentials are tied to the account that created them, and they can't be regenerated:
@@ -69,13 +69,13 @@ Never share them, and use credentials created with your own account.
 
 [gotd's notes on not getting banned](https://github.com/gotd/td/blob/main/.github/SUPPORT.md#how-to-not-get-banned)
 are mostly about logging in to user accounts (phone numbers) with unofficial clients, such
-as the observation of new logins and the advice on rate limiting. matterbridge only logs in
+as the observation of new logins and the advice on rate limiting. betterbridge only logs in
 as a bot, so those parts don't apply. The part about the API ID and hash above does.
 
 ### What is the session file?
 
 After the first login, the bot's MTProto login is saved in `SessionFile`, so later starts
-reuse it instead of logging in again. matterbridge creates the file and its folder, with
+reuse it instead of logging in again. betterbridge creates the file and its folder, with
 permissions for the owner only, and warns when the file can be read by other users. The
 file gives access to the bot like the token does: keep it private.
 
@@ -83,7 +83,7 @@ Without `SessionFile` the login is kept in memory only, and the bot logs in agai
 start.
 
 A session file belongs to one bot. If you change `Token` to another bot, delete the file
-or set another path; matterbridge refuses to start with another bot's session file.
+or set another path; betterbridge refuses to start with another bot's session file.
 
 ### How to retrieve my Telegram chat ID?
 
@@ -92,12 +92,12 @@ To retrieve your ChatId, you can:
 - post `/chatId` in the Telegram chat, and the bot will reply with the ID (in a forum
   topic, with the topic as well)
 - from a desktop computer, navigate to your channel, and copy the numbers at the end of the URL
-- look for `Channel:"-XXXXXXX"` in `config.Message` in matterbridge debug log (where `-XXXXXXX` is your ChatId)
+- look for `Channel:"-XXXXXXX"` in `config.Message` in betterbridge debug log (where `-XXXXXXX` is your ChatId)
 
 The IDs are the same as in the Bot API: supergroups and channels start with `-100`,
 basic groups are other negative numbers. See also the FAQ answer about forum topics.
 
-### Does matterbridge support Telegram channels?
+### Does betterbridge support Telegram channels?
 
 "Channels" in telegram are read-only chatrooms where only admin can post. Adding a bot to
 a channel requires giving it administrator rights. Messages posted in a channel are
@@ -114,7 +114,7 @@ Maybe adding it as an administrator directly works. Adding it from the mobile ap
 - Telegram tells bots about deletions in supergroups and channels late: a deletion
   arrives with the chat's next message or other update, not when it happens. In basic
   groups deletions arrive at once.
-- Only deletions, edits and reactions of messages bridged since matterbridge started can
+- Only deletions, edits and reactions of messages bridged since betterbridge started can
   be bridged.
 - When a message with several files (an album) is deleted in another chat, only the first
   of its Telegram messages is deleted.
@@ -122,10 +122,10 @@ Maybe adding it as an administrator directly works. Adding it from the mobile ap
   per message.
 - When Telegram asks the bot to slow down (a flood wait, or slow mode in the chat), the
   bridge waits and tries again, for up to 10 seconds per message. If Telegram asks for a
-  longer wait, that message isn't bridged, and matterbridge logs a warning. The wait holds
-  up the other bridges too, as matterbridge sends messages one at a time.
+  longer wait, that message isn't bridged, and betterbridge logs a warning. The wait holds
+  up the other bridges too, as betterbridge sends messages one at a time.
 
-### Matterbridge is not relaying messages from Telegram
+### Betterbridge is not relaying messages from Telegram
 
 See
 
@@ -144,26 +144,26 @@ Disable privacy mode with @Botfather.
 
 The order is important.
 
-### Matterbridge is not relay messages from other bots
+### Betterbridge is not relay messages from other bots
 
 > Bots talking to each other could potentially get stuck in unwelcome loops. To avoid this, we decided that bots will not be able to see messages from other bots regardless of mode.
 
 <https://core.telegram.org/bots/faq#why-doesn-39t-my-bot-see-messages-from-other-bots>
 
-### Matterbridge is not relaying images/stickers/files from Telegram
+### Betterbridge is not relaying images/stickers/files from Telegram
 
 Files from Telegram are downloaded and uploaded to the bridges that support file uploads.
 Bridges that don't (IRC, for example) need a [mediaserver](../../advanced/mediaserver.md)
 to get a link. Files larger than `MediaDownloadSize` are not downloaded.
 
-### Matterbridge is not relaying messages to Telegram
+### Betterbridge is not relaying messages to Telegram
 
 Did you enable `MessageFormat="HTML"` in your config?  
 You could be sending invalid HTML. Set it to `MessageFormat=""`
 
 ### Users are shown as "unknown user"
 
-matterbridge shows "unknown user" when Telegram sends a message without its sender.
+betterbridge shows "unknown user" when Telegram sends a message without its sender.
 
 ### How to use MediaConvertTgs with lottie?
 
@@ -171,7 +171,7 @@ This requires the external dependency `lottie`, which can be installed like this
 `pip install lottie cairosvg`
 https://github.com/42wim/matterbridge/issues/874
 
-Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated. Matterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into your `~/.profile`:
+Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated. Betterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into your `~/.profile`:
 ```
 PATH=$HOME/.local/bin:$PATH
 export PATH

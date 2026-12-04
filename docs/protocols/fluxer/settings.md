@@ -1,7 +1,7 @@
 # Fluxer settings
 
 > [!TIP]
-> This page contains the details about Fluxer settings. More general information about Fluxer support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about Fluxer settings. More general information about Fluxer support in betterbridge can be found in [README.md](README.md).
 
 ## Server
 

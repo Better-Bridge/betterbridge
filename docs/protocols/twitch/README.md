@@ -28,7 +28,7 @@ UseTLS=true
 
 ## FAQ
 
-### How to get a Twitch OAuth token for my matterbridge bot?
+### How to get a Twitch OAuth token for my betterbridge bot?
 
 > [!WARNING]
 > The service we recommend strongly recommends against using it for more than

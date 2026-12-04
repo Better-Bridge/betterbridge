@@ -1,4 +1,4 @@
-# A Matterbridge integration for your Slack Workspace
+# A Betterbridge integration for your Slack Workspace
 
 > [!IMPORTANT]
 > the bot based setup is the only supported method of integration,
@@ -7,7 +7,7 @@
 
 ## Bot-based Setup
 
-Slack's model for bot users and other third-party integrations revolves around Slack Apps. They have been around for a while and are the only and default way of integrating services like Matterbridge going forward.
+Slack's model for bot users and other third-party integrations revolves around Slack Apps. They have been around for a while and are the only and default way of integrating services like Betterbridge going forward.
 
 Slack Docs: [Bot user tokens](https://api.slack.com/docs/token-types#bot)
 
@@ -18,7 +18,7 @@ You will be creating **two** tokens, both are required to configure a Slack brid
 
 ### Create the Slack App
 
-1. Navigate to Slack's ["Your Apps" page](https://api.slack.com/apps) and log into an account that has administrative permissions over the Slack Workspace (server) that you want to sync with Matterbridge.
+1. Navigate to Slack's ["Your Apps" page](https://api.slack.com/apps) and log into an account that has administrative permissions over the Slack Workspace (server) that you want to sync with Betterbridge.
 
    <img alt="Create New App" width="1059" height="315" alt="image" src="https://github.com/user-attachments/assets/37f6a034-2734-4f40-a678-4204782e7c56" />
 
@@ -34,7 +34,7 @@ Navigate to the "Socket Mode" page via the menu on the left. Toggle on "Connect 
 
 <img alt="Toggle for enable Socket mode" width="706" height="252" alt="image" src="https://github.com/user-attachments/assets/d0408fe6-aef9-4144-a177-b735e292c836" />
 
-Note down the App Token (with prefix `xapp-`) which you will use in Matterbridge configuration.
+Note down the App Token (with prefix `xapp-`) which you will use in Betterbridge configuration.
 
 ### Grant bot token scopes and install the Slack App
 
@@ -97,11 +97,11 @@ You'll need to give your new Slack App, and thus the bot, the right permissions 
 
    <img alt="App install authorization" width="879" height="733" alt="image" src="https://github.com/user-attachments/assets/4ee40be3-2c32-401c-93cd-d7aeb1759f09" />
 
-6. Once the App has been installed, the top of the "OAuth & Permissions" page will show a "Bot User OAuth Token" Bot token with prefix `xoxb-`. You will use this in your Matterbridge configuration together with the App Token above:
+6. Once the App has been installed, the top of the "OAuth & Permissions" page will show a "Bot User OAuth Token" Bot token with prefix `xoxb-`. You will use this in your Betterbridge configuration together with the App Token above:
 
    <img alt="Bot User OAuth Token" width="692" height="343" alt="image" src="https://github.com/user-attachments/assets/5089acb5-6b1b-4a4e-b3ae-87d8bffecf2e" />
 
-### Invite the bot to channels synced with Matterbridge
+### Invite the bot to channels synced with Betterbridge
 
 The only thing that remains now is to set up the newly created bot on the Slack Workspace itself.
 
@@ -109,9 +109,9 @@ The only thing that remains now is to set up the newly created bot on the Slack 
 
    <img width="527" alt="Invite the bot user to a channel" src="https://user-images.githubusercontent.com/22248748/119407127-c9742f00-bcb1-11eb-870d-7e38335f58df.png">
 
-2. Repeat the invite process for each channel that Matterbridge needs to sync.
+2. Repeat the invite process for each channel that Betterbridge needs to sync.
    :warning: Also, don't forget to do this in the future when you want to sync more channels.
 
-Now you are all set to go. Just configure and start your Matterbridge instance and see the messages flowing.
+Now you are all set to go. Just configure and start your Betterbridge instance and see the messages flowing.
 
    <img width="487" alt="Hello from Zulip!" src="https://user-images.githubusercontent.com/22248748/119406733-320edc00-bcb1-11eb-9e20-28ecd0b98d5d.png">

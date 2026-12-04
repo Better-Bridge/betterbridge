@@ -4,7 +4,7 @@
 - Maintainers: @williamhorning
 - Features: it'll do anything supported by the
   [lightning](https://codeberg.org/jersey/lightning) API plugin implementation
-  of the matterbridge API
+  of the betterbridge API
 
 ## Permissions
 

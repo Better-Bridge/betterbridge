@@ -1,7 +1,7 @@
 # IRC settings
 
 > [!TIP]
-> This page contains the details about IRC settings. More general information about IRC support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about IRC settings. More general information about IRC support in betterbridge can be found in [README.md](README.md).
 
 ## Charset
 

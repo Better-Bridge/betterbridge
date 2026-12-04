@@ -1,7 +1,7 @@
 # Mattermost settings
 
 > [!TIP]
-> This page contains the details about mattermost settings. More general information about mattermost support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about mattermost settings. More general information about mattermost support in betterbridge can be found in [README.md](README.md).
 
 ## Login
 

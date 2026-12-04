@@ -1,100 +1,100 @@
 # Supported protocols
 
-Matterbridge supports many protocols, although not all of them support all features. Here's a list of officially-maintained and 3rd-party-maintained networks for matterbridge.
+Betterbridge supports many protocols, although not all of them support all features. Here's a list of officially-maintained and 3rd-party-maintained networks for betterbridge.
 
-Please let us know if you are able to regularly test and maybe maintain a specific protocol [here](https://github.com/matterbridge-org/community/issues/1).
+Please let us know if you are able to regularly test and maybe maintain a specific protocol, by opening an [issue](https://github.com/Better-Bridge/betterbridge/issues).
 
 ## Natively supported
 
 - [Discord](https://discordapp.com)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [discord docs](discord/)
     - [discord settings](discord/settings.md)
   - Channel format:
     - by name: `channel_name` (without the leading `#`)
     - by ID: `ID:channel_id`
 - [IRC](http://www.mirc.com/servers.html)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [irc docs](irc/)
     - [irc settings](irc/settings.md)
   - Channel format: `#channel_name` (it's all lowercase, and don't forget the leading `#`)
 - [Jabber](https://joinjabber.org/) is the same as XMPP
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [xmpp docs](xmpp/)
     - [xmpp settings](xmpp/settings.md)
   - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as `Muc` for the corresponding xmpp account)
 - [Mastodon](https://joinmastodon.org/)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [mastodon docs](mastodon/)
     - [mastodon application](mastodon/application.md)
 - [Matrix](https://matrix.org)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [matrix docs](matrix/)
     - [matrix settings](matrix/settings.md)
   - Channel format: `#channel_name:server.org`
 - [Mattermost](https://github.com/mattermost/mattermost-server/) (no active maintainer)
-  - Matterbridge docs:
-    - [matterbridge docs](matterbridge/)
-    - [matterbridge settings](matterbridge/settings.md)
+  - Betterbridge docs:
+    - [mattermost docs](mattermost/)
+    - [mattermost settings](mattermost/settings.md)
   - Channel format:
     - by name: `channel_name` as seen in the URL `https://yourmattermostserver/yourteam/channels/channel_name`
     - by ID: `ID:channel_id`
 - [Microsoft Teams](https://teams.microsoft.com) (no active maintainer)
-  - Matterbridge [msteams docs](msteams/)
+  - Betterbridge [msteams docs](msteams/)
   - Channel format: `19:82caxx@thread.skype` as seen in the URL `?threadId=19:82caxx@thread.skype`
 - [Mumble](https://www.mumble.info/)
-  - Matterbridge [mumble docs](mumble/)
+  - Betterbridge [mumble docs](mumble/)
   - Channel format: `channel_id` as seen in the channel's `Edit` window
 - [Nextcloud Talk](https://nextcloud.com/talk/) (no active maintainer)
-  - Matterbridge [nctalk docs](nctalk/)
+  - Betterbridge [nctalk docs](nctalk/)
   - Channel format: `channel_id` as seen at the end of URL (eg. `xs25tz5y`)
 - [Rocket.chat](https://rocket.chat) (no active maintainer)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [rocketchat docs](rocketchat/)
     - [rocketchat settings](rocketchat/settings.md)
   - Channel format: `#channel_name` (don't forget the leading `#`, even on private channels)
 - [Slack](https://slack.com) (no active maintainer)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [slack docs](slack/)
     - [slack settings](slack/settings.md)
   - Channel format:
     - by name: `channel_name` (without the leading `#`)
     - by ID: `ID:channel_id` (does not work with webhooks!)
 - [Ssh-chat](https://github.com/shazow/ssh-chat) (no active maintainer)
-  - Matterbridge [sshchat docs](sshchat/)
+  - Betterbridge [sshchat docs](sshchat/)
   - Channel format: Only a single `sshchat` channel is supported
 - [Stoat](https://stoat.chat)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [Stoat docs](stoat/)
     - [Stoat settings](stoat/settings.md)
   - Channel format: `channel_id` as seen at the end of URL
 - [Telegram](https://telegram.org)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [telegram docs](telegram/)
     - [telegram settings](telegram/settings.md)
   - Channel format:
     - for channels/groups: `-channel_id` where `channel_id` is a large number (see FAQ)
     - for forum topics (sub-groups): `-100channel_id/topic_id` (see FAQ), except the first `General` topic which is `-100channel_id` (**not** `-100channel_id/1`)
 - [Twitch](https://twitch.tv) (no active maintainer)
-  - Matterbridge [twitch docs](twitch/)
+  - Betterbridge [twitch docs](twitch/)
   - Channel format: `#channel_name` (it's all lowercase, and don't forget the leading `#`)
 - [VK](https://vk.com/) (no active maintainer)
-  - Matterbridge [vk docs](vk/)
+  - Betterbridge [vk docs](vk/)
   - Channel format: `channel_id` (see FAQ)
 - [WhatsApp](https://www.whatsapp.com/)
-  - Matterbridge docs:
-    - [whatsapp docs](whatsapp/)
-    - [whatsapp settings](whatsapp/settings.md)
+  - Betterbridge docs:
+    - [whatsapp docs](whatsappmulti/)
+    - [whatsapp settings](whatsappmulti/settings.md)
   - Channel format:
-    - by JID: `channel_id@g.us` (if `Channel=""`, matterbridge will list all channels known to the bot)
-    - by name: `channel_name` (**not recommended**, and matterbridge will warn you against it because group names can change over time)
+    - by JID: `channel_id@g.us` (if `Channel=""`, betterbridge will list all channels known to the bot)
+    - by name: `channel_name` (**not recommended**, and betterbridge will warn you against it because group names can change over time)
 - [XMPP](https://xmpp.org)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [xmpp docs](xmpp/)
     - [xmpp settings](xmpp/settings.md)
   - Channel format: `channel_name` (for `channel_name@muc.server.org` where `muc.server.org` has been configured as `Muc` for the corresponding xmpp account)
 - [Zulip](https://zulipchat.com) (no active maintainer)
-  - Matterbridge docs:
+  - Betterbridge docs:
     - [zulip docs](zulip/)
     - [zulip settings](zulip/settings.md)
   - Channel format: `stream/topic:channel_name` (where `channel_name` has no leading `#`)
@@ -103,7 +103,7 @@ Please let us know if you are able to regularly test and maybe maintain a specif
 
 - [Keybase](https://keybase.io)
   - Dropped because noone is maintaining it on our side
-  - Reach out [here](https://github.com/matterbridge-org/community/issues/1) if you want to help bring it back
+  - Open an [issue](https://github.com/Better-Bridge/betterbridge/issues) if you want to help bring it back
 - [Gitter](https://gitter.im)
   - Has moved to matrix protocol
 - [Harmony](https://harmonyapp.io)
@@ -111,7 +111,9 @@ Please let us know if you are able to regularly test and maybe maintain a specif
 - [Steam](https://store.steampowered.com/)
   - Not supported anymore, see [here](https://github.com/Philipp15b/go-steam/issues/94) for more info.
 
-## 3rd party via matterbridge api
+## 3rd party via the API
+
+These projects were written for the matterbridge API, which betterbridge keeps.
 
 - [Delta Chat](https://github.com/deltachat-bot/matterdelta)
 - [Minecraft](https://github.com/raws/mattercraft)

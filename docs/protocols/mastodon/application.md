@@ -6,7 +6,7 @@
    
 2. Set the following values:
    
-   **Application name:** `MatterBridge`
+   **Application name:** `BetterBridge`
 
    **Redirect URL:** `urn:ietf:wg:oauth:2.0:oob`
 
@@ -16,7 +16,7 @@
 
     Then, save changes.
 
-3. Copy tokens to matterbridge.toml
+3. Copy tokens to betterbridge.toml
 
    ```toml
    [mastodon]

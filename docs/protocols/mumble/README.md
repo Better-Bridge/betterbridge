@@ -11,7 +11,7 @@
 ```toml
 [mumble.mymumble]
 Server = "mumble.yourdomain.me:64738"
-Nick = "matterbridge"
+Nick = "betterbridge"
 # Use `""` if the server doesn't have a password
 Password = "serverpasswordhere"
 # Uncomment for client certificates
@@ -26,7 +26,7 @@ TLSCACertificate=mumble-ca.crt
 ### How to generate a client certificate to reserve a nickname?
 
 Self-signed TLS client certificate + private key used to connect to
-Mumble.  This is required if you want to register the matterbridge
+Mumble.  This is required if you want to register the betterbridge
 user on your Mumble server, so its nick becomes reserved.
 You can generate a keypair using e.g.
 

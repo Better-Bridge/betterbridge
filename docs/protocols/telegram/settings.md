@@ -1,7 +1,7 @@
 # Telegram settings
 
 > [!TIP]
-> This page contains the details about telegram settings. More general information about telegram support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about telegram settings. More general information about telegram support in betterbridge can be found in [README.md](README.md).
 
 ## ApiHash
 
@@ -30,12 +30,12 @@ The "App api_id" of your Telegram API credentials, which goes with `ApiHash`.
 ## SessionFile
 
 The file where the bot's login is saved, so it doesn't log in again on every start.
-matterbridge creates it and its folder, readable by the owner only. It gives access to the
+betterbridge creates it and its folder, readable by the owner only. It gives access to the
 bot like the token: keep it private. A session file belongs to one bot: when you change
 `Token` to another bot, delete it or set another path. See
 [README.md](README.md#what-is-the-session-file).
 
-If it isn't set, the login is kept in memory only, and matterbridge logs a warning.
+If it isn't set, the login is kept in memory only, and betterbridge logs a warning.
 
 - Setting: **OPTIONAL**
 - Format: *string*
@@ -135,7 +135,7 @@ Disables link previews for links in messages
 
 ## Token
 
-The bot's token from BotFather. See [account.md](account.md). matterbridge logs in as
+The bot's token from BotFather. See [account.md](account.md). betterbridge logs in as
 this bot over MTProto, which also needs `ApiID` and `ApiHash`.
 
 - Setting: **REQUIRED**
@@ -173,6 +173,6 @@ If all names are empty, username will be "unknown"
 
 ## UseInsecureURL
 
-Removed: this setting has no effect any more, and matterbridge logs a warning when it is
+Removed: this setting has no effect any more, and betterbridge logs a warning when it is
 set. It relayed files as Bot API links that contained the bot's token. MTProto has no file
 links, so files are always downloaded.

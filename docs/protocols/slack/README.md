@@ -22,7 +22,7 @@ PreserveThreading=true
 
 ## FAQ
 
-### How to get create an account for my matterbridge bot?
+### How to get create an account for my betterbridge bot?
 
 See [account.md](account.md).
 
@@ -66,6 +66,6 @@ The bot based setup can currently operate in 2 modes:
   This mode only requires a single bot token `Token=` to be configured.
 
   If you already have an existing bridge setups with classic Slack apps then it should
-  continue to work as before without changing the existing Slack app settings or matterbridge config
+  continue to work as before without changing the existing Slack app settings or betterbridge config
   (leave the `AppToken=` unset or set to empty value).
   Should you want to set up a new bridge, then the socket mode Events API mode is the recommended (and the only) way forward.

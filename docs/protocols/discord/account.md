@@ -32,11 +32,11 @@ On the Bot screen you will generate your **token**. Click "Reset Token" and "Yes
 
 ![Yes, Reset Token](https://user-images.githubusercontent.com/987487/212194347-0c424124-d5c2-4939-8f25-a492a6f6c79b.png)
 
-Then you can click "Copy" to put the token in to your clipboard. Keep this for your matterbridge config file.
+Then you can click "Copy" to put the token in to your clipboard. Keep this for your betterbridge config file.
 
 ![Token](https://user-images.githubusercontent.com/987487/212194348-d15c249f-d8e7-45ea-b807-ddedaaeb6442.png)
 
-Here, you can also toggle if the bot is public, which will allow others to invite to their servers. This is off by default and will not do anything unless the matterbridge configuration file lists the servers it has been invited to, so you should just leave this off.
+Here, you can also toggle if the bot is public, which will allow others to invite to their servers. This is off by default and will not do anything unless the betterbridge configuration file lists the servers it has been invited to, so you should just leave this off.
 
 ![Public Bot](https://user-images.githubusercontent.com/987487/218297521-2290e231-204b-4a68-8044-0879b3c84ce3.png)
 
@@ -98,9 +98,9 @@ It needs to have View and Send permissions. With `Reactions=true` it also needs 
 If you have trouble with this, open an issue and we can improve these docs.
 
 
-## Matterbridge Config
+## Betterbridge Config
 
-Take the bot's token (the _token_, not the client ID) and add it to your matterbridge config like so:
+Take the bot's token (the _token_, not the client ID) and add it to your betterbridge config like so:
 
 ```
 [discord.yourbridgeid]

@@ -16,7 +16,7 @@ Token="Yourtokenhere"
 
 ## FAQ
 
-### How to create an Access Token for my matterbridge bot?
+### How to create an Access Token for my betterbridge bot?
 
 1. Create new Community
 2. Manage > API Usage > Create Token
@@ -29,6 +29,6 @@ Token="Yourtokenhere"
 ![](https://user-images.githubusercontent.com/37155836/105666939-36420d00-5efc-11eb-9fa1-418aa9cb4a3f.png)
 ![](https://user-images.githubusercontent.com/37155836/105667066-7903e500-5efc-11eb-9d31-d5cca5a7aac3.png)
 
-## How to get channel ID for vk for my matterbridge bot?
+## How to get channel ID for vk for my betterbridge bot?
 
-Start matterbridge in debug mode, then send a message in the chat where the bot is. Look for the chat's `PeerID` (usually a number that starts from `2000000000`).
+Start betterbridge in debug mode, then send a message in the chat where the bot is. Look for the chat's `PeerID` (usually a number that starts from `2000000000`).

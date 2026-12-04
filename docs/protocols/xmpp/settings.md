@@ -1,7 +1,7 @@
 # XMPP settings
 
 > [!TIP]
-> This page contains the details about xmpp settings. More general information about xmpp support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about xmpp settings. More general information about xmpp support in betterbridge can be found in [README.md](README.md).
 
 > [!NOTE]
 > XMPP (the protocol) is also known as Jabber (the open federation). These
@@ -10,7 +10,7 @@
 
 ## Jid
 
-Jabber Identifier, the XMPP login for matterbridge's account.
+Jabber Identifier, the XMPP login for betterbridge's account.
 
 - Setting: **REQUIRED**
 - Format: *string*
@@ -25,9 +25,9 @@ The Multi User Chat (MUC) server where the bot will find the defined gateway
 channels. At the moment, bridging a room on a different MUC requires creating
 a separate account entry in the configuration.
 
-TODO: test if a matterbridge instance can be connected to the same account
+TODO: test if a betterbridge instance can be connected to the same account
       with two configurations at the same time; this is allowed by XMPP
-      protocol but requires matterbridge to behave properly in terms
+      protocol but requires betterbridge to behave properly in terms
       of XMPP protocol
 
 - Setting: **REQUIRED**
@@ -51,7 +51,7 @@ Your nick in the rooms
 ## NoTLS (DEPRECATED)
 
 > [!WARNING]
-> This setting has been deprecated. matterbridge will refuse to start if you are using it.
+> This setting has been deprecated. betterbridge will refuse to start if you are using it.
 > You should use the new `UseDirectTls` and `NoStartTls` settings instead.
 
 - Setting: **OPTIONAL**

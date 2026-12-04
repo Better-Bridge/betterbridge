@@ -1,7 +1,7 @@
 # WhatsApp settings
 
 > [!TIP]
-> This page contains the details about whatsapp settings. More general information about whatsapp support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about whatsapp settings. More general information about whatsapp support in betterbridge can be found in [README.md](README.md).
 
 ## Number
 
@@ -21,7 +21,7 @@ be saved in a session file. If you do not set a `SessionFile`, you will need
 to scan your QR code on every restart.
 
 Unless this option is set, the Whatsapp login session is stored only in memory
-until restarting matterbridge.
+until restarting betterbridge.
 
 - Setting: **OPTIONAL**
 - Format: *string*

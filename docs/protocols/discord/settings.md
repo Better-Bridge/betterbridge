@@ -1,7 +1,7 @@
 # Discord settings
 
 > [!TIP]
-> This page contains the details about discord settings. More general information about discord support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about discord settings. More general information about discord support in betterbridge can be found in [README.md](README.md).
 
 ## Server
 

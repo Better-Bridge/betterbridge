@@ -1,7 +1,7 @@
 # Matrix settings
 
 > [!TIP]
-> This page contains the details about matrix settings. More general information about matrix support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about matrix settings. More general information about matrix support in betterbridge can be found in [README.md](README.md).
 
 ## DeviceID
 
@@ -18,7 +18,7 @@ Unless this option is set, the Matrix client is unencrypted and MxID based login
 
 ## DisableMarkdownParsing
 
-By default, Matterbridge uses [goldmark](https://github.com/yuin/goldmark) to parse markdown before passing it off to the formatted body. One may wish to override this with their own tengo script or simply disable it if the other end of their setup doesn't even use markdown (e.g. XMPP). Defaults to false for compatibility.
+By default, betterbridge uses [goldmark](https://github.com/yuin/goldmark) to parse markdown before passing it off to the formatted body. One may wish to override this with their own tengo script or simply disable it if the other end of their setup doesn't even use markdown (e.g. XMPP). Defaults to false for compatibility.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *boolean*

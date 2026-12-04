@@ -29,7 +29,7 @@ This basic example will guide you through getting started on your first Telegram
 - Make sure to disable privacy mode.
 - Get API credentials from my.telegram.org.
 - Add the bot to your Telegram group
-- Set up the Matterbridge configuration.
+- Set up the Betterbridge configuration.
 
 ### 1. Speak to the BotFather
 
@@ -56,14 +56,14 @@ Now add this newly created bot to the Telegram chat you're trying to bridge.
 
 ### 2. Get API credentials
 
-matterbridge talks to Telegram over MTProto, which needs API credentials as well as the
+betterbridge talks to Telegram over MTProto, which needs API credentials as well as the
 bot token. Log in at <https://my.telegram.org> with your Telegram account, open "API
 development tools" and create an application. Note its "App api_id" and "App api_hash".
-matterbridge only logs in as the bot, never as that account.
+betterbridge only logs in as the bot, never as that account.
 
-### 3. Add your config to Matterbridge
+### 3. Add your config to Betterbridge
 
-Here is an example gateway bridging `Discord`<>`Telegram` which should be placed in your `matterbridge.toml` (or equivalent)
+Here is an example gateway bridging `Discord`<>`Telegram` which should be placed in your `betterbridge.toml` (or equivalent)
 
 ```toml
 # /
@@ -100,7 +100,7 @@ enable=true
 > See all possible settings in [settings.md](settings.md)
 
 The easiest way to retrieve your channel id is to post `/chatId` in the chat once
-matterbridge runs: the bot replies with it. You can also navigate to https://web.telegram.org/ and copy the numbers at the end of the hyperlink into the `xxx` position in the example snippet above.
+betterbridge runs: the bot replies with it. You can also navigate to https://web.telegram.org/ and copy the numbers at the end of the hyperlink into the `xxx` position in the example snippet above.
 
 To add more nodes to this bridge, you simply need to add additional `[[gateway.inout]]` fields.
 

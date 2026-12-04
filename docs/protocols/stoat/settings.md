@@ -1,6 +1,6 @@
 # Stoat settings
 
-For general information about Stoat support in matterbridge, see the
+For general information about Stoat support in betterbridge, see the
 [README.md](README.md) file in this directory.
 
 ## token

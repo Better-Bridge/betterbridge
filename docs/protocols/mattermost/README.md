@@ -37,7 +37,7 @@ PreserveThreading=true
 
 ### "version not supported error"
 
-By default, matterbridge tries HTTPS to connect to your Mattermost setup.  
+By default, betterbridge tries HTTPS to connect to your Mattermost setup.  
 If you're using a test setup for Mattermost, this will probably listen on HTTP and on port 8065.
 
 Add ```NoTLS=true``` and use ```Server="yourmattermostserver.domain:8065"``` to your Mattermost configuration.   
@@ -46,10 +46,10 @@ Add ```NoTLS=true``` and use ```Server="yourmattermostserver.domain:8065"``` to 
 
 If you're running the webhooks version, this can be fixed by either:
 * enabling "override usernames". See [mattermost documentation](http://docs.mattermost.com/developer/webhooks-incoming.html#enabling-incoming-webhooks)
-* setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your matterbridge.toml.
+* setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your betterbridge.toml.
 
 If you're running the login/password version, you'll need to:
-* setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your matterbridge.toml.
+* setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your betterbridge.toml.
 
 Also look at the ```RemoteNickFormat``` setting.
 

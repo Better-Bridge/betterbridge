@@ -1,6 +1,6 @@
 <!-- TOC -->
 
-- [MSteams - mattermost - matterbridge integration](#MSteams---mattermost---matterbridge-integration)
+- [MSteams - mattermost - betterbridge integration](#msteams---mattermost---betterbridge-integration)
 - [Go to Microsoft Azure portal](#go-to-microsoft-azure-portal)
 - [Go to App registrations](#go-to-app-registrations)
 - [Create a new App registration](#create-a-new-app-registration)
@@ -14,22 +14,22 @@
     - [Reload](#reload)
 - [Set redirect URI](#set-redirect-uri)
 - [Set application as public client](#set-application-as-public-client)
-- [Get necessary ID's for matterbridge](#get-necessary-ids-for-matterbridge)
+- [Get necessary ID's for betterbridge](#get-necessary-ids-for-betterbridge)
     - [ClientID and TenantID](#clientid-and-tenantid)
     - [TeamID](#teamid)
     - [ChannelID](#channelid)
-- [Matterbridge configuration](#matterbridge-configuration)
-    - [Configure teams in matterbridge](#configure-teams-in-matterbridge)
-    - [Configure mattermost in matterbridge](#configure-mattermost-in-matterbridge)
+- [Betterbridge configuration](#betterbridge-configuration)
+    - [Configure teams in betterbridge](#configure-teams-in-betterbridge)
+    - [Configure mattermost in betterbridge](#configure-mattermost-in-betterbridge)
     - [Configure bridging channels](#configure-bridging-channels)
     - [Once again the complete configuration](#once-again-the-complete-configuration)
-    - [Starting matterbridge](#starting-matterbridge)
+    - [Starting betterbridge](#starting-betterbridge)
 
 <!-- /TOC -->
 
-# MSteams - mattermost - matterbridge integration
+# MSteams - mattermost - betterbridge integration
 
-This is a complete walkthrough about how to setup an example mattermost <=> microsoft teams integration using matterbridge.
+This is a complete walkthrough about how to setup an example mattermost <=> microsoft teams integration using betterbridge.
 
 Please read everything very careful!
 
@@ -100,7 +100,7 @@ This needs to be set otherwise the delegation doesn't work. Click on "Add a redi
 
 ![image](https://user-images.githubusercontent.com/1810977/71424361-1b65ef00-2691-11ea-9b0e-e8bf271451d8.png)
 
-Just fill in something like http://localhost:12345/matterbridge
+Just fill in something like http://localhost:12345/betterbridge
 
 ![image](https://user-images.githubusercontent.com/1810977/71424371-2de02880-2691-11ea-8ce8-fa4535e7468d.png)
 
@@ -115,13 +115,13 @@ Set `Treat application as a public client.` to Yes
 Don't forget to click Save on top of the page
 
 
-# Get necessary ID's for matterbridge
+# Get necessary ID's for betterbridge
 
 ## ClientID and TenantID
 
 Click on overview, left upper link.
 
-You'll see 2 ID's, these are needed for the matterbridge configuration.
+You'll see 2 ID's, these are needed for the betterbridge configuration.
 
 - Tenant ID
 - Client ID
@@ -144,13 +144,13 @@ If you paste it you'll get something like
 
 https://teams.microsoft.com/l/team/19%3axxxxxxxxxxxxxxxxxc%40thread.skype/conversations?groupId=**xxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx**&tenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 
-The groupID is the TeamID you need to configure matterbridge.
+The groupID is the TeamID you need to configure betterbridge.
 
 ## ChannelID
 
 Next you have to decide which channel you want to bridge with for example mattermost.
 
-In our setup we have the team `matterbridge` with 2 channels `General` (a default channel for every team) and `newchannel` one I created.
+In our setup we have the team `betterbridge` with 2 channels `General` (a default channel for every team) and `newchannel` one I created.
 
 You'll find the channel ID in the URL in the `threadId=`**19:82abcxxxxxxxxx@thread.skype**
 
@@ -159,13 +159,13 @@ You'll find the channel ID in the URL in the `threadId=`**19:82abcxxxxxxxxx@thre
 Note this ID **19:82abcxxxxxxxxx@thread.skype**, we will need it when configuring the bridging.
 
 
-# Matterbridge configuration
+# Betterbridge configuration
 
-Create an empty `matterbridge.toml` file
+Create an empty `betterbridge.toml` file
 
-## Configure teams in matterbridge
+## Configure teams in betterbridge
 
-You should know have all the three ID's to configure matterbridge:
+You should know have all the three ID's to configure betterbridge:
 
 ```toml
 [msteams.teams]
@@ -175,13 +175,13 @@ TeamID="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 RemoteNickFormat="[{PROTOCOL}] <{NICK}> "
 ```
 
-add this to the `matterbridge.toml` file
+add this to the `betterbridge.toml` file
 
-## Configure mattermost in matterbridge
+## Configure mattermost in betterbridge
 
 See als the [wiki](https://github.com/42wim/matterbridge/wiki/Section-Mattermost-(basic)-https)
 
-Configure this for your setup and add this to the `matterbridge.toml` file
+Configure this for your setup and add this to the `betterbridge.toml` file
 
 
 ```toml
@@ -224,7 +224,7 @@ The strange channel **19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype** can be foun
 
 ## Once again the complete configuration
 
-Your `matterbridge.toml` file should contain:
+Your `betterbridge.toml` file should contain:
 
 ```toml
 [msteams.teams]
@@ -255,13 +255,13 @@ channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 ```
 
 
-## Starting matterbridge
+## Starting betterbridge
 
-Now you can start matterbridge by running `matterbridge -conf matterbridge.toml`
+Now you can start betterbridge by running `betterbridge -conf betterbridge.toml`
 
-The first time you start matterbridge it'll ask you to authenticate the app on behalf of you. You can do this from your own account or use a specific bot account for it.
+The first time you start betterbridge it'll ask you to authenticate the app on behalf of you. You can do this from your own account or use a specific bot account for it.
 
-Matterbridge can only read/send to the channels the account is in
+Betterbridge can only read/send to the channels the account is in
 
 ```bash
 [0003]  INFO router:       Starting bridge: msteams.teams
@@ -272,7 +272,7 @@ Go to the URL as specified and enter the code.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424412-8b747500-2691-11ea-92ee-294e82a1fdf1.png)
 
-You'll now get a popup to consent, this is everything that matterbridge has access to. For now it'll only use read all groups and read and write all groups to read and send messages.
+You'll now get a popup to consent, this is everything that betterbridge has access to. For now it'll only use read all groups and read and write all groups to read and send messages.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424430-b5c63280-2691-11ea-8aa9-ababae5b7a6a.png)
 
@@ -280,9 +280,9 @@ Afterwards you should see this window
 
 ![image](https://user-images.githubusercontent.com/1810977/71424441-c8406c00-2691-11ea-8ead-ce725875dea9.png)
 
-And matterbridge will continue to start-up
+And betterbridge will continue to start-up
 
-Matterbridge by default will write a sessionfile containing tokens to the directory where matterbridge is running. It'll be a file called `msteams_session.json`. This files contains the necessary credentials so that matterbridge can restart/renew without asking the device login again.
+Betterbridge by default will write a sessionfile containing tokens to the directory where betterbridge is running. It'll be a file called `msteams_session.json`. This files contains the necessary credentials so that betterbridge can restart/renew without asking the device login again.
 
 Be sure to keep this file secure!
 

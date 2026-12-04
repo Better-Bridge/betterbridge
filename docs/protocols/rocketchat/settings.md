@@ -1,7 +1,7 @@
 # RocketChat settings
 
 > [!TIP]
-> This page contains the details about rocketchat settings. More general information about rocketchat support in matterbridge can be found in [README.md](README.md).
+> This page contains the details about rocketchat settings. More general information about rocketchat support in betterbridge can be found in [README.md](README.md).
 
 ## Login
 
