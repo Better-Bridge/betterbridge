@@ -348,16 +348,19 @@ func NewConfig(rootLogger *logrus.Logger, cfgfile string) Config {
 	}
 
 	cfgtype := detectConfigType(cfgfile)
+
 	mycfg := newConfigFromString(logger, input, cfgtype)
 	if mycfg.cv.General.LogFile != "" {
 		logfile, err := os.OpenFile(mycfg.cv.General.LogFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 		if err == nil {
 			logger.Info("Opening log file ", mycfg.cv.General.LogFile)
+
 			rootLogger.Out = logfile
 		} else {
 			logger.Warn("Failed to open ", mycfg.cv.General.LogFile)
 		}
 	}
+
 	if mycfg.cv.General.MediaDownloadSize == 0 {
 		mycfg.cv.General.MediaDownloadSize = 1000000
 	}
@@ -535,6 +538,7 @@ func (c *config) IsFilenameBlacklisted(filename string) bool {
 	defer c.handlePanic()
 
 	c.RLock()
+
 	for _, re := range *c.MediaDownloadBlackListRegexes {
 		if re.MatchString(filename) {
 			c.RUnlock()
@@ -575,6 +579,7 @@ func (c *TestConfig) GetBool(key string) (bool, bool) {
 	if ok {
 		return val.(bool), true
 	}
+
 	return c.Config.GetBool(key)
 }
 
@@ -582,6 +587,7 @@ func (c *TestConfig) GetInt(key string) (int, bool) {
 	if val, ok := c.Overrides[key]; ok {
 		return val.(int), true
 	}
+
 	return c.Config.GetInt(key)
 }
 
@@ -589,6 +595,7 @@ func (c *TestConfig) GetString(key string) (string, bool) {
 	if val, ok := c.Overrides[key]; ok {
 		return val.(string), true
 	}
+
 	return c.Config.GetString(key)
 }
 
@@ -596,6 +603,7 @@ func (c *TestConfig) GetStringSlice(key string) ([]string, bool) {
 	if val, ok := c.Overrides[key]; ok {
 		return val.([]string), true
 	}
+
 	return c.Config.GetStringSlice(key)
 }
 
@@ -603,6 +611,7 @@ func (c *TestConfig) GetStringSlice2D(key string) ([][]string, bool) {
 	if val, ok := c.Overrides[key]; ok {
 		return val.([][]string), true
 	}
+
 	return c.Config.GetStringSlice2D(key)
 }
 
@@ -637,6 +646,7 @@ func detectConfigType(cfgfile string) string {
 	case ".yaml", ".yml":
 		return "yaml"
 	}
+
 	return "toml"
 }
 
@@ -663,10 +673,12 @@ func newConfigFromString(logger *logrus.Entry, input []byte, cfgtype string) *co
 	}
 
 	cfg := &BridgeValues{}
+
 	err = viper.Unmarshal(cfg)
 	if err != nil {
 		logger.Fatalf("Failed to load the configuration: %s", err)
 	}
+
 	return &config{
 		logger: logger,
 		v:      viper.GetViper(),

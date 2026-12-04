@@ -106,15 +106,15 @@ func (b *Bwhatsapp) handleMessage(message *events.Message) {
 	b.Log.Debugf("Receiving message %#v", msg)
 
 	switch {
-	case msg.Conversation != nil || msg.ExtendedTextMessage != nil:
+	case msg.Conversation != nil || msg.GetExtendedTextMessage() != nil:
 		b.handleTextMessage(message.Info, msg)
-	case msg.VideoMessage != nil:
+	case msg.GetVideoMessage() != nil:
 		b.handleVideoMessage(message)
-	case msg.AudioMessage != nil:
+	case msg.GetAudioMessage() != nil:
 		b.handleAudioMessage(message)
-	case msg.DocumentMessage != nil:
+	case msg.GetDocumentMessage() != nil:
 		b.handleDocumentMessage(message)
-	case msg.ImageMessage != nil:
+	case msg.GetImageMessage() != nil:
 		b.handleImageMessage(message)
 	case msg.GetProtocolMessage() != nil && msg.GetProtocolMessage().GetType() == waE2E.ProtocolMessage_REVOKE:
 		b.handleDelete(msg.GetProtocolMessage())
@@ -154,7 +154,7 @@ func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.
 
 		if ci.MentionedJID != nil {
 			// handle user mentions
-			for _, mentionedJID := range ci.MentionedJID {
+			for _, mentionedJID := range ci.GetMentionedJID() {
 				numberAndSuffix := strings.SplitN(mentionedJID, "@", 2)
 
 				// mentions comes as telephone numbers and we don't want to expose it to other bridges
@@ -167,6 +167,7 @@ func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.
 	}
 
 	parentID := ""
+
 	if msg.GetExtendedTextMessage() != nil {
 		ci := msg.GetExtendedTextMessage().GetContextInfo()
 		parentID = getParentIdFromCtx(ci)
@@ -298,6 +299,7 @@ func (b *Bwhatsapp) handleVideoMessage(msg *events.Message) {
 
 	// Prefer .mp4 extension, otherwise fallback to first index
 	fileExtIndex := 0
+
 	for i, n := range fileExt {
 		if n == ".mp4" {
 			fileExtIndex = i
@@ -336,6 +338,7 @@ func (b *Bwhatsapp) handleAudioMessage(msg *events.Message) {
 	if senderJID == (types.JID{}) && ci.Participant != nil {
 		senderJID = types.NewJID(ci.GetParticipant(), types.DefaultUserServer)
 	}
+
 	rmsg := config.Message{
 		UserID:   senderJID.String(),
 		Username: senderName,
@@ -416,7 +419,7 @@ func (b *Bwhatsapp) handleDocumentMessage(msg *events.Message) {
 		return
 	}
 
-	filename := fmt.Sprintf("%v", imsg.GetFileName())
+	filename := imsg.GetFileName()
 
 	b.Log.Debugf("Trying to download %s with extension %s and type %s", filename, fileExt, imsg.GetMimetype())
 
@@ -437,18 +440,19 @@ func (b *Bwhatsapp) handleDocumentMessage(msg *events.Message) {
 }
 
 func (b *Bwhatsapp) handleDelete(messageInfo *waE2E.ProtocolMessage) {
-	sender, _ := types.ParseJID(*messageInfo.Key.Participant)
+	sender, _ := types.ParseJID(messageInfo.GetKey().GetParticipant())
 
 	rmsg := config.Message{
 		Account:  b.Account,
 		Protocol: b.Protocol,
-		ID:       getMessageIdFormat(sender, *messageInfo.Key.ID),
+		ID:       getMessageIdFormat(sender, messageInfo.GetKey().GetID()),
 		Event:    config.EventMsgDelete,
 		Text:     config.EventMsgDelete,
-		Channel:  *messageInfo.Key.RemoteJID,
+		Channel:  messageInfo.GetKey().GetRemoteJID(),
 	}
 
 	b.Log.Debugf("<= Sending message from %s to gateway", b.Account)
 	b.Log.Debugf("<= Message is %#v", rmsg)
+
 	b.Remote <- rmsg
 }

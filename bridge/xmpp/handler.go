@@ -38,6 +38,7 @@ func (b *Bxmpp) handleDownloadAvatar(avatar xmpp.AvatarData) {
 		}
 
 		b.Log.Debugf("Avatar download complete: %s", avatar.From)
+
 		b.Remote <- rmsg
 	}
 }

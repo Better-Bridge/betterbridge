@@ -98,6 +98,7 @@ func (b *Bridge) GetBool(key string) bool {
 	if !ok {
 		val, _ = b.Config.GetBool("general." + key)
 	}
+
 	return val
 }
 
@@ -106,6 +107,7 @@ func (b *Bridge) GetInt(key string) int {
 	if !ok {
 		val, _ = b.Config.GetInt("general." + key)
 	}
+
 	return val
 }
 
@@ -114,6 +116,7 @@ func (b *Bridge) GetString(key string) string {
 	if !ok {
 		val, _ = b.Config.GetString("general." + key)
 	}
+
 	return val
 }
 
@@ -122,6 +125,7 @@ func (b *Bridge) GetStringSlice(key string) []string {
 	if !ok {
 		val, _ = b.Config.GetStringSlice("general." + key)
 	}
+
 	return val
 }
 
@@ -130,6 +134,7 @@ func (b *Bridge) GetStringSlice2D(key string) [][]string {
 	if !ok {
 		val, _ = b.Config.GetStringSlice2D("general." + key)
 	}
+
 	return val
 }
 

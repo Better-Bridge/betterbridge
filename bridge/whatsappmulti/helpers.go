@@ -36,6 +36,7 @@ func (b *Bwhatsapp) reloadContacts() {
 func (b *Bwhatsapp) getSenderName(info types.MessageInfo) string {
 	// Parse AD JID
 	var senderJid types.JID
+
 	senderJid.User, senderJid.Server = info.Sender.User, info.Sender.Server
 
 	sender, exists := b.contacts[senderJid]
@@ -132,7 +133,7 @@ func isGroupJid(identifier string) bool {
 func (b *Bwhatsapp) getDevice() (*store.Device, error) {
 	device := &store.Device{}
 
-	storeContainer, err := sqlstore.New(context.Background(), "sqlite", "file:"+b.Config.GetString("sessionfile")+".db?_pragma=foreign_keys(1)&_pragma=busy_timeout=10000", nil)
+	storeContainer, err := sqlstore.New(context.Background(), "sqlite", "file:"+b.GetString("sessionfile")+".db?_pragma=foreign_keys(1)&_pragma=busy_timeout=10000", nil)
 	if err != nil {
 		return device, fmt.Errorf("failed to connect to database: %v", err)
 	}
@@ -172,7 +173,6 @@ func (b *Bwhatsapp) parseMessageID(id string) (*Replyable, error) {
 
 	if len(replyInfo) == 2 {
 		sender, err := types.ParseJID(replyInfo[0])
-
 		if err == nil {
 			return &Replyable{
 				MessageID: types.MessageID(replyInfo[1]),
@@ -188,10 +188,9 @@ func (b *Bwhatsapp) parseMessageID(id string) (*Replyable, error) {
 
 func getParentIdFromCtx(ci *waE2E.ContextInfo) string {
 	if ci != nil && ci.StanzaID != nil {
-		senderJid, err := types.ParseJID(*ci.Participant)
-
+		senderJid, err := types.ParseJID(ci.GetParticipant())
 		if err == nil {
-			return getMessageIdFormat(senderJid, *ci.StanzaID)
+			return getMessageIdFormat(senderJid, ci.GetStanzaID())
 		}
 	}
 

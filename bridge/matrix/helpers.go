@@ -36,6 +36,7 @@ func newMatrixUsername(username string) *matrixUsername {
 func (b *Bmatrix) getRoomID(channel string) id.RoomID {
 	b.RLock()
 	defer b.RUnlock()
+
 	for ID, name := range b.RoomMap {
 		if name == channel {
 			return ID
@@ -193,7 +194,8 @@ func (b *Bmatrix) retry(f func() error) error {
 	defer b.rateMutex.Unlock()
 
 	for {
-		if err := f(); err != nil {
+		err := f()
+		if err != nil {
 			if backoff, ok := b.handleRatelimit(err); ok {
 				time.Sleep(backoff)
 			} else {

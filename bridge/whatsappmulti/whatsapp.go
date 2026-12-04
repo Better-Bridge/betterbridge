@@ -86,12 +86,15 @@ func (b *Bwhatsapp) Connect() error {
 	b.wc.AddEventHandler(b.eventHandler)
 
 	firstlogin := false
+
 	var qrChan <-chan whatsmeow.QRChannelItem
+
 	if b.wc.Store.ID == nil {
 		firstlogin = true
+
 		qrChan, err = b.wc.GetQRChannel(context.Background())
 		if err != nil && !errors.Is(err, whatsmeow.ErrQRStoreContainsID) {
-			return errors.New("failed to to get QR channel:" + err.Error())
+			return errors.New("failed to get QR channel:" + err.Error())
 		}
 	}
 
@@ -207,6 +210,7 @@ func (b *Bwhatsapp) JoinChannel(channel config.ChannelInfo) error {
 		for _, group := range b.joinedGroups {
 			b.Log.Infof("%s %s", group.JID, group.Name)
 		}
+
 		return fmt.Errorf("please specify group's JID from the list above instead of the name '%s'", channel.Name)
 	case 1:
 		return fmt.Errorf("group name might change. Please configure gateway with channel=\"%v\" instead of channel=\"%v\"", foundGroups[0], channel.Name)
@@ -363,6 +367,7 @@ func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (strin
 	ID, err := b.sendMessage(msg, &message)
 
 	var captionMessage waE2E.Message
+
 	caption := msg.Username + fi.Comment + "\u2B06" // the char on the end is upwards arrow emoji
 	captionMessage.Conversation = &caption
 
@@ -438,12 +443,12 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 	}
 
 	var message waE2E.Message
+
 	text := msg.Username + msg.Text
 
 	// If we have a parent ID send an extended message
 	if msg.ParentID != "" {
 		replyContext, err := b.getNewReplyContext(msg.ParentID)
-
 		if err == nil {
 			message = waE2E.Message{
 				ExtendedTextMessage: &waE2E.ExtendedTextMessage{

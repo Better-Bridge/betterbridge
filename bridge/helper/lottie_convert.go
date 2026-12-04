@@ -26,9 +26,11 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 	if err != nil {
 		return err
 	}
+
 	tmpInFileName := tmpInFile.Name()
 	defer func() {
-		if removeErr := os.Remove(tmpInFileName); removeErr != nil {
+		removeErr := os.Remove(tmpInFileName)
+		if removeErr != nil {
 			logger.Errorf("Could not delete temporary (input) file %s: %v", tmpInFileName, removeErr)
 		}
 	}()
@@ -38,9 +40,11 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 	if err != nil {
 		return err
 	}
+
 	tmpOutFileName := tmpOutFile.Name()
 	defer func() {
-		if removeErr := os.Remove(tmpOutFileName); removeErr != nil {
+		removeErr := os.Remove(tmpOutFileName)
+		if removeErr != nil {
 			logger.Errorf("Could not delete temporary (output) file %s: %v", tmpOutFileName, removeErr)
 		}
 	}()
@@ -49,7 +53,8 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 		return writeErr
 	}
 	// Must close before calling lottie to avoid data races:
-	if closeErr := tmpInFile.Close(); closeErr != nil {
+	closeErr := tmpInFile.Close()
+	if closeErr != nil {
 		return closeErr
 	}
 
@@ -70,6 +75,7 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 	}
 
 	*data = dataContents
+
 	return nil
 }
 

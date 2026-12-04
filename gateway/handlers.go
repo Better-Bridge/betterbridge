@@ -18,6 +18,7 @@ func (r *Router) handleEventFailure(msg *config.Message) {
 	if msg.Event != config.EventFailure {
 		return
 	}
+
 	for _, gw := range r.Gateways {
 		for _, br := range gw.Bridges {
 			if msg.Account == br.Account {
@@ -33,12 +34,14 @@ func (r *Router) handleEventGetChannelMembers(msg *config.Message) {
 	if msg.Event != config.EventGetChannelMembers {
 		return
 	}
+
 	for _, gw := range r.Gateways {
 		for _, br := range gw.Bridges {
 			if msg.Account == br.Account {
 				cMembers := msg.Extra[config.EventGetChannelMembers][0].(config.ChannelMembers)
 				r.logger.Debugf("Syncing channelmembers from %s", msg.Account)
 				br.SetChannelMembers(&cMembers)
+
 				return
 			}
 		}
@@ -50,11 +53,13 @@ func (r *Router) handleEventRejoinChannels(msg *config.Message) {
 	if msg.Event != config.EventRejoinChannels {
 		return
 	}
+
 	for _, gw := range r.Gateways {
 		for _, br := range gw.Bridges {
 			if msg.Account == br.Account {
 				br.Joined = make(map[string]bool)
-				if err := br.JoinChannels(); err != nil {
+				err := br.JoinChannels()
+				if err != nil {
 					r.logger.Errorf("channel join failed for %s: %s", msg.Account, err)
 				}
 			}
@@ -134,6 +139,7 @@ func handleFilesComment(msg *config.Message) {
 func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 	sha1sum := fmt.Sprintf("%x", sha1.Sum(*fi.Data))[:8] //nolint:gosec
 	dir := gw.BridgeValues().General.MediaDownloadPath + "/" + sha1sum
+
 	err := os.Mkdir(dir, os.ModePerm)
 	if err != nil && !os.IsExist(err) {
 		return fmt.Errorf("mediaserver path failed, could not mkdir: %s %#v", err, err)
@@ -146,6 +152,7 @@ func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 	if err != nil {
 		return fmt.Errorf("mediaserver path failed, could not writefile: %s %#v", err, err)
 	}
+
 	return nil
 }
 
@@ -172,6 +179,7 @@ func (gw *Gateway) ignoreEvent(event string, dest *bridge.Bridge) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -217,25 +225,31 @@ func (gw *Gateway) handleMessage(rmsg *config.Message, dest *bridge.Bridge) []*B
 	channels := gw.getDestChannel(rmsg, *dest)
 	for idx := range channels {
 		channel := &channels[idx]
+
 		msgID, err := gw.SendMessage(rmsg, dest, channel, canonicalParentMsgID)
 		if err != nil {
 			gw.logger.Errorf("SendMessage failed: %s", err)
 			continue
 		}
+
 		if msgID == "" {
 			continue
 		}
+
 		brMsgIDs = append(brMsgIDs, &BrMsgID{dest, dest.Protocol + " " + msgID, channel.ID})
 	}
+
 	return brMsgIDs
 }
 
 func (gw *Gateway) handleExtractNicks(msg *config.Message) {
 	var err error
+
 	br := gw.Bridges[msg.Account]
 	for _, outer := range br.GetStringSlice2D("ExtractNicks") {
 		search := outer[0]
 		replace := outer[1]
+
 		msg.Username, msg.Text, err = extractNick(search, replace, msg.Username, msg.Text)
 		if err != nil {
 			gw.logger.Errorf("regexp in %s failed: %s", msg.Account, err)
@@ -253,11 +267,13 @@ func extractNick(search, extract, username, text string) (string, string, error)
 	if err != nil {
 		return username, text, err
 	}
+
 	if re.MatchString(username) {
 		re, err = regexp.Compile(extract)
 		if err != nil {
 			return username, text, err
 		}
+
 		res := re.FindAllStringSubmatch(text, 1)
 		// only replace if we have exactly 1 match
 		if len(res) > 0 && len(res[0]) == 2 {
@@ -265,5 +281,6 @@ func extractNick(search, extract, username, text string) (string, string, error)
 			text = strings.Replace(text, res[0][0], "", 1)
 		}
 	}
+
 	return username, text, nil
 }

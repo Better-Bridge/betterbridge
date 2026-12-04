@@ -111,11 +111,13 @@ func New(cfg *bridge.Config) bridge.Bridger {
 	b.NicknameMap = make(map[string]NicknameCacheEntry)
 	b.reactionsIn, _ = lru.New[id.EventID, receivedReaction](5000)
 	b.reactionsOut, _ = lru.New[string, id.EventID](5000)
+
 	return b
 }
 
 func (b *Bmatrix) Connect() error {
 	var err error
+
 	b.Log.Infof("Connecting %s", b.GetString("Server"))
 
 	if b.GetString("MxID") != "" && b.GetString("Token") != "" && b.GetString("DeviceID") != "" {
@@ -150,6 +152,7 @@ func (b *Bmatrix) Connect() error {
 		if err2 != nil {
 			return err2
 		}
+
 		b.UserID = resp.UserID
 	}
 
@@ -160,6 +163,7 @@ func (b *Bmatrix) Connect() error {
 	b.Log.Infof("Device ID: %s", b.mc.DeviceID)
 
 	go b.handlematrix()
+
 	return nil
 }
 
@@ -234,6 +238,7 @@ func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	// Make a action /me of the message
 	if msg.Event == config.EventUserAction {
 		var content event.MessageEventContent
+
 		if b.GetBool("UseMSC4144") {
 			body, _ = strings.CutPrefix(body, username.plain)
 			body = username.plain + ": " + body
@@ -307,7 +312,6 @@ func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	// Upload a file if it exists
 	if msg.Extra != nil {
 		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
-
 			err := b.retry(func() error {
 				_, err := b.mc.SendText(context.TODO(), roomID, rmsg.Username+rmsg.Text)
 
@@ -326,6 +330,7 @@ func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	// Edit message if we have an ID
 	if msg.ID != "" {
 		var content event.MessageEventContent
+
 		if b.GetBool("UseMSC4144") {
 			body, _ = strings.CutPrefix(body, username.plain)
 			body = username.plain + ": " + body
@@ -434,6 +439,7 @@ func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	// Reply to parent if message has a parent id
 	if msg.ParentValid() {
 		var content event.MessageEventContent
+
 		if b.GetBool("UseMSC4144") {
 			body, _ = strings.CutPrefix(body, username.plain)
 			body = username.plain + ": " + body
@@ -537,6 +543,7 @@ func (b *Bmatrix) handlematrix() {
 	syncer := b.mc.Syncer.(*mautrix.DefaultSyncer) //nolint:forcetypeassert // We're only using DefaultSyncer
 
 	readyChan := make(chan bool)
+
 	var once sync.Once
 
 	// Drop historical messages so they don't get forwarded to other bridges
@@ -605,6 +612,7 @@ func (b *Bmatrix) handleEdit(ev *event.Event, rmsg config.Message) bool {
 	}
 
 	rmsg.ID = relation.EventID.String()
+
 	rmsg.Text = newContent.Body
 	b.Remote <- rmsg
 
@@ -672,10 +680,12 @@ func (b *Bmatrix) handleMemberChange(ctx context.Context, ev *event.Event) {
 	if b.GetBool("nosendjoinpart") {
 		return
 	}
+
 	if ev.Sender != b.UserID {
 		b.RLock()
 		channel, ok := b.RoomMap[ev.RoomID]
 		b.RUnlock()
+
 		if !ok {
 			b.Log.Debugf("Unknown room %s", ev.RoomID)
 			return
@@ -712,6 +722,7 @@ func (b *Bmatrix) handleMemberChange(ctx context.Context, ev *event.Event) {
 		}
 
 		b.Log.Debugf("<= Sending JOIN/LEAVE event from %s to gateway", b.Account)
+
 		b.Remote <- msg
 	}
 }
@@ -971,6 +982,7 @@ func (b *Bmatrix) handleDownloadFile(rmsg *config.Message, content event.Content
 	if err != nil {
 		return err
 	}
+
 	return nil
 }
 
@@ -980,6 +992,7 @@ func (b *Bmatrix) handleUploadFiles(msg *config.Message, roomID id.RoomID) (stri
 		username := newMatrixUsername(msg.Username)
 		b.Log.Debugf("Sending text message alongside attachment from %s", username.plain)
 		body := username.plain + msg.Text
+
 		var formattedBody string
 		if b.GetBool("DisableMarkdownParsing") {
 			formattedBody = username.formatted + msg.Text
@@ -1001,6 +1014,7 @@ func (b *Bmatrix) handleUploadFiles(msg *config.Message, roomID id.RoomID) (stri
 			b.handleUploadFile(msg, roomID, &fi)
 		}
 	}
+
 	return "", nil
 }
 
@@ -1048,7 +1062,6 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 
 		return err2
 	})
-
 	if err != nil {
 		b.Log.Errorf("file upload failed: %#v", err)
 		return
@@ -1057,8 +1070,10 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 	switch {
 	case strings.Contains(mtype, "video"):
 		b.Log.Debugf("sendVideo %s", res.ContentURI)
+
 		err = b.retry(func() error {
 			var content event.MessageEventContent
+
 			if b.GetBool("UseMSC4144") {
 				avatar := b.handleAvatar(msg.Avatar)
 				content = event.MessageEventContent{
@@ -1110,6 +1125,7 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 		b.Log.Debugf("Image format detected: %s (%dx%d)", format, cfg.Width, cfg.Height)
 
 		var img event.MessageEventContent
+
 		if b.GetBool("UseMSC4144") {
 			avatar := b.handleAvatar(msg.Avatar)
 			img = event.MessageEventContent{
@@ -1164,8 +1180,10 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 		}
 	}():
 		b.Log.Debugf("sendAudio %s", res.ContentURI)
+
 		err = b.retry(func() error {
 			var content event.MessageEventContent
+
 			if b.GetBool("UseMSC4144") {
 				avatar := b.handleAvatar(msg.Avatar)
 				content = event.MessageEventContent{
@@ -1197,7 +1215,9 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 					},
 				}
 			}
+
 			_, err2 := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
+
 			return err2
 		})
 		if err != nil {
@@ -1205,8 +1225,10 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 		}
 	default:
 		b.Log.Debugf("sendFile %s", res.ContentURI)
+
 		err = b.retry(func() error {
 			var content event.MessageEventContent
+
 			if b.GetBool("UseMSC4144") {
 				avatar := b.handleAvatar(msg.Avatar)
 				content = event.MessageEventContent{
@@ -1247,6 +1269,7 @@ func (b *Bmatrix) handleUploadFile(msg *config.Message, roomID id.RoomID, fi *co
 			b.Log.Errorf("sendFile failed: %#v", err)
 		}
 	}
+
 	b.Log.Debugf("result: %#v", res)
 }
 
@@ -1285,6 +1308,7 @@ func (b *Bmatrix) sendNormalMessagePlaintext(roomID id.RoomID, body string, user
 		} else {
 			resp, err = b.mc.SendText(context.TODO(), roomID, body)
 		}
+
 		return err
 	})
 	if err != nil {
@@ -1302,6 +1326,7 @@ func (b *Bmatrix) sendNormalMessageHTML(roomID id.RoomID, body string, formatted
 
 	err = b.retry(func() error {
 		var content event.MessageEventContent
+
 		if b.GetBool("UseMSC4144") {
 			body, _ = strings.CutPrefix(body, username.plain)
 			body = username.plain + ": " + body
@@ -1346,19 +1371,24 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 		b.Log.Debugf("URL parse for avatar error: %#v", err)
 		return ""
 	}
+
 	req, err2 := http.NewRequest(http.MethodGet, u.String(), nil)
 	if err2 != nil {
 		b.Log.Debugf("HTTP GET for avatar error: %#v", err)
 		return ""
 	}
+
 	client := &http.Client{}
+
 	resp, err3 := client.Do(req)
 	if err3 != nil {
 		b.Log.Debugf("HTTP GET for avatar error: %#v", err)
 		return ""
 	}
+
 	defer func() {
-		if err4 := resp.Body.Close(); err4 != nil {
+		err4 := resp.Body.Close()
+		if err4 != nil {
 			b.Log.Debugf("Error closing HTTP body: %#v", err)
 		}
 	}()
@@ -1367,6 +1397,7 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 		b.Log.Debugf("HTTP GET for avatar error: status code %#v", resp.StatusCode)
 		return ""
 	}
+
 	sp := strings.Split(urlS, ".")
 	mtype := mime.TypeByExtension("." + sp[len(sp)-1])
 	media := mautrix.ReqUploadMedia{
@@ -1380,5 +1411,6 @@ func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
 		b.Log.Debugf("error uploading avatar to matrix homeserver: %#v", err)
 		return ""
 	}
+
 	return id.ContentURIString(res.ContentURI.String())
 }

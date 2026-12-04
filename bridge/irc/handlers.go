@@ -40,11 +40,13 @@ func (b *Birc) handleCharset(msg *config.Message) error {
 			break
 		default:
 			buf := new(bytes.Buffer)
+
 			w, err := charset.NewWriter(b.GetString("Charset"), buf)
 			if err != nil {
 				b.Log.Errorf("utf-8 to charset conversion failed: %s", err)
 				return err
 			}
+
 			fmt.Fprint(w, msg.Text)
 			w.Close()
 			// TODO: String() apparently converts to utf8.  Does that mess anything up here?
@@ -245,6 +247,7 @@ func (b *Birc) handleJoinPart(client *girc.Client, event girc.Event) {
 
 		b.Log.Debugf("<= Sending JOIN/LEAVE event from %s to gateway", b.Account)
 		b.Log.Debugf("<= Message is %#v", msg)
+
 		b.Remote <- msg
 
 		return
@@ -538,6 +541,7 @@ func (b *Birc) handleNickServ() {
 		b.Log.Debugf("Sending identify to nickserv %s", b.GetString("NickServNick"))
 		b.i.Cmd.Message(b.GetString("NickServNick"), "IDENTIFY "+b.GetString("NickServPassword"))
 	}
+
 	if strings.EqualFold(b.GetString("NickServNick"), "Q@CServe.quakenet.org") {
 		b.Log.Debugf("Authenticating %s against %s", b.GetString("NickServUsername"), b.GetString("NickServNick"))
 		b.i.Cmd.Message(b.GetString("NickServNick"), "AUTH "+b.GetString("NickServUsername")+" "+b.GetString("NickServPassword"))
@@ -545,6 +549,7 @@ func (b *Birc) handleNickServ() {
 	// give nickserv some slack
 	// TODO: Do this a different way, without sleeping
 	time.Sleep(time.Second * 5)
+
 	b.authDone = true
 }
 
@@ -562,12 +567,15 @@ func (b *Birc) handleOther(client *girc.Client, event girc.Event) {
 			event.Command != "CLIENT_GENERAL_UPDATED" {
 			b.Log.Debugf("%#v", event.String())
 		}
+
 		return
 	}
+
 	switch event.Command {
 	case "372", "375", "376", "250", "251", "252", "253", "254", "255", "265", "266", "002", "003", "004", "005":
 		return
 	}
+
 	b.Log.Debugf("%#v", event.String())
 }
 
@@ -687,6 +695,7 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 			b.Log.Debugf("dropping user ctcp, command: %s", ctcp.Command)
 			return
 		}
+
 		rmsg.Event = config.EventUserAction
 	}
 
@@ -712,17 +721,20 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 		}
 		// detect what were sending so that we convert it to utf-8
 		detector := chardet.NewTextDetector()
+
 		result, err := detector.DetectBest([]byte(rmsg.Text))
 		if err != nil {
 			b.Log.Infof("detection failed for rmsg.Text: %#v", rmsg.Text)
 			return
 		}
+
 		b.Log.Debugf("detected %s confidence %#v", result.Charset, result.Confidence)
 		mycharset = result.Charset
 		// if we're not sure, just pick ISO-8859-1
 		if result.Confidence < 80 {
 			mycharset = "ISO-8859-1"
 		}
+
 		fallthrough
 	default:
 		r, err := charset.NewReader(mycharset, strings.NewReader(rmsg.Text))
@@ -743,29 +755,35 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 	}
 
 	b.Log.Debugf("<= Sending message from %s on %s to gateway", event.Params[0], b.Account)
+
 	b.Remote <- rmsg
 }
 
 func (b *Birc) handleRunCommands() {
 	for _, cmd := range b.GetStringSlice("RunCommands") {
 		cmd = strings.ReplaceAll(cmd, "{BOTNICK}", b.Nick)
-		if err := b.i.Cmd.SendRaw(cmd); err != nil {
+		err := b.i.Cmd.SendRaw(cmd)
+		if err != nil {
 			b.Log.Errorf("RunCommands %s failed: %s", cmd, err)
 		}
+
 		time.Sleep(time.Second)
 	}
 }
 
 func (b *Birc) handleTopicWhoTime(client *girc.Client, event girc.Event) {
 	parts := strings.Split(event.Params[2], "!")
+
 	t, err := strconv.ParseInt(event.Params[3], 10, 64)
 	if err != nil {
 		b.Log.Errorf("Invalid time stamp: %s", event.Params[3])
 	}
+
 	user := parts[0]
 	if len(parts) > 1 {
 		user += " [" + parts[1] + "]"
 	}
+
 	b.Log.Debugf("%s: Topic set by %s [%s]", event.Command, user, time.Unix(t, 0))
 }
 
@@ -777,12 +795,15 @@ func formatJoinLeaveText(event girc.Event, verbose bool) string {
 	if verbose && event.Source.Ident != "" {
 		source += " (" + event.Source.Ident + "@" + event.Source.Host + ")"
 	}
+
 	if event.Command == "KICK" && len(event.Params) >= 2 {
 		text := source + " kicked " + event.Params[1]
 		if reason := event.Last(); reason != "" && reason != event.Params[1] {
 			text += " (" + reason + ")"
 		}
+
 		return text
 	}
+
 	return source + " " + strings.ToLower(event.Command) + "s"
 }

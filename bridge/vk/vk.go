@@ -48,6 +48,7 @@ func (b *Bvk) Connect() error {
 	b.c = api.NewVK(b.GetString("Token"))
 
 	var err error
+
 	b.lp, err = longpoll.NewLongPollCommunity(b.c)
 	if err != nil {
 		b.Log.Debugf("%#v", err)
@@ -223,6 +224,7 @@ func (b *Bvk) uploadFiles(msg *config.Message, peerID int) (string, string) {
 		if comment := msg.FileComment(&fi); comment != "" {
 			text.WriteString(comment + "\n")
 		}
+
 		a, err := b.uploadFile(fi, peerID)
 		if err != nil {
 			b.Log.WithError(err).Error("File upload error ", fi.Name)
@@ -271,13 +273,16 @@ func (b *Bvk) uploadFile(file config.FileInfo, peerID int) (string, error) {
 }
 
 func (b *Bvk) getFiles(attachments []object.MessagesMessageAttachment) ([]string, string) {
-	var urls []string
-	var text []string
+	var (
+		urls []string
+		text []string
+	)
 
 	for _, a := range attachments {
 		switch a.Type {
 		case photo:
 			var resolution float64 = 0
+
 			url := a.Photo.Sizes[0].URL
 			for _, size := range a.Photo.Sizes {
 				r := size.Height * size.Width
@@ -296,10 +301,11 @@ func (b *Bvk) getFiles(attachments []object.MessagesMessageAttachment) ([]string
 			urls = append(urls, a.Graffiti.URL)
 
 		case audioMessage:
-			urls = append(urls, a.AudioMessage.DocsDocPreviewAudioMessage.LinkOgg)
+			urls = append(urls, a.AudioMessage.LinkOgg)
 
 		case sticker:
 			var resolution float64 = 0
+
 			url := a.Sticker.Images[0].URL
 			for _, size := range a.Sticker.Images {
 				r := size.Height * size.Width
@@ -308,6 +314,7 @@ func (b *Bvk) getFiles(attachments []object.MessagesMessageAttachment) ([]string
 					url = size.URL
 				}
 			}
+
 			urls = append(urls, url+".png")
 		case video:
 			text = append(text, "https://vk.com/video"+strconv.Itoa(a.Video.OwnerID)+"_"+strconv.Itoa(a.Video.ID))
@@ -328,7 +335,7 @@ func (b *Bvk) downloadFiles(rmsg *config.Message, urls []string) {
 		data, err := helper.DownloadFile(url)
 		if err == nil {
 			urlPart := strings.Split(url, "/")
-			name := strings.Split(urlPart[len(urlPart)-1], "?")[0]
+			name, _, _ := strings.Cut(urlPart[len(urlPart)-1], "?")
 			helper.HandleDownloadData(b.Log, rmsg, name, "", url, data, b.General)
 		}
 	}

@@ -73,13 +73,16 @@ func (b *Bxmpp) Connect() error {
 	}
 
 	b.Log.Infof("Connecting %s", b.GetString("Server"))
-	if err := b.createXMPP(); err != nil {
+
+	err := b.createXMPP()
+	if err != nil {
 		b.Log.Debugf("%#v", err)
 		return err
 	}
 
 	b.Log.Info("Connection succeeded")
 	go b.manageConnection()
+
 	return nil
 }
 
@@ -87,6 +90,7 @@ func (b *Bxmpp) Connected() bool {
 	b.RLock()
 	conn := b.connected
 	b.RUnlock()
+
 	return conn
 }
 
@@ -101,6 +105,7 @@ func (b *Bxmpp) JoinChannel(channel config.ChannelInfo) error {
 	} else {
 		b.xc.JoinMUCNoHistory(channel.Name+"@"+b.GetString("Muc"), b.GetString("Nick"))
 	}
+
 	return nil
 }
 
@@ -128,21 +133,23 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 
 	// Upload a file (in XMPP case send the upload URL because XMPP has no native upload support).
 	var err error
+
 	if msg.Extra != nil {
 		// HandleExtra will produce error messages to be printed in the chat
 		// when the attachments are too big.
 		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
 			b.Log.Debugf("=> Sending attachement message %#v", rmsg)
+
 			_, err = b.xc.Send(xmpp.Chat{
 				Type:   "groupchat",
 				Remote: rmsg.Channel + "@" + b.GetString("Muc"),
 				Text:   rmsg.Username + rmsg.Text,
 			})
-
 			if err != nil {
 				b.Log.WithError(err).Error("Unable to send message with share URL.")
 			}
 		}
+
 		if len(msg.Extra["file"]) > 0 {
 			b.handleUploadFile(&msg)
 			return "", nil
@@ -151,6 +158,7 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 
 	// Post normal message.
 	b.Log.Debugf("=> Sending message %#v", msg)
+
 	if _, err := b.xc.Send(xmpp.Chat{
 		Type:   "groupchat",
 		Remote: msg.Channel + "@" + b.GetString("Muc"),
@@ -162,6 +170,7 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 	// Generate a dummy ID because to avoid collision with other internal messages
 	// However this does not provide proper Edits/Replies integration on XMPP side.
 	msgID := xid.New().String()
+
 	return msgID, nil
 }
 
@@ -172,11 +181,13 @@ func (b *Bxmpp) createXMPP() error {
 	}
 
 	var serverName string
+
 	switch {
 	case !b.GetBool("Anonymous"):
 		if !strings.Contains(b.GetString("Jid"), "@") {
 			return fmt.Errorf("the Jid %s doesn't contain an @", b.GetString("Jid"))
 		}
+
 		serverName = strings.Split(b.GetString("Jid"), "@")[1]
 	case !strings.Contains(b.GetString("Server"), ":"):
 		serverName = strings.Split(b.GetString("Server"), ":")[0]
@@ -186,7 +197,7 @@ func (b *Bxmpp) createXMPP() error {
 
 	tc := &tls.Config{
 		ServerName:         serverName,
-		InsecureSkipVerify: b.GetBool("SkipTLSVerify"), // nolint: gosec
+		InsecureSkipVerify: b.GetBool("SkipTLSVerify"), //nolint: gosec
 	}
 
 	options := xmpp.Options{
@@ -206,13 +217,17 @@ func (b *Bxmpp) createXMPP() error {
 		Mechanism:                    b.GetString("Mechanism"),
 		NoPLAIN:                      b.GetBool("NoPLAIN"),
 	}
+
 	var err error
+
 	b.xc, err = options.NewClient()
+
 	return err
 }
 
 func (b *Bxmpp) manageConnection() {
 	b.setConnected(true)
+
 	initial := true
 	bf := &backoff.Backoff{
 		Min:    time.Second,
@@ -235,7 +250,8 @@ func (b *Bxmpp) manageConnection() {
 			}
 		}
 
-		if err := b.handleXMPP(); err != nil {
+		err := b.handleXMPP()
+		if err != nil {
 			b.Log.WithError(err).Error("Disconnected.")
 			b.setConnected(false)
 		}
@@ -248,11 +264,15 @@ func (b *Bxmpp) manageConnection() {
 			time.Sleep(d)
 
 			b.Log.Infof("Reconnecting now.")
-			if err := b.createXMPP(); err == nil {
+
+			err := b.createXMPP()
+			if err == nil {
 				b.setConnected(true)
 				bf.Reset()
+
 				break
 			}
+
 			b.Log.Warn("Failed to reconnect.")
 		}
 	}
@@ -260,14 +280,18 @@ func (b *Bxmpp) manageConnection() {
 
 func (b *Bxmpp) xmppKeepAlive() chan bool {
 	done := make(chan bool)
+
 	go func() {
 		ticker := time.NewTicker(90 * time.Second)
 		defer ticker.Stop()
+
 		for {
 			select {
 			case <-ticker.C:
 				b.Log.Debugf("PING")
-				if err := b.xc.PingC2S("", ""); err != nil {
+
+				err := b.xc.PingC2S("", "")
+				if err != nil {
 					b.Log.Debugf("PING failed %#v", err)
 				}
 			case <-done:
@@ -275,6 +299,7 @@ func (b *Bxmpp) xmppKeepAlive() chan bool {
 			}
 		}
 	}()
+
 	return done
 }
 
@@ -301,6 +326,7 @@ func (b *Bxmpp) handleXMPP() error {
 			if v.Type == "error" {
 				b.Log.Warn("Received error message from the server")
 				b.Log.Warnf("%#v", v)
+
 				continue
 			}
 
@@ -319,6 +345,7 @@ func (b *Bxmpp) handleXMPP() error {
 
 				available, sok := b.avatarAvailability[v.Remote]
 				avatar := ""
+
 				if !sok {
 					b.Log.Debugf("Requesting avatar data")
 					b.avatarAvailability[v.Remote] = false
@@ -344,6 +371,7 @@ func (b *Bxmpp) handleXMPP() error {
 
 				// Check if we have an action event.
 				var ok bool
+
 				rmsg.Text, ok = b.replaceAction(rmsg.Text)
 				if ok {
 					rmsg.Event = config.EventUserAction
@@ -352,8 +380,10 @@ func (b *Bxmpp) handleXMPP() error {
 				if b.handleDownloadFile(&rmsg, &v) {
 					continue
 				}
+
 				b.Log.Debugf("<= Sending message from %s on %s to gateway", rmsg.Username, b.Account)
 				b.Log.Debugf("<= Message is %#v", rmsg)
+
 				b.Remote <- rmsg
 			}
 		case xmpp.AvatarData:
@@ -436,6 +466,7 @@ func (b *Bxmpp) replaceAction(text string) (string, bool) {
 	if strings.HasPrefix(text, "/me ") {
 		return strings.ReplaceAll(text, "/me ", ""), true
 	}
+
 	return text, false
 }
 
@@ -445,6 +476,7 @@ func (b *Bxmpp) replaceAction(text string) (string, bool) {
 // "@" and "/" are allowed in the nick.  would need reworking to support MIX format
 func (b *Bxmpp) parseJID(remote string) (string, string) {
 	rnick, rchan := "", ""
+
 	s := strings.Index(remote, "/")
 	if s != -1 { // nick field (resourcepart) exists
 		if s != len(remote)-1 { // nick isn't empty
@@ -457,6 +489,7 @@ func (b *Bxmpp) parseJID(remote string) (string, string) {
 	if s > 0 { // -1 means no localpart, 0 means invalid empty localpart, anything else is the channel name
 		rchan = remote[:s]
 	}
+
 	return rnick, rchan
 }
 

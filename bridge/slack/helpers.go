@@ -50,9 +50,11 @@ func (b *Bslack) populateReceivedMessage(msg *slack.Msg, channel string, edited 
 		}
 	}
 
-	if err = b.populateMessageWithUserInfo(msg, rmsg); err != nil {
+	err = b.populateMessageWithUserInfo(msg, rmsg)
+	if err != nil {
 		return nil, err
 	}
+
 	return rmsg, err
 }
 
@@ -65,12 +67,14 @@ func (b *Bslack) populateMessageWithUserInfo(msg *slack.Msg, rmsg *config.Messag
 
 	// First, deal with bot-originating messages but only do so when not using webhooks:
 	// we would not be able to distinguish which bot would be sending them.
-	if err := b.populateMessageWithBotInfo(msg.BotID, msg.Username, rmsg); err != nil {
+	err := b.populateMessageWithBotInfo(msg.BotID, msg.Username, rmsg)
+	if err != nil {
 		return err
 	}
 
 	// Second, deal with "real" users if we have the necessary information.
 	var userID string
+
 	switch {
 	case msg.User != "":
 		userID = msg.User
@@ -84,13 +88,16 @@ func (b *Bslack) populateMessageWithUserInfo(msg *slack.Msg, rmsg *config.Messag
 	}
 
 	rmsg.UserID = user.ID
+
 	rmsg.Username = user.Name
 	if user.Profile.DisplayName != "" {
 		rmsg.Username = user.Profile.DisplayName
 	}
+
 	if b.GetBool("UseFullName") && user.Profile.RealName != "" {
 		rmsg.Username = user.Profile.RealName
 	}
+
 	return nil
 }
 
@@ -99,8 +106,10 @@ func (b *Bslack) populateMessageWithBotInfo(botID string, username string, rmsg 
 		return nil
 	}
 
-	var err error
-	var bot *slack.Bot
+	var (
+		err error
+		bot *slack.Bot
+	)
 	for {
 		bot, err = b.sc.GetBotInfo(slack.GetBotInfoParameters{
 			Bot: botID,
@@ -109,11 +118,13 @@ func (b *Bslack) populateMessageWithBotInfo(botID string, username string, rmsg 
 			break
 		}
 
-		if err = handleRateLimit(b.Log, err); err != nil {
+		err = handleRateLimit(b.Log, err)
+		if err != nil {
 			b.Log.Errorf("Could not retrieve bot information: %#v", err)
 			return err
 		}
 	}
+
 	b.Log.Debugf("Found bot %#v", bot)
 
 	if bot.Name != "" {
@@ -121,8 +132,10 @@ func (b *Bslack) populateMessageWithBotInfo(botID string, username string, rmsg 
 		if username != "" {
 			rmsg.Username = username
 		}
+
 		rmsg.UserID = bot.ID
 	}
+
 	return nil
 }
 
@@ -146,7 +159,9 @@ func (b *Bslack) extractTopicOrPurpose(text string) (string, string) {
 			return updateType, ""
 		}
 	}
+
 	b.Log.Warnf("Encountered channel topic or purpose change message with unexpected format: %s", text)
+
 	return "unknown", ""
 }
 
@@ -157,8 +172,10 @@ func (b *Bslack) replaceMention(text string) string {
 		if username := b.users.getUsername(userID); userID != "" {
 			return "@" + username
 		}
+
 		return match
 	}
+
 	return mentionRE.ReplaceAllStringFunc(text, replaceFunc)
 }
 
@@ -167,6 +184,7 @@ func (b *Bslack) replaceChannel(text string) string {
 	for _, r := range channelRE.FindAllStringSubmatch(text, -1) {
 		text = strings.Replace(text, r[0], "#"+r[1], 1)
 	}
+
 	return text
 }
 
@@ -179,6 +197,7 @@ func (b *Bslack) replaceVariable(text string) string {
 			text = strings.Replace(text, r[0], "@"+r[1], 1)
 		}
 	}
+
 	return text
 }
 
@@ -214,6 +233,7 @@ func (b *Bslack) replaceb0rkedMarkDown(text string) string {
 	for _, rule := range regexReplaceAllString {
 		text = rule.regex.ReplaceAllString(text, rule.rpl)
 	}
+
 	return text
 }
 
@@ -224,6 +244,7 @@ func (b *Bslack) replaceCodeFence(text string) string {
 // getUsersInConversation returns an array of userIDs that are members of channelID
 func (b *Bslack) getUsersInConversation(channelID string) ([]string, error) {
 	channelMembers := []string{}
+
 	for {
 		queryParams := &slack.GetUsersInConversationParameters{
 			ChannelID: channelID,
@@ -231,9 +252,11 @@ func (b *Bslack) getUsersInConversation(channelID string) ([]string, error) {
 
 		members, nextCursor, err := b.sc.GetUsersInConversation(queryParams)
 		if err != nil {
-			if err = handleRateLimit(b.Log, err); err != nil {
+			err = handleRateLimit(b.Log, err)
+			if err != nil {
 				return channelMembers, fmt.Errorf("Could not retrieve users in channels: %#v", err)
 			}
+
 			continue
 		}
 
@@ -242,8 +265,10 @@ func (b *Bslack) getUsersInConversation(channelID string) ([]string, error) {
 		if nextCursor == "" {
 			break
 		}
+
 		queryParams.Cursor = nextCursor
 	}
+
 	return channelMembers, nil
 }
 
@@ -252,8 +277,10 @@ func handleRateLimit(log *logrus.Entry, err error) error {
 	if !ok {
 		return err
 	}
+
 	log.Infof("Rate-limited by Slack. Sleeping for %v", rateLimit.RetryAfter)
 	time.Sleep(rateLimit.RetryAfter)
+
 	return nil
 }
 

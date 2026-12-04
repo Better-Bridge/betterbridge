@@ -144,6 +144,7 @@ func (b *Birc) Connect() error {
 		<-b.connected
 
 		b.Log.Info("Connection succeeded for bridge " + b.Account)
+
 		b.FirstConnection = false
 		if b.GetInt("DebugLevel") == 0 {
 			b.i.Handlers.Clear(girc.ALL_EVENTS)
@@ -338,6 +339,7 @@ func (b *Birc) doJoin() {
 
 	rate := time.Millisecond * time.Duration(b.MessageDelay)
 	throttle := time.NewTicker(rate)
+
 	for channel := range b.channelsChan {
 		for !b.authDone { // need to check if we have nickserv auth done before joining channels
 			time.Sleep(time.Second)
@@ -348,6 +350,7 @@ func (b *Birc) doJoin() {
 		b.channelsMu.Unlock()
 
 		<-throttle.C
+
 		if channel.Options.Key != "" {
 			b.Log.Debugf("using key %s for channel %s", channel.Options.Key, channel.Name)
 			b.i.Cmd.JoinKey(channel.Name, channel.Options.Key)
@@ -364,6 +367,7 @@ func (b *Birc) doConnect() {
 		err := b.i.DialerConnect(&net.Dialer{Timeout: 500 * time.Second})
 		if err != nil {
 			b.Log.Errorf("disconnect: error: %s", err)
+
 			if b.FirstConnection {
 				// try again
 				// this will completely spam the log if the server port is closed, so sleep a bit
@@ -397,6 +401,7 @@ func (b *Birc) doConnect() {
 func (b *Birc) doSend() {
 	rate := time.Millisecond * time.Duration(b.MessageDelay)
 	throttle := time.NewTicker(rate)
+
 	for msg := range b.Local {
 		if !b.authDone || !b.prefixDone {
 			// If we're not logged in or joined to any channel yet, discard the message
@@ -410,10 +415,11 @@ func (b *Birc) doSend() {
 		}
 
 		<-throttle.C
+
 		username := msg.Username
 		// Optional support for the proposed RELAYMSG extension, described at
 		// https://github.com/jlu5/ircv3-specifications/blob/master/extensions/relaymsg.md
-		// nolint:nestif
+		//nolint:nestif
 		if b.GetBool("UseRelayMsg") { // Let's check this by itself first.
 			// Avoid needlessly querying the irc lib on each msg, in case it takes out any locks
 			if b.i.HasCapability("overdrivenetworks.com/relaymsg") || b.i.HasCapability("draft/relaymsg") {
@@ -440,6 +446,7 @@ func (b *Birc) doSend() {
 						}
 					} else {
 						cmdline := fmt.Sprintf("RELAYMSG %s %s :\x01ACTION %s\x01\r\n", msg.Channel, username, text)
+
 						err := b.i.Cmd.SendRawNoSplit(cmdline)
 						if err != nil {
 							b.Log.Warn("Error in SendRawNoSplit")
@@ -447,6 +454,7 @@ func (b *Birc) doSend() {
 					}
 				} else {
 					b.Log.Debugf("Sending RELAYMSG to channel %s: nick=%s", msg.Channel, username)
+
 					if !b.GetBool("MessageSplit") {
 						err := b.i.Cmd.SendRawf("RELAYMSG %s %s :%s", msg.Channel, username, text)
 						if err != nil {
@@ -454,12 +462,14 @@ func (b *Birc) doSend() {
 						}
 					} else {
 						cmdline := fmt.Sprintf("RELAYMSG %s %s :%s\r\n", msg.Channel, username, text)
+
 						err := b.i.Cmd.SendRawNoSplit(cmdline)
 						if err != nil {
 							b.Log.Warn("Error in SendRawNoSplit")
 						}
 					}
 				}
+
 				continue // fix for #235
 			} else { // We have UseRelayMsg set but lack the capability.  Log a warning
 				b.Log.Warn("WARNING!  UseRelayMsg was set, but the irc server does not support it.")
@@ -470,9 +480,11 @@ func (b *Birc) doSend() {
 		switch msg.Event {
 		case config.EventUserAction:
 			text = "\x01ACTION " + text + "\x01"
+
 			b.Log.Debugf("Sending action to channel %s", msg.Channel)
 		case config.EventNoticeIRC:
 			command = girc.NOTICE
+
 			b.Log.Debugf("Sending notice to channel %s", msg.Channel)
 		default:
 			b.Log.Debugf("Sending to channel %s", msg.Channel)
@@ -511,10 +523,12 @@ func (b *Birc) getClient() (*girc.Client, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	port, err := strconv.Atoi(portstr)
 	if err != nil {
 		return nil, err
 	}
+
 	user := b.GetString("UserName")
 	if user == "" {
 		user = b.GetString("Nick")
@@ -525,8 +539,10 @@ func (b *Birc) getClient() (*girc.Client, error) {
 			user = "betterbridge"
 			break
 		}
+
 		user = user[1:]
 	}
+
 	realName := b.GetString("RealName")
 	if realName == "" {
 		realName = b.GetString("Nick")
@@ -598,6 +614,7 @@ func (b *Birc) endNames(client *girc.Client, event girc.Event) {
 
 	// sort.Strings just calls slices.Sort of go 1.22
 	slices.Sort(mynames)
+
 	maxNamesPerPost := (300 / b.nicksPerRow()) * b.nicksPerRow()
 
 	for len(mynames) > maxNamesPerPost {
@@ -608,6 +625,7 @@ func (b *Birc) endNames(client *girc.Client, event girc.Event) {
 
 		mynames = mynames[maxNamesPerPost:]
 	}
+
 	b.Remote <- config.Message{
 		Username: b.Nick, Text: b.formatnicks(mynames),
 		Channel: channel, Account: b.Account,
@@ -665,6 +683,7 @@ func (b *Birc) handlePrefix(msg *config.Message) int {
 			checksum := crc32.ChecksumIEEE([]byte(userslice[i]))
 			colorCode := checksum%14 + 2 // prevent white or black color codes
 			fmt.Fprintf(&username, "\x03%02d%s\x0F ", colorCode, userslice[i])
+
 			prefix += 5 // we've just added four bytes and a space
 		}
 
@@ -712,6 +731,7 @@ func (b *Birc) skipPrivMsg(event girc.Event) bool {
 	if relayedNick, ok := event.Tags.Get("relaymsg"); ok && relayedNick == b.Nick {
 		return true
 	}
+
 	return false
 }
 

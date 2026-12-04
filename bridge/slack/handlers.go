@@ -18,6 +18,7 @@ var ErrEventIgnored = errors.New("this event message should ignored")
 
 func (b *Bslack) handleSlack() {
 	messages := make(chan *config.Message)
+
 	if b.GetString(incomingWebhookConfig) != "" && b.GetString(tokenConfig) == "" {
 		b.Log.Debugf("Choosing webhooks based receiving")
 		go b.handleMatterHook(messages)
@@ -28,8 +29,10 @@ func (b *Bslack) handleSlack() {
 		b.Log.Debugf("Choosing RTM based receiving")
 		go b.handleSlackClientRTM(messages)
 	}
+
 	time.Sleep(time.Second)
 	b.Log.Debug("Start listening for Slack messages")
+
 	for message := range messages {
 		// don't do any action on deleted/typing messages
 		if message.Event != config.EventUserTyping && message.Event != config.EventMsgDelete &&
@@ -48,6 +51,7 @@ func (b *Bslack) handleSlack() {
 		}
 
 		b.Log.Debugf("<= Message is %#v", message)
+
 		b.Remote <- *message
 	}
 }
@@ -66,11 +70,13 @@ func (b *Bslack) handleSlackClientEAPI(messages chan *config.Message) {
 			b.Log.Error("Socket mode connection failed")
 		case socketmode.EventTypeConnected:
 			b.Log.Info("Socket mode connected")
+
 			si, err := b.sc.AuthTest()
 			if err != nil {
 				b.Log.Errorf("Slack AuthTest failed %#v", err)
 				continue
 			}
+
 			b.actingUserID = si.UserID
 			b.actingUserName = si.User
 			b.channels.populateChannels(true)
@@ -122,11 +128,13 @@ func (b *Bslack) handleInnerEventEAPI(ievt slackevents.EventsAPIInnerEvent, mess
 			b.Log.Debugf("Skipped message: %#v", ev)
 			return
 		}
+
 		rmsg, err := b.handleMessageEventEAPI(ev)
 		if err != nil {
 			b.Log.Errorf("%#v", err)
 			return
 		}
+
 		messages <- rmsg
 
 	case *slackevents.FileDeletedEvent:
@@ -135,6 +143,7 @@ func (b *Bslack) handleInnerEventEAPI(ievt slackevents.EventsAPIInnerEvent, mess
 			b.Log.Warnf("%#v", err)
 			return
 		}
+
 		messages <- rmsg
 
 	case *slackevents.MemberJoinedChannelEvent:
@@ -147,6 +156,7 @@ func (b *Bslack) handleInnerEventEAPI(ievt slackevents.EventsAPIInnerEvent, mess
 			b.Log.Errorf("GetConversationInfo failed %v", err)
 			return
 		}
+
 		b.channels.registerChannel(*ch)
 		b.users.populateUser(ev.User)
 
@@ -220,16 +230,19 @@ func (b *Bslack) handleSlackClientRTM(messages chan *config.Message) {
 		if msg.Type != sUserTyping && msg.Type != sHello && msg.Type != sLatencyReport {
 			b.Log.Debugf("== Receiving event %#v", msg.Data)
 		}
+
 		switch ev := msg.Data.(type) {
 		case *slack.UserTypingEvent: // no equivalent in EAPI
 			rmsg, err := b.handleTypingEvent(ev)
-			if err == ErrEventIgnored {
+			if errors.Is(err, ErrEventIgnored) {
 				continue
 			}
+
 			if err != nil {
 				b.Log.Errorf("%#v", err)
 				continue
 			}
+
 			messages <- rmsg
 
 		case *slack.MessageEvent:
@@ -237,11 +250,13 @@ func (b *Bslack) handleSlackClientRTM(messages chan *config.Message) {
 				b.Log.Debugf("Skipped message: %#v", ev)
 				continue
 			}
+
 			rmsg, err := b.handleMessageEventRTM(ev)
 			if err != nil {
 				b.Log.Errorf("%#v", err)
 				continue
 			}
+
 			messages <- rmsg
 
 		case *slack.FileDeletedEvent:
@@ -250,6 +265,7 @@ func (b *Bslack) handleSlackClientRTM(messages chan *config.Message) {
 				b.Log.Warnf("%#v", err)
 				continue
 			}
+
 			messages <- rmsg
 
 		case *slack.ChannelJoinedEvent:
@@ -290,9 +306,11 @@ func (b *Bslack) handleMatterHook(messages chan *config.Message) {
 	for {
 		message := b.mh.Receive()
 		b.Log.Debugf("receiving from matterhook (slack) %#v", message)
+
 		if message.UserName == "slackbot" {
 			continue
 		}
+
 		messages <- &config.Message{
 			Username: message.UserName,
 			Text:     message.Text,
@@ -322,6 +340,7 @@ func (b *Bslack) skipMessageEvent(msg *slack.Msg, prevmsg *slack.Msg) bool {
 
 	// Check for our callback ID
 	hasOurCallbackID := false
+
 	if len(msg.Blocks.BlockSet) == 1 {
 		block, ok := msg.Blocks.BlockSet[0].(*slack.SectionBlock)
 		hasOurCallbackID = ok && block.BlockID == "matterbridge_"+b.uuid
@@ -378,6 +397,7 @@ func (b *Bslack) filesCached(files []slack.File) bool {
 			return false
 		}
 	}
+
 	return true
 }
 
@@ -435,8 +455,10 @@ func (b *Bslack) handleMessage(msg *slack.Msg, channel string, edited bool) (*co
 			// This is probably a webhook we couldn't resolve.
 			return nil, fmt.Errorf("%w (bot message): %#v", ErrEmptyHandledMessage, msg)
 		}
+
 		return nil, fmt.Errorf("%w: %#v", ErrEmptyHandledMessage, msg)
 	}
+
 	return rmsg, nil
 }
 
@@ -474,6 +496,7 @@ func (b *Bslack) handleStatusEvent(msg *slack.Msg, rmsg *config.Message) bool {
 		rmsg.Event = config.EventLeave
 	case sChannelTopic, sChannelPurpose:
 		b.channels.populateChannels(false)
+
 		rmsg.Event = config.EventTopicChange
 	case sMessageChanged:
 		// handle deleted thread starting messages
@@ -491,6 +514,7 @@ func (b *Bslack) handleStatusEvent(msg *slack.Msg, rmsg *config.Message) bool {
 	case sMeMessage:
 		rmsg.Event = config.EventUserAction
 	}
+
 	return false
 }
 
@@ -498,6 +522,7 @@ func getMessageTitle(attach *slack.Attachment) string {
 	if attach.TitleLink != "" {
 		return fmt.Sprintf("[%s](%s)\n", attach.Title, attach.TitleLink)
 	}
+
 	return attach.Title
 }
 
@@ -514,6 +539,7 @@ func (b *Bslack) handleAttachments(msg *slack.Msg, rmsg *config.Message) {
 				if attach.Title != "" {
 					rmsg.Text = getMessageTitle(&msg.Attachments[i])
 				}
+
 				rmsg.Text += attach.Text
 				if attach.Footer != "" {
 					rmsg.Text += "\n\n" + attach.Footer
@@ -533,7 +559,9 @@ func (b *Bslack) handleAttachments(msg *slack.Msg, rmsg *config.Message) {
 	for i := range msg.Files {
 		// keep reference in cache on which channel we added this file
 		b.cache.Add(cfileDownloadChannel+msg.Files[i].ID, msg.Channel)
-		if err := b.handleDownloadFile(rmsg, &msg.Files[i], false); err != nil {
+
+		err := b.handleDownloadFile(rmsg, &msg.Files[i], false)
+		if err != nil {
 			b.Log.Errorf("Could not download incoming file: %#v", err)
 		}
 	}
@@ -543,13 +571,16 @@ func (b *Bslack) handleTypingEvent(ev *slack.UserTypingEvent) (*config.Message, 
 	if !b.GetBool("ShowUserTyping") {
 		return nil, ErrEventIgnored
 	}
+
 	if ev.User == b.actingUserID {
 		return nil, ErrEventIgnored
 	}
+
 	channelInfo, err := b.channels.getChannelByID(ev.Channel)
 	if err != nil {
 		return nil, err
 	}
+
 	return &config.Message{
 		Channel: channelInfo.Name,
 		Account: b.Account,
@@ -572,6 +603,7 @@ func (b *Bslack) handleDownloadFile(rmsg *config.Message, file *slack.File, retr
 		if err != nil {
 			return fmt.Errorf("GetFileInfo for file %s failed: %w", file.ID, err)
 		}
+
 		file = fullFile
 	}
 
@@ -590,6 +622,7 @@ func (b *Bslack) handleDownloadFile(rmsg *config.Message, file *slack.File, retr
 	if len(*data) != file.Size && !retry {
 		b.Log.Debugf("Data size (%d) is not equal to size declared (%d)\n", len(*data), file.Size)
 		time.Sleep(1 * time.Second)
+
 		return b.handleDownloadFile(rmsg, file, true)
 	}
 
@@ -599,6 +632,7 @@ func (b *Bslack) handleDownloadFile(rmsg *config.Message, file *slack.File, retr
 	comment := rmsg.Text
 	rmsg.Text = ""
 	helper.HandleDownloadData2(b.Log, rmsg, file.Name, file.ID, comment, file.URLPrivateDownload, data, b.General)
+
 	return nil
 }
 
@@ -620,6 +654,7 @@ func (b *Bslack) handleGetChannelMembers(rmsg *config.Message) bool {
 	}
 
 	b.Log.Debugf("sending msg to remote %#v", msg)
+
 	b.Remote <- msg
 
 	return true
@@ -639,5 +674,6 @@ func (b *Bslack) fileCached(file *slack.File) bool {
 	} else if ts, ok = b.cache.Get("filename" + file.Name); ok && time.Since(ts.(time.Time)) < 10*time.Second {
 		return true
 	}
+
 	return false
 }
