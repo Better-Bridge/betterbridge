@@ -202,31 +202,7 @@ func (gw *Gateway) ignoreEvent(event string, dest *bridge.Bridge) bool {
 func (gw *Gateway) handleMessage(rmsg *config.Message, dest *bridge.Bridge) []*BrMsgID {
 	var brMsgIDs []*BrMsgID
 
-	// Not all bridges support "user is typing" indications so skip the message
-	// if the targeted bridge does not support it.
-	if rmsg.Event == config.EventUserTyping {
-		if _, ok := bridgemap.UserTypingSupport[dest.Protocol]; !ok {
-			return nil
-		}
-	}
-
-	// if we have an attached file, or other info
-	if rmsg.Extra != nil && len(rmsg.Extra[config.EventFileFailureSize]) != 0 && rmsg.Text == "" {
-		return brMsgIDs
-	}
-
-	if gw.ignoreEvent(rmsg.Event, dest) {
-		return brMsgIDs
-	}
-
-	// A reaction with a custom emoji, emptied by modifyMessage.
-	if rmsg.IsReaction() && rmsg.Text == "" {
-		return brMsgIDs
-	}
-
-	// broadcast to every out channel (irc QUIT)
-	if rmsg.Channel == "" && rmsg.Event != config.EventJoinLeave && rmsg.Event != config.EventJoin && rmsg.Event != config.EventLeave {
-		gw.logger.Debug("empty channel")
+	if gw.skipDest(rmsg, dest) {
 		return brMsgIDs
 	}
 
@@ -254,6 +230,39 @@ func (gw *Gateway) handleMessage(rmsg *config.Message, dest *bridge.Bridge) []*B
 	}
 
 	return brMsgIDs
+}
+
+// skipDest reports whether rmsg should not be sent to dest at all.
+func (gw *Gateway) skipDest(rmsg *config.Message, dest *bridge.Bridge) bool {
+	// Not all bridges support "user is typing" indications so skip the message
+	// if the targeted bridge does not support it.
+	if rmsg.Event == config.EventUserTyping {
+		if _, ok := bridgemap.UserTypingSupport[dest.Protocol]; !ok {
+			return true
+		}
+	}
+
+	// if we have an attached file, or other info
+	if rmsg.Extra != nil && len(rmsg.Extra[config.EventFileFailureSize]) != 0 && rmsg.Text == "" {
+		return true
+	}
+
+	if gw.ignoreEvent(rmsg.Event, dest) {
+		return true
+	}
+
+	// A reaction with a custom emoji, emptied by modifyMessage.
+	if rmsg.IsReaction() && rmsg.Text == "" {
+		return true
+	}
+
+	// broadcast to every out channel (irc QUIT)
+	if rmsg.Channel == "" && !isJoinLeave(rmsg) {
+		gw.logger.Debug("empty channel")
+		return true
+	}
+
+	return false
 }
 
 func (gw *Gateway) handleExtractNicks(msg *config.Message) {

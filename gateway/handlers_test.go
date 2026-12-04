@@ -123,3 +123,85 @@ func TestHandleFilesComment(t *testing.T) {
 		}
 	}
 }
+
+var handleMessageTestConfig = []byte(`
+[irc.freenode]
+server=""
+[discord.test]
+server=""
+Reactions=true
+
+[[gateway]]
+    name = "bridge1"
+    enable=true
+
+    [[gateway.inout]]
+    account = "irc.freenode"
+    channel = "#wimtesting"
+
+    [[gateway.inout]]
+    account = "discord.test"
+    channel = "general"
+`)
+
+func TestHandleMessageSkipsWhatTheDestinationShouldNotGet(t *testing.T) {
+	const ircAccount = "irc.freenode"
+
+	withReactionSupport(t, testDiscord)
+
+	fromIRC := func(m *config.Message) {
+		m.Channel, m.Account, m.Protocol = "#wimtesting", ircAccount, "irc"
+	}
+	fromDiscord := func(m *config.Message) {
+		m.Channel, m.Account, m.Protocol = testDiscordChannel, testDiscordAccount, testDiscord
+	}
+
+	cases := []struct {
+		name     string
+		from     func(*config.Message)
+		dest     string
+		edit     func(*config.Message)
+		wantSent bool
+	}{
+		{"plain message", fromIRC, testDiscordAccount, func(*config.Message) {}, true},
+		{"typing, destination supports it", fromIRC, testDiscordAccount, func(m *config.Message) {
+			m.Event = config.EventUserTyping
+		}, true},
+		{"typing, destination does not support it", fromDiscord, ircAccount, func(m *config.Message) {
+			m.Event = config.EventUserTyping
+		}, false},
+		{"only a too-big file", fromIRC, testDiscordAccount, func(m *config.Message) {
+			m.Text = ""
+			m.Extra = map[string][]any{config.EventFileFailureSize: {config.FileInfo{Name: "f"}}}
+		}, false},
+		{"too-big file with text", fromIRC, testDiscordAccount, func(m *config.Message) {
+			m.Extra = map[string][]any{config.EventFileFailureSize: {config.FileInfo{Name: "f"}}}
+		}, true},
+		{"join without ShowJoinPart", fromIRC, testDiscordAccount, func(m *config.Message) {
+			m.Event = config.EventJoin
+		}, false},
+		{"reaction emptied by modifyMessage", fromIRC, testDiscordAccount, func(m *config.Message) {
+			m.Event, m.Text = config.EventReactionAdd, ""
+		}, false},
+		{"no channel", fromIRC, testDiscordAccount, func(m *config.Message) { m.Channel = "" }, false},
+	}
+
+	for _, c := range cases {
+		gw := maketestRouter(handleMessageTestConfig).Gateways[testGateway1]
+		sent := &[]string{}
+		dest := gw.Bridges[c.dest]
+		dest.Bridger = &recordingBridger{Bridger: dest.Bridger, account: c.dest, sent: sent}
+
+		msg := config.Message{Text: testText, Username: testUser, Gateway: testGateway1}
+		c.from(&msg)
+		c.edit(&msg)
+
+		gw.handleMessage(&msg, dest)
+
+		if c.wantSent {
+			assert.Len(t, *sent, 1, c.name)
+		} else {
+			assert.Empty(t, *sent, c.name)
+		}
+	}
+}

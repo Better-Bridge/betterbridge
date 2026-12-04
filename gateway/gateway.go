@@ -389,30 +389,13 @@ func (gw *Gateway) getDestChannel(msg *config.Message, dest bridge.Bridge) []con
 	}
 
 	// discord join/leave is for the whole bridge, isn't a per channel join/leave
-	if (msg.Event == config.EventJoinLeave || msg.Event == config.EventJoin || msg.Event == config.EventLeave) &&
-		getProtocol(msg) == "discord" &&
-		msg.Channel == "" {
-		for _, channel := range gw.Channels {
-			if channel.Account == dest.Account && strings.Contains(channel.Direction, "out") &&
-				gw.validGatewayDest(msg) {
-				channels = append(channels, *channel)
-			}
-		}
-
-		return channels
+	if isJoinLeave(msg) && getProtocol(msg) == "discord" && msg.Channel == "" {
+		return gw.bridgeWideDestChannels(msg, dest)
 	}
 
-	// if source channel is in only, do nothing
-	for _, channel := range gw.Channels {
-		// lookup the channel from the message
-		if channel.ID == getChannelID(msg) {
-			// we only have destinations if the original message is from an "in" (sending) channel
-			if !strings.Contains(channel.Direction, "in") {
-				return channels
-			}
-
-			continue
-		}
+	// if source channel is out only, do nothing
+	if !gw.sourceCanSend(msg) {
+		return channels
 	}
 
 	for _, channel := range gw.Channels {
@@ -435,6 +418,39 @@ func (gw *Gateway) getDestChannel(msg *config.Message, dest bridge.Bridge) []con
 	}
 
 	return channels
+}
+
+// isJoinLeave reports whether msg is a join, leave or join/leave event.
+func isJoinLeave(msg *config.Message) bool {
+	return msg.Event == config.EventJoinLeave || msg.Event == config.EventJoin || msg.Event == config.EventLeave
+}
+
+// bridgeWideDestChannels returns every out channel of dest, for events that concern a
+// whole bridge rather than one channel.
+func (gw *Gateway) bridgeWideDestChannels(msg *config.Message, dest bridge.Bridge) []config.ChannelInfo {
+	var channels []config.ChannelInfo
+
+	for _, channel := range gw.Channels {
+		if channel.Account == dest.Account && strings.Contains(channel.Direction, "out") &&
+			gw.validGatewayDest(msg) {
+			channels = append(channels, *channel)
+		}
+	}
+
+	return channels
+}
+
+// sourceCanSend reports whether the channel msg came from may send to other channels:
+// only messages from an "in" (sending) channel have destinations.
+func (gw *Gateway) sourceCanSend(msg *config.Message) bool {
+	for _, channel := range gw.Channels {
+		// lookup the channel from the message
+		if channel.ID == getChannelID(msg) && !strings.Contains(channel.Direction, "in") {
+			return false
+		}
+	}
+
+	return true
 }
 
 func (gw *Gateway) getDestMsgID(msgID string, dest *bridge.Bridge, channel *config.ChannelInfo) string {
