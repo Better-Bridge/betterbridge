@@ -276,17 +276,15 @@ func (b *Birc) handleCapRelay(client *girc.Client, event girc.Event) {
 			return // We're done here, unless the server has rehashed with a new separator
 		}
 
-		caps := strings.Split(event.Last(), " ")
-
-		for cap := range caps {
-			for strings.Contains(caps[cap], "relaymsg") { // "draft/relaymsg" now, but for compatibility's sake...
-				sep := strings.Index(caps[cap], "=")
-				if sep < 0 || sep == (len(caps[cap])-1) { // make sure there is actually a separator specified
-					b.Log.Errorf("Relaymsg capability advertised but no separator specified: %s", caps[cap])
+		for capability := range strings.SplitSeq(event.Last(), " ") {
+			for strings.Contains(capability, "relaymsg") { // "draft/relaymsg" now, but for compatibility's sake...
+				sep := strings.Index(capability, "=")
+				if sep < 0 || sep == (len(capability)-1) { // make sure there is actually a separator specified
+					b.Log.Errorf("Relaymsg capability advertised but no separator specified: %s", capability)
 
 					return
 				} else {
-					b.RelayMsgSep = strings.TrimSpace(caps[cap][sep+1:])
+					b.RelayMsgSep = strings.TrimSpace(capability[sep+1:])
 					b.Log.Debugf("RelayMsgSep value for %s set to %s", b.Account, b.RelayMsgSep)
 					b.SetString("RelayMsgSep", b.RelayMsgSep)
 					b.relayMsgDone = true
