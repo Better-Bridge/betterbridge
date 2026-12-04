@@ -2,6 +2,15 @@
 
 ## BREAKING
 
+- The project is now betterbridge, a fork of matterbridge-org/matterbridge, at
+  <https://github.com/Better-Bridge/betterbridge>. The Go module is
+  `github.com/Better-Bridge/betterbridge`, the binary is `betterbridge`, the default config
+  file is `betterbridge.toml` and settings in environment variables use `BETTERBRIDGE_`.
+  A `matterbridge.toml` is still read when `betterbridge.toml` doesn't exist, and
+  `MATTERBRIDGE_` variables still work; both log a warning to rename them. The Docker
+  image reads `/etc/betterbridge/betterbridge.toml`, and still reads a config mounted at
+  the old `/etc/matterbridge/matterbridge.toml` or `/matterbridge.toml`, with a warning.
+  Example paths in the docs and samples now use `betterbridge` folders.
 - Main development repository is now https://github.com/matterbridge-org/matterbridge
 - History was rewritten to remove the vendor/ folder, easing PR reviews and making the
   repository much lighter. [See issue community/#5](https://github.com/matterbridge-org/community/issues/5).

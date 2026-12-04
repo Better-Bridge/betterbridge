@@ -16,8 +16,13 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+const (
+	defaultConfig = "betterbridge.toml"
+	legacyConfig  = "matterbridge.toml"
+)
+
 var (
-	flagConfig  = flag.String("conf", "matterbridge.toml", "config file")
+	flagConfig  = flag.String("conf", defaultConfig, "config file")
 	flagDebug   = flag.Bool("debug", false, "enable debug")
 	flagVersion = flag.Bool("version", false, "show version")
 	flagGops    = flag.Bool("gops", false, "enable gops agent")
@@ -47,7 +52,15 @@ func main() {
 		logger.Println("WARNING: THIS IS A DEVELOPMENT VERSION. Things may break.")
 	}
 
-	cfg := config.NewConfig(rootLogger, *flagConfig)
+	explicitConfig := false
+
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "conf" {
+			explicitConfig = true
+		}
+	})
+
+	cfg := config.NewConfig(rootLogger, resolveConfigPath(logger, *flagConfig, explicitConfig))
 	cfg.BridgeValues().General.Debug = *flagDebug
 
 	// if logging to a file, ensure it is closed when the program terminates
@@ -70,6 +83,46 @@ func main() {
 	select {}
 }
 
+// resolveConfigPath returns the config file to read. Without -conf it falls back to
+// the old matterbridge.toml when betterbridge.toml doesn't exist.
+func resolveConfigPath(logger *logrus.Entry, path string, explicit bool) string {
+	if explicit {
+		return path
+	}
+
+	_, err := os.Stat(legacyConfig)
+	legacyExists := err == nil
+
+	_, err = os.Stat(defaultConfig)
+	if err == nil {
+		if legacyExists {
+			logger.Warnf("Using %s; %s is ignored", defaultConfig, legacyConfig)
+		}
+
+		return defaultConfig
+	}
+
+	if legacyExists {
+		logger.Warnf("%s is deprecated, rename it to %s", legacyConfig, defaultConfig)
+
+		return legacyConfig
+	}
+
+	return defaultConfig
+}
+
+// trimSourcePath returns a source path relative to the checkout, which is named
+// after the new or the old project name.
+func trimSourcePath(file string) string {
+	for _, marker := range []string{"/betterbridge/", "/matterbridge/"} {
+		if _, rest, found := strings.Cut(file, marker); found {
+			return rest
+		}
+	}
+
+	return file
+}
+
 func setupLogger() *logrus.Logger {
 	logger := &logrus.Logger{
 		Out: os.Stdout,
@@ -90,11 +143,7 @@ func setupLogger() *logrus.Logger {
 				return fmt.Sprintf(" [%s:%s]", function, file)
 			},
 			CallerPrettyfier: func(f *runtime.Frame) (string, string) {
-				sp := strings.SplitAfter(f.File, "/matterbridge/")
-				filename := f.File
-				if len(sp) > 1 {
-					filename = sp[1]
-				}
+				filename := trimSourcePath(f.File)
 				s := strings.Split(f.Function, ".")
 				funcName := s[len(s)-1]
 				return funcName, fmt.Sprintf("%s:%d", filename, f.Line)

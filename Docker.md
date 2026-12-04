@@ -40,8 +40,8 @@ allow them in the organization's **Settings → Packages**, then repeat step 3.
 
 ## Running with Docker Compose
 
-The image reads its configuration from `/etc/matterbridge/matterbridge.toml`.
-In the folder with your `matterbridge.toml`, create `docker-compose.yml`:
+The image reads its configuration from `/etc/betterbridge/betterbridge.toml`.
+In the folder with your `betterbridge.toml`, create `docker-compose.yml`:
 
 ```yml
 services:
@@ -49,10 +49,14 @@ services:
     image: ghcr.io/better-bridge/betterbridge:latest
     restart: unless-stopped
     volumes:
-      - ./matterbridge.toml:/etc/matterbridge/matterbridge.toml:ro
+      - ./betterbridge.toml:/etc/betterbridge/betterbridge.toml:ro
       - ./data:/data
 #    command: -debug
 ```
+
+Moving from the matterbridge image: a config mounted at the old paths,
+`/etc/matterbridge/matterbridge.toml` or `/matterbridge.toml`, is still read when
+nothing is mounted at the new path, and the log shows a warning to move it.
 
 The `./data` folder keeps files that must survive a restart. The Telegram
 bridge saves its login there when its settings say:

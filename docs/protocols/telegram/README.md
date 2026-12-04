@@ -21,7 +21,7 @@ library. A bot over MTProto still needs a bot token, and also needs API credenti
 Token="123456789:Yourtokenhere"
 ApiID=1234567
 ApiHash="0123456789abcdef0123456789abcdef"
-SessionFile="/var/lib/matterbridge/telegram.session"
+SessionFile="/var/lib/betterbridge/telegram.session"
 RemoteNickFormat="({PROTOCOL}) {NICK} "
 MessageFormat="HTMLNick"
 ```

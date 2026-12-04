@@ -21,7 +21,7 @@ RemoteNickFormat="[{PROTOCOL}] @{NICK}: "
 # Get a disposable SIM card
 Number="+48111222333"
 # See FAQ
-SessionFile="/usr/share/matterbridge/session-48111222333.gob"
+SessionFile="/usr/share/betterbridge/session-48111222333.gob"
 ```
 
 ## FAQ

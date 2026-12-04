@@ -94,6 +94,20 @@ From this simple example, you can:
 - add a new channel to the same bridged discussion, by adding a new `[[gateway.inout]]` section
 - add an entirely new discussion bridging other channels, by creating a new `[[gateway]]` section, with the corresponding `[[gateway.inout]]` sections
 
+## Configuration file and environment variables
+
+betterbridge reads the file given with `-conf`. Without it, betterbridge reads
+`betterbridge.toml` in the current folder. A `matterbridge.toml` from before the rename
+still works: it is read when `betterbridge.toml` doesn't exist, with a warning to rename
+it.
+
+Any setting can also be set with an environment variable named `BETTERBRIDGE_`
+followed by the setting's path in capitals, with dots and dashes written as `_`. For
+example, `BETTERBRIDGE_TELEGRAM_MYTELEGRAM_TOKEN` sets `Token` in `[telegram.mytelegram]`.
+The account (`[telegram.mytelegram]` here) must still be in the file. The old `MATTERBRIDGE_`
+names still work, with a warning to rename them; when both are set, the
+`BETTERBRIDGE_` one is used.
+
 ## Basic configuration
 
 Taking the example from the previous section, a full valid configuration file (except for ommitted bot passwords), would be:

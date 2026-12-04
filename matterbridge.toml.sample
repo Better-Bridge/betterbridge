@@ -1043,7 +1043,7 @@ ApiHash="0123456789abcdef0123456789abcdef"
 #matterbridge creates it and its folder, readable by the owner only. Keep it private.
 #It belongs to one bot: when you change Token to another bot, delete it or set another path.
 #OPTIONAL (default empty: the login is kept in memory only)
-SessionFile="/var/lib/matterbridge/telegram.session"
+SessionFile="/var/lib/betterbridge/telegram.session"
 
 ## RELOADABLE SETTINGS
 ## Settings below can be reloaded by editing the file
@@ -1755,7 +1755,7 @@ IgnoreFailureOnStart=false
 #writing, or if the value is empty. Note that the log won't roll, so
 #you might want to use logrotate(8) with this feature.
 #OPTIONAL (default empty)
-LogFile="/var/log/matterbridge.log"
+LogFile="/var/log/betterbridge.log"
 
 ###################################################################
 #Tengo configuration

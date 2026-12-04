@@ -84,7 +84,7 @@ func (b *Birc) handleFiles(msg *config.Message) bool {
 			// Here we just produce an error to be announced and logged, hoping the
 			// matterbridge operator will finally enable the media server.
 			msg.Text = fmt.Sprintf("Could not share file %s (no mediaserver configured)", fi.Name)
-			b.Local <- config.Message{Text: msg.Text, Username: "<matterbridge>", Channel: msg.Channel, Event: msg.Event}
+			b.Local <- config.Message{Text: msg.Text, Username: "<betterbridge>", Channel: msg.Channel, Event: msg.Event}
 
 			b.Log.Error(msg.Text)
 

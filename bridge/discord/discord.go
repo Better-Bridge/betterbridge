@@ -173,7 +173,7 @@ func (b *Bdiscord) Connect() error {
 	}
 
 	// Initialise webhook management
-	b.transmitter = transmitter.New(b.c, b.guildID, "matterbridge", b.useAutoWebhooks)
+	b.transmitter = transmitter.New(b.c, b.guildID, "betterbridge", b.useAutoWebhooks)
 	b.transmitter.Log = b.Log
 
 	var webhookChannelIDs []string

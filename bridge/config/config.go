@@ -338,6 +338,8 @@ type config struct {
 func NewConfig(rootLogger *logrus.Logger, cfgfile string) Config {
 	logger := rootLogger.WithFields(logrus.Fields{"prefix": "config"})
 
+	migrateLegacyEnv(logger)
+
 	viper.SetConfigFile(cfgfile)
 
 	input, err := os.ReadFile(cfgfile) //nolint:gosec
@@ -371,6 +373,39 @@ func NewConfig(rootLogger *logrus.Logger, cfgfile string) Config {
 	})
 
 	return mycfg
+}
+
+const (
+	envPrefix       = "BETTERBRIDGE_"
+	legacyEnvPrefix = "MATTERBRIDGE_"
+)
+
+// migrateLegacyEnv copies MATTERBRIDGE_ environment variables to their BETTERBRIDGE_
+// names, which viper reads, unless the new name is set. It logs names, never values,
+// as they can hold tokens.
+func migrateLegacyEnv(logger *logrus.Entry) {
+	for _, entry := range os.Environ() {
+		name, value, _ := strings.Cut(entry, "=")
+
+		rest, ok := strings.CutPrefix(name, legacyEnvPrefix)
+		if !ok {
+			continue
+		}
+
+		newName := envPrefix + rest
+		if _, set := os.LookupEnv(newName); set {
+			logger.Warnf("%s is ignored because %s is set", name, newName)
+			continue
+		}
+
+		err := os.Setenv(newName, value)
+		if err != nil {
+			logger.Errorf("Failed to copy %s to %s: %s", name, newName, err)
+			continue
+		}
+
+		logger.Warnf("%s is deprecated, rename it to %s", name, newName)
+	}
 }
 
 // NewConfigFromString instantiates a new configuration based on the specified string.
@@ -618,7 +653,7 @@ func newConfigFromString(logger *logrus.Entry, input []byte, cfgtype string) *co
 	viper.SetDefault("General.RemoteNickFormat", "[{PROTOCOL}] <{NICK}> ") // fixes #162
 	viper.SetDefault("General.Charset", "utf-8")                           // fixes #120 (it's irc-only, but shouldn't hurt to put it here)
 	viper.SetDefault("General.MessageSplit", true)                         // fixes #190 (irc-only, but should be fine here.  Override it to prefer the girc split function)
-	viper.SetEnvPrefix("matterbridge")
+	viper.SetEnvPrefix(strings.TrimSuffix(envPrefix, "_"))
 	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
 	viper.AutomaticEnv()
 

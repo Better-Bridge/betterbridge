@@ -3,7 +3,7 @@ os := import("os")
 times := import("times")
 
 if msgText != "" && msgUsername != "system" {
-    os.chdir("/var/www/matterbridge")
+    os.chdir("/var/www/betterbridge")
     file := os.open_file("inmessage.log", os.o_append|os.o_wronly|os.o_create, 0644)
     file.write_string(fmt.sprintf(
         "[%s] <%s> %s\n",

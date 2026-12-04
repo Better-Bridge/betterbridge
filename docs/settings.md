@@ -238,7 +238,7 @@ Setting: OPTIONAL, GENERAL \
 Format: string \
 Example:
 
-`LogFile="/var/log/matterbridge.log"`
+`LogFile="/var/log/betterbridge.log"`
 
 ## MediaDownloadBlacklist 
 Allows you to blacklist specific files from being downloaded.

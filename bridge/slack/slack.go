@@ -225,7 +225,7 @@ func (b *Bslack) JoinChannel(channel config.ChannelInfo) error {
 
 	// we can't join a channel unless we are using legacy tokens #651
 	if !channelInfo.IsMember && !b.legacy {
-		return fmt.Errorf("slack integration that matterbridge is using is not member of channel '%s', please add it manually", channelInfo.Name)
+		return fmt.Errorf("%w '%s', please add it manually", errNotChannelMember, channelInfo.Name)
 	}
 	return nil
 }
@@ -394,6 +394,8 @@ func (b *Bslack) sendAPI(msg config.Message) (string, error) {
 }
 
 var errNoReactionName = errors.New("slack knows none of the emoji's names")
+
+var errNotChannelMember = errors.New("slack integration that betterbridge is using is not member of channel")
 
 // sendReaction adds or removes the bot's reaction on a message. Slack wants a name, and
 // the emoji library has several per emoji that Slack may not all know, so it tries each

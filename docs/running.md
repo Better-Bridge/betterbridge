@@ -5,16 +5,21 @@ This page is about running matterbridge from CLI, or as a service. For setup, se
 ## Command-line
 
 ```bash
-Usage of ./matterbridge:
+Usage of ./betterbridge:
   -conf string
-        config file (default "matterbridge.toml")
+        config file (default "betterbridge.toml")
   -debug
         enable debug
   -gops
         enable gops agent
+  -nocolor
+        disable colored logs
   -version
         show version
 ```
+
+Without `-conf`, betterbridge reads `betterbridge.toml`, or `matterbridge.toml` when only
+that exists. See [config.md](config.md#configuration-file-and-environment-variables).
 
 ## docker-compose image
 
@@ -27,7 +32,7 @@ Compose, and how to build it yourself.
 
 A sample systemd unit to run matterbridge in the background, restarting if necessary.
 
-`/etc/systemd/system/matterbridge.service`, remember to correct `ExecStart=` and `User=`
+`/etc/systemd/system/betterbridge.service`, remember to correct `ExecStart=` and `User=`
 
 ```dosini
 [Unit]
@@ -36,7 +41,7 @@ After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/path/to/your/matterbridge/binary -conf /path/to/your/matterbridge.toml
+ExecStart=/path/to/your/betterbridge/binary -conf /path/to/your/betterbridge.toml
 Restart=always
 RestartSec=5s
 User=matterbridge
@@ -45,21 +50,21 @@ User=matterbridge
 WantedBy=multi-user.target
 ```
 
-Reload systemd with `sudo systemctl daemon-reload`, enable on system start and now with `sudo systemctl enable --now matterbridge.service`
+Reload systemd with `sudo systemctl daemon-reload`, enable on system start and now with `sudo systemctl enable --now betterbridge.service`
 
 ## OpenRC
 
 A sample OpenRC service to run matterbridge in the background.
 
-/etc/init.d/matterbridge
+/etc/init.d/betterbridge
 ```sh
 #!/sbin/openrc-run
 # Copyright 2021-2022 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
-command=/usr/bin/matterbridge
-command_args="-conf ${MATTERBRIDGE_CONF:-/etc/matterbridge/matterbridge.toml} ${MATTERBRIDGE_ARGS}"
-command_user="mattermost:mattermost"
+command=/usr/bin/betterbridge
+command_args="-conf ${MATTERBRIDGE_CONF:-/etc/betterbridge/betterbridge.toml} ${MATTERBRIDGE_ARGS}"
+command_user="matterbridge:matterbridge"
 pidfile="/run/${RC_SVCNAME}.pid"
 command_background=1
 
@@ -67,6 +72,6 @@ depend() {
 	need net
 }
 ```
-Enable with `sudo rc-update add matterbridge default`
+Enable with `sudo rc-update add betterbridge default`
 
-Start with `sudo rc-service matterbridge start`
+Start with `sudo rc-service betterbridge start`

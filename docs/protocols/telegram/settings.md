@@ -41,7 +41,7 @@ If it isn't set, the login is kept in memory only, and matterbridge logs a warni
 - Format: *string*
 - Example:
   ```toml
-  SessionFile="/var/lib/matterbridge/telegram.session"
+  SessionFile="/var/lib/betterbridge/telegram.session"
   ```
 
 ## MediaConvertTgs

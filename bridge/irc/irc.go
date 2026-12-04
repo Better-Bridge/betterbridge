@@ -522,7 +522,7 @@ func (b *Birc) getClient() (*girc.Client, error) {
 	// fix strict user handling of girc
 	for !girc.IsValidUser(user) {
 		if len(user) == 1 || len(user) == 0 {
-			user = "matterbridge"
+			user = "betterbridge"
 			break
 		}
 		user = user[1:]

@@ -233,7 +233,7 @@ func (b *Bmattermost) skipMessage(message *matterclient.Message) bool {
 
 	// Ignore messages sent from matterbridge
 	if _, ok := message.Post.GetProp("matterbridge_" + b.uuid).(bool); ok {
-		b.Log.Debug("sent by matterbridge, ignoring")
+		b.Log.Debug("sent by betterbridge, ignoring")
 		return true
 	}
 

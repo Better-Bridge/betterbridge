@@ -1,12 +1,74 @@
 package config
 
 import (
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/sirupsen/logrus"
 	"github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/assert"
 )
+
+// setUnset registers name with t.Setenv, so the test restores it, then unsets it.
+func setUnset(t *testing.T, name string) {
+	t.Helper()
+	t.Setenv(name, "")
+	assert.NoError(t, os.Unsetenv(name))
+}
+
+func TestEnvOverridesSetting(t *testing.T) {
+	t.Setenv("BETTERBRIDGE_GENERAL_REMOTENICKFORMAT", "from-env")
+
+	logger, _ := test.NewNullLogger()
+	cfg := NewConfigFromString(logger, []byte(`
+[general]
+RemoteNickFormat="from-file"
+`))
+
+	value, ok := cfg.GetString("general.RemoteNickFormat")
+	assert.True(t, ok)
+	assert.Equal(t, "from-env", value)
+}
+
+func TestMigrateLegacyEnv(t *testing.T) {
+	const secret = "s3cret-token"
+
+	t.Setenv("MATTERBRIDGE_TEST_OLDONLY", secret)
+	setUnset(t, "BETTERBRIDGE_TEST_OLDONLY")
+	t.Setenv("MATTERBRIDGE_TEST_BOTH", "old")
+	t.Setenv("BETTERBRIDGE_TEST_BOTH", "new")
+	t.Setenv("OTHER_TEST_VAR", "untouched")
+	setUnset(t, "BETTERBRIDGE_OTHER_TEST_VAR")
+
+	logger, hook := test.NewNullLogger()
+	migrateLegacyEnv(logrus.NewEntry(logger))
+
+	value, ok := os.LookupEnv("BETTERBRIDGE_TEST_OLDONLY")
+	assert.True(t, ok, "an old variable is copied to the new name")
+	assert.Equal(t, secret, value)
+	assert.Equal(t, "new", os.Getenv("BETTERBRIDGE_TEST_BOTH"), "a set new variable wins")
+
+	_, ok = os.LookupEnv("BETTERBRIDGE_OTHER_TEST_VAR")
+	assert.False(t, ok, "other variables are not copied")
+
+	var oldOnly, both int
+
+	for _, entry := range hook.AllEntries() {
+		assert.Equal(t, logrus.WarnLevel, entry.Level)
+		assert.NotContains(t, entry.Message, secret, "values are never logged")
+
+		switch {
+		case strings.Contains(entry.Message, "MATTERBRIDGE_TEST_OLDONLY"):
+			oldOnly++
+		case strings.Contains(entry.Message, "MATTERBRIDGE_TEST_BOTH"):
+			both++
+		}
+	}
+
+	assert.Equal(t, 1, oldOnly)
+	assert.Equal(t, 1, both)
+}
 
 func TestGetStringSlice2D(t *testing.T) {
 	logger, hook := test.NewNullLogger()

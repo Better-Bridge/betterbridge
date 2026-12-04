@@ -16,15 +16,15 @@ Matterbridge is running on this same server.
 
 ## matterbridge configuration
 
-In this example the local path matterbridge has write access to is `/var/www/matterbridge`
+In this example the local path matterbridge has write access to is `/var/www/betterbridge`
 
-Your server (apache, nginx, ...) exposes this on `http://yourserver.com/matterbridge` (nginx, apache configuration is out of scope)
+Your server (apache, nginx, ...) exposes this on `http://yourserver.com/betterbridge` (nginx, apache configuration is out of scope)
 
 configuration needs to happen in `[general]`
 ```
 [general]
-MediaDownloadPath="/var/www/matterbridge"
-MediaServerDownload="https://yourserver.com/matterbridge"
+MediaDownloadPath="/var/www/betterbridge"
+MediaServerDownload="https://yourserver.com/betterbridge"
 ```
 
 When using the local download configuration, matterbridge does not clean up any of the content it downloads to the Mediaserver path. 
@@ -34,7 +34,7 @@ If you run into issues with the amount of storage available, then it is advised 
 cleanup.sh:
 ```
 #!/bin/bash
-find /path/to/matterbridge/media -mindepth 1 -mtime +30 -delete
+find /path/to/betterbridge/media -mindepth 1 -mtime +30 -delete
 ```
 
 This will delete all downloaded content that is more than 30 days old (but not the media directory itself, due to the use of `-mindepth 1`). You should adjust the path and the max age to suit your own needs. It may be helpful to look at the [`find` manual page](https://www.man7.org/linux/man-pages/man1/find.1.html).

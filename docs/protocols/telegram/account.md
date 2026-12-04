@@ -74,7 +74,7 @@ Here is an example gateway bridging `Discord`<>`Telegram` which should be placed
         Token="your_token_from_botfather"
         ApiID=1234567 # App api_id from my.telegram.org
         ApiHash="your_api_hash" # App api_hash from my.telegram.org
-        SessionFile="/var/lib/matterbridge/telegram.session" # Keeps the bot's login between starts
+        SessionFile="/var/lib/betterbridge/telegram.session" # Keeps the bot's login between starts
         RemoteNickFormat="<{NICK}> " # How your message will be formatted when bridged.
         MessageFormat="HTMLNick"
         QuoteFormat="{MESSAGE} (re @{QUOTENICK}: {QUOTEMESSAGE})"

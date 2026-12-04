@@ -3,7 +3,7 @@ Description=matterbridge
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/matterbridge -conf /etc/matterbridge/bridge.toml
+ExecStart=/usr/bin/betterbridge -conf /etc/betterbridge/bridge.toml
 User=matterbridge
 Group=matterbridge
 
