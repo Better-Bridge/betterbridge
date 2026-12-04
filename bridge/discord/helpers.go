@@ -45,9 +45,10 @@ func getGlobalNick(user *discordgo.User) string {
 
 func (b *Bdiscord) getNick(user *discordgo.User, guildID string) string {
 	b.membersMutex.RLock()
-	defer b.membersMutex.RUnlock()
+	member, ok := b.userMemberMap[user.ID]
+	b.membersMutex.RUnlock()
 
-	if member, ok := b.userMemberMap[user.ID]; ok {
+	if ok {
 		if member.Nick != "" {
 			// Only return if nick is set.
 			return member.Nick
@@ -65,6 +66,9 @@ func (b *Bdiscord) getNick(user *discordgo.User, guildID string) string {
 		b.Log.Warnf("Got no information for member %#v", user)
 		return getGlobalNick(user)
 	}
+
+	b.membersMutex.Lock()
+	defer b.membersMutex.Unlock()
 
 	b.userMemberMap[user.ID] = member
 

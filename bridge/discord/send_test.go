@@ -501,3 +501,39 @@ func TestMessageTextAddsEmbedsOnlyWithShowEmbeds(t *testing.T) {
 		assert.Equal(t, want, b.messageText(m), "ShowEmbeds=%t", show)
 	}
 }
+
+// getNick runs concurrently from Discord event handlers, so learning a new member must
+// not race with other lookups. Run with -race to check.
+func TestGetNickLearnsMembersConcurrently(t *testing.T) {
+	b, fake, _ := newSendTestBridge(t, "")
+
+	const users = 8
+
+	fake.routes = map[string]func(*http.Request) string{}
+
+	for i := range users {
+		id := "u" + strconv.Itoa(i)
+		fake.routes["/guilds/"+testGuild+"/members/"+id] = func(*http.Request) string {
+			return `{"user":{"id":"` + id + `","username":"user` + id + `"},"nick":"nick` + id + `"}`
+		}
+	}
+
+	var wg sync.WaitGroup
+
+	for i := range users {
+		id := "u" + strconv.Itoa(i)
+
+		wg.Go(func() {
+			assert.Equal(t, "nick"+id, b.getNick(&discordgo.User{ID: id, Username: "user" + id}, testGuild))
+		})
+	}
+
+	wg.Wait()
+
+	for i := range users {
+		id := "u" + strconv.Itoa(i)
+
+		assert.Contains(t, b.userMemberMap, id)
+		assert.Contains(t, b.nickMemberMap, "nick"+id)
+	}
+}
