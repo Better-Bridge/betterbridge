@@ -379,6 +379,9 @@ func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (strin
 	b.Log.Debugf("=> Sending %#v as audio", msg)
 
 	ID, err := b.sendMessage(msg, &message)
+	if err != nil {
+		return "", err
+	}
 
 	var captionMessage waE2E.Message
 
