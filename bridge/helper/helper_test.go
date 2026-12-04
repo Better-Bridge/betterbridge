@@ -17,6 +17,7 @@ const (
 	testClipping   = "?!?!"
 )
 
+//nolint:gosmopolitan // multi-byte Han text tests UTF-8-safe splitting
 var lineSplittingTestCases = map[string]struct {
 	input          string
 	splitOutput    []string
@@ -144,6 +145,7 @@ func TestConvertWebPToPNG(t *testing.T) {
 	}
 }
 
+//nolint:gosmopolitan // multi-byte Han text tests UTF-8-safe clipping and splitting
 var clippingOrSplittingTestCases = map[string]struct {
 	inputText       string
 	clipSplitLength int
