@@ -26,9 +26,10 @@ var (
 )
 
 type Bmsteams struct {
+	*bridge.Config
+
 	gc    *msgraph.GraphServiceRequestBuilder
 	botID string
-	*bridge.Config
 }
 
 func New(cfg *bridge.Config) bridge.Bridger {

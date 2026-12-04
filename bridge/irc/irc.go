@@ -25,6 +25,8 @@ import (
 )
 
 type Birc struct {
+	*bridge.Config
+
 	i                                         *girc.Client
 	Nick                                      string
 	names                                     map[string][]string
@@ -44,8 +46,6 @@ type Birc struct {
 	CasemapFailures                           int                     // Count of casemapping errors
 	RelayMsgFailures                          int                     // Count of general relaymsg errors
 	ids                                       *msgIDs                 // links gateway IDs to server msgids
-
-	*bridge.Config
 }
 
 // Work around girc using max prefix length instead of actual prefix length

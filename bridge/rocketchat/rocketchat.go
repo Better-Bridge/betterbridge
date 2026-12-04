@@ -17,16 +17,17 @@ import (
 )
 
 type Brocketchat struct {
-	mh    *matterhook.Client
-	rh    *rockethook.Client
-	c     *realtime.Client
-	r     *rest.Client
-	cache *lru.Cache[string, bool]
 	*bridge.Config
+	sync.RWMutex
+
+	mh          *matterhook.Client
+	rh          *rockethook.Client
+	c           *realtime.Client
+	r           *rest.Client
+	cache       *lru.Cache[string, bool]
 	messageChan chan models.Message
 	channelMap  map[string]string
 	user        *models.User
-	sync.RWMutex
 }
 
 const (

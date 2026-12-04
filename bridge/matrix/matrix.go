@@ -47,6 +47,9 @@ type NicknameCacheEntry struct {
 }
 
 type Bmatrix struct {
+	sync.RWMutex
+	*bridge.Config
+
 	mc           *mautrix.Client
 	UserID       id.UserID
 	NicknameMap  map[string]NicknameCacheEntry
@@ -54,8 +57,6 @@ type Bmatrix struct {
 	rateMutex    sync.RWMutex
 	reactionsIn  *lru.Cache[id.EventID, receivedReaction]
 	reactionsOut *lru.Cache[string, id.EventID]
-	sync.RWMutex
-	*bridge.Config
 }
 
 type httpError struct {

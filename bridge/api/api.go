@@ -19,10 +19,11 @@ import (
 )
 
 type API struct {
-	Messages ring.Ring
 	sync.RWMutex
 	*bridge.Config
-	mrouter *melody.Melody
+
+	Messages ring.Ring
+	mrouter  *melody.Melody
 }
 
 type Message struct {
