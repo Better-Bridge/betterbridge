@@ -108,49 +108,53 @@ func (b *Bmumble) handleJoinLeave(event *gumble.UserChangeEvent) {
 
 	b.Log.Debugf("Received gumble user change event: %+v", event)
 
-	text := ""
+	text := joinLeaveText(event, *b.Channel)
+	if text == "" {
+		return
+	}
+
+	eventType := config.EventLeave
+	if text == joinedText {
+		eventType = config.EventJoin
+	}
+
+	b.Remote <- config.Message{
+		Username: systemUsername,
+		Text:     event.User.Name + text,
+		Channel:  strconv.FormatUint(uint64(*b.Channel), 10),
+		Account:  b.Account,
+		Event:    eventType,
+	}
+}
+
+// joinLeaveText describes a user change for the gateway, or returns "" when the change
+// does not concern channelID.
+func joinLeaveText(event *gumble.UserChangeEvent, channelID uint32) string {
+	inChannel := event.User.Channel != nil && event.User.Channel.ID == channelID
 
 	switch {
 	case event.Type&gumble.UserChangeKicked > 0:
-		text = " was kicked"
+		return " was kicked"
 	case event.Type&gumble.UserChangeBanned > 0:
-		text = " was banned"
+		return " was banned"
 	case event.Type&gumble.UserChangeDisconnected > 0:
-		if event.User.Channel != nil && event.User.Channel.ID == *b.Channel {
-			text = " left"
+		if inChannel {
+			return " left"
 		}
 	case event.Type&gumble.UserChangeConnected > 0:
-		if event.User.Channel != nil && event.User.Channel.ID == *b.Channel {
-			text = joinedText
+		if inChannel {
+			return joinedText
 		}
 	case event.Type&gumble.UserChangeChannel > 0:
 		// Treat Mumble channel changes the same as connects/disconnects; as far as matterbridge is concerned, they are identical
-		if event.User.Channel != nil && event.User.Channel.ID == *b.Channel {
-			text = joinedText
-		} else {
-			text = " left"
+		if inChannel {
+			return joinedText
 		}
+
+		return " left"
 	}
 
-	if text != "" {
-		if text == joinedText {
-			b.Remote <- config.Message{
-				Username: systemUsername,
-				Text:     event.User.Name + text,
-				Channel:  strconv.FormatUint(uint64(*b.Channel), 10),
-				Account:  b.Account,
-				Event:    config.EventJoin,
-			}
-		} else {
-			b.Remote <- config.Message{
-				Username: systemUsername,
-				Text:     event.User.Name + text,
-				Channel:  strconv.FormatUint(uint64(*b.Channel), 10),
-				Account:  b.Account,
-				Event:    config.EventLeave,
-			}
-		}
-	}
+	return ""
 }
 
 func (b *Bmumble) handleUserModified(event *gumble.UserChangeEvent) {
