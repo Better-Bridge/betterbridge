@@ -118,7 +118,7 @@ func (b *Bwhatsapp) GetProfilePicThumb(jid string) (*types.ProfilePictureInfo, e
 		Preview: true,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to get avatar: %v", err)
+		return nil, fmt.Errorf("failed to get avatar: %w", err)
 	}
 
 	return info, nil
@@ -135,12 +135,12 @@ func (b *Bwhatsapp) getDevice() (*store.Device, error) {
 
 	storeContainer, err := sqlstore.New(context.Background(), "sqlite", "file:"+b.GetString("sessionfile")+".db?_pragma=foreign_keys(1)&_pragma=busy_timeout=10000", nil)
 	if err != nil {
-		return device, fmt.Errorf("failed to connect to database: %v", err)
+		return device, fmt.Errorf("failed to connect to database: %w", err)
 	}
 
 	device, err = storeContainer.GetFirstDevice(context.Background())
 	if err != nil {
-		return device, fmt.Errorf("failed to get device: %v", err)
+		return device, fmt.Errorf("failed to get device: %w", err)
 	}
 
 	return device, nil
@@ -181,7 +181,7 @@ func (b *Bwhatsapp) parseMessageID(id string) (*Replyable, error) {
 		}
 	}
 
-	err := fmt.Errorf("MessageID does not match format of {senderJID}:{messageID} : \"%s\"", id)
+	err := fmt.Errorf("%w : \"%s\"", errBadMessageID, id)
 
 	return &Replyable{MessageID: id}, err
 }

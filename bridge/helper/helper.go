@@ -251,7 +251,7 @@ func HandleDownloadSize(logger *logrus.Entry, msg *config.Message, name string, 
 			}
 
 			if re.MatchString(name) {
-				return fmt.Errorf("Matching blacklist %s. Not downloading %s", entry, name)
+				return fmt.Errorf("%w %s. Not downloading %s", errBlacklisted, entry, name)
 			}
 		}
 	}
@@ -266,7 +266,7 @@ func HandleDownloadSize(logger *logrus.Entry, msg *config.Message, name string, 
 			Size:    size,
 		})
 
-		return fmt.Errorf("File %#v to large to download (%#v). MediaDownloadSize is %#v", name, size, general.MediaDownloadSize)
+		return fmt.Errorf("%w: %#v (%#v). MediaDownloadSize is %#v", errFileTooLarge, name, size, general.MediaDownloadSize)
 	}
 
 	return nil

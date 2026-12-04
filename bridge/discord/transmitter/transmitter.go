@@ -48,6 +48,8 @@ var ErrWebhookNotFound = errors.New("webhook for this channel and message does n
 // Despite potentially having guild-wide permission, channel specific overrides could deny a bot's permission to manage webhooks.
 var ErrPermissionDenied = errors.New("missing 'Manage Webhooks' permission")
 
+var errFetchHooks = errors.New("failed to fetch hooks")
+
 // New returns a new Transmitter given a Discord session, guild ID, and title.
 func New(session *discordgo.Session, guild string, title string, autoCreate bool) *Transmitter {
 	return &Transmitter{
@@ -236,7 +238,7 @@ func (t *Transmitter) fetchChannelsHooks(channelIDs []string, botID string) erro
 
 	// Compose an error if any hooks failed
 	if len(failedHooks) > 0 {
-		return errors.New("failed to fetch hooks:" + strings.Join(failedHooks, ""))
+		return fmt.Errorf("%w:%s", errFetchHooks, strings.Join(failedHooks, ""))
 	}
 
 	return nil

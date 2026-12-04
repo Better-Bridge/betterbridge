@@ -1,7 +1,7 @@
 package bdiscord
 
 import (
-	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 	"unicode"
@@ -85,7 +85,7 @@ func (b *Bdiscord) getGuildMemberByNick(nick string) (*discordgo.Member, error) 
 		return member, nil
 	}
 
-	return nil, errors.New("Couldn't find guild member with nick " + nick) // This will most likely get ignored by the caller
+	return nil, fmt.Errorf("%w %s", errMemberNotFound, nick) // This will most likely get ignored by the caller
 }
 
 func (b *Bdiscord) getChannelID(name string) string {

@@ -2,7 +2,6 @@ package bmattermost
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -102,7 +101,7 @@ func (b *Bmattermost) Connect() error {
 
 	if b.GetString("WebhookBindAddress") == "" && b.GetString("WebhookURL") == "" &&
 		b.GetString("Login") == "" && b.GetString("Token") == "" {
-		return errors.New("no connection method found. See that you have WebhookBindAddress, WebhookURL or Token/Login/Password/Server/Team configured")
+		return errNoConnectionMethod
 	}
 
 	return nil
@@ -125,7 +124,7 @@ func (b *Bmattermost) JoinChannel(channel config.ChannelInfo) error {
 	if b.GetString("WebhookURL") == "" && b.GetString("WebhookBindAddress") == "" {
 		id := b.getChannelID(channel.Name)
 		if id == "" {
-			return fmt.Errorf("Could not find channel ID for channel %s", channel.Name)
+			return fmt.Errorf("%w %s", errChannelIDNotFound, channel.Name)
 		}
 
 		return b.mc.JoinChannel(id)

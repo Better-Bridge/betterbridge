@@ -131,7 +131,7 @@ func (b *Bslack) Connect() error {
 	defer b.RUnlock()
 
 	if b.GetString(incomingWebhookConfig) == "" && b.GetString(outgoingWebhookConfig) == "" && b.GetString(tokenConfig) == "" {
-		return errors.New("no connection method found: WebhookBindAddress, WebhookURL or Token need to be configured")
+		return errNoConnectionMethod
 	}
 
 	appToken := b.GetString(appTokenConfig)
@@ -227,7 +227,7 @@ func (b *Bslack) JoinChannel(channel config.ChannelInfo) error {
 
 	channelInfo, err := b.channels.getChannel(channel.Name)
 	if err != nil {
-		return fmt.Errorf("could not join channel: %#v", err)
+		return fmt.Errorf("could not join channel: %w", err)
 	}
 
 	if strings.HasPrefix(channel.Name, "ID:") {
@@ -356,7 +356,7 @@ func (b *Bslack) sendAPI(msg config.Message) (string, error) {
 
 	channelInfo, err := b.channels.getChannel(msg.Channel)
 	if err != nil {
-		return "", fmt.Errorf("could not send message: %v", err)
+		return "", fmt.Errorf("could not send message: %w", err)
 	}
 
 	// this one is RTM specific

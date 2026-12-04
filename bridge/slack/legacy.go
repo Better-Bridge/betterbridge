@@ -1,8 +1,6 @@
 package bslack
 
 import (
-	"errors"
-
 	"github.com/Better-Bridge/betterbridge/bridge"
 	"github.com/Better-Bridge/betterbridge/matterhook"
 	"github.com/slack-go/slack"
@@ -85,7 +83,7 @@ func (b *BLegacy) Connect() error {
 	}
 
 	if b.GetString(incomingWebhookConfig) == "" && b.GetString(outgoingWebhookConfig) == "" && b.GetString(tokenConfig) == "" {
-		return errors.New("no connection method found. See that you have WebhookBindAddress, WebhookURL or Token configured")
+		return errNoConnectionMethodLegacy
 	}
 
 	return nil

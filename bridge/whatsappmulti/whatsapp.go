@@ -77,7 +77,7 @@ func (b *Bwhatsapp) Connect() error {
 
 	number := b.GetString(cfgNumber)
 	if number == "" {
-		return errors.New("whatsapp's telephone number need to be configured")
+		return errNoNumber
 	}
 
 	b.Log.Debugln("Connecting to WhatsApp..")
@@ -94,13 +94,13 @@ func (b *Bwhatsapp) Connect() error {
 
 		qrChan, err = b.wc.GetQRChannel(context.Background())
 		if err != nil && !errors.Is(err, whatsmeow.ErrQRStoreContainsID) {
-			return errors.New("failed to get QR channel:" + err.Error())
+			return fmt.Errorf("failed to get QR channel: %w", err)
 		}
 	}
 
 	err = b.wc.Connect()
 	if err != nil {
-		return errors.New("failed to connect to WhatsApp: " + err.Error())
+		return fmt.Errorf("failed to connect to WhatsApp: %w", err)
 	}
 
 	if b.wc.Store.ID == nil {
@@ -121,7 +121,7 @@ func (b *Bwhatsapp) Connect() error {
 
 		err = b.wc.Connect()
 		if err != nil {
-			return errors.New("failed to connect to WhatsApp: " + err.Error())
+			return fmt.Errorf("failed to connect to WhatsApp: %w", err)
 		}
 	}
 
@@ -129,12 +129,12 @@ func (b *Bwhatsapp) Connect() error {
 
 	b.contacts, err = b.wc.Store.Contacts.GetAllContacts(context.Background())
 	if err != nil {
-		return errors.New("failed to get contacts: " + err.Error())
+		return fmt.Errorf("failed to get contacts: %w", err)
 	}
 
 	b.joinedGroups, err = b.wc.GetJoinedGroups(context.Background())
 	if err != nil {
-		return errors.New("failed to get list of joined groups: " + err.Error())
+		return fmt.Errorf("failed to get list of joined groups: %w", err)
 	}
 
 	b.startedAt = time.Now()
@@ -211,11 +211,13 @@ func (b *Bwhatsapp) JoinChannel(channel config.ChannelInfo) error {
 			b.Log.Infof("%s %s", group.JID, group.Name)
 		}
 
-		return fmt.Errorf("please specify group's JID from the list above instead of the name '%s'", channel.Name)
+		return fmt.Errorf("%w '%s'", errGroupByName, channel.Name)
 	case 1:
-		return fmt.Errorf("group name might change. Please configure gateway with channel=\"%v\" instead of channel=\"%v\"", foundGroups[0], channel.Name)
+		return fmt.Errorf("%w. Please configure gateway with channel=\"%v\" instead of channel=\"%v\"",
+			errGroupNameChanges, foundGroups[0], channel.Name)
 	default:
-		return fmt.Errorf("there is more than one group with name '%s'. Please specify one of JIDs as channel name: %v", channel.Name, foundGroups)
+		return fmt.Errorf("%w: '%s'. Please specify one of JIDs as channel name: %v",
+			errGroupAmbiguous, channel.Name, foundGroups)
 	}
 }
 

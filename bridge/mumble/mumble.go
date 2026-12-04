@@ -3,7 +3,6 @@ package bmumble
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -92,7 +91,7 @@ func (b *Bmumble) JoinChannel(channel config.ChannelInfo) error {
 	channelID := uint32(cid)
 	if b.Channel != nil && *b.Channel != channelID {
 		b.Log.Fatalf("Cannot join channel ID '%d', already joined to channel ID %d", channelID, *b.Channel)
-		return errors.New("the Mumble bridge can only join a single channel")
+		return errOneChannelOnly
 	}
 
 	b.Channel = &channelID
@@ -226,7 +225,7 @@ func (b *Bmumble) doConnect() error {
 func (b *Bmumble) doJoin(client *gumble.Client, channelID uint32) error {
 	channel, ok := client.Channels[channelID]
 	if !ok {
-		return fmt.Errorf("no channel with ID %d", channelID)
+		return fmt.Errorf("%w %d", errChannelIDNotFound, channelID)
 	}
 
 	client.Self.Move(channel)

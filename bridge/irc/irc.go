@@ -2,7 +2,6 @@ package birc
 
 import (
 	"crypto/tls"
-	"errors"
 	"fmt"
 	"hash/crc32"
 	"io"
@@ -101,7 +100,7 @@ func New(cfg *bridge.Config) bridge.Bridger {
 
 func (b *Birc) Connect() error {
 	if b.GetBool("UseSASL") && b.GetString("TLSClientCertificate") != "" {
-		return errors.New("you can't enable SASL and TLSClientCertificate at the same time")
+		return errSASLAndClientCert
 	}
 
 	b.Local = make(chan config.Message, b.MessageQueue+10)

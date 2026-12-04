@@ -1,7 +1,6 @@
 package gateway
 
 import (
-	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -43,7 +42,7 @@ func NewRouter(rootLogger *logrus.Logger, cfg config.Config, bridgeMap map[strin
 	for idx := range gwconfigs {
 		entry := &gwconfigs[idx]
 		if entry.Name == "" {
-			return nil, fmt.Errorf("%s", "Gateway without name found")
+			return nil, errGatewayNoName
 		}
 
 		if !entry.Enable {
@@ -52,7 +51,7 @@ func NewRouter(rootLogger *logrus.Logger, cfg config.Config, bridgeMap map[strin
 		}
 
 		if _, ok := r.Gateways[entry.Name]; ok {
-			return nil, fmt.Errorf("Gateway with name %s already exists", entry.Name)
+			return nil, fmt.Errorf("%w: %s", errGatewayExists, entry.Name)
 		}
 
 		r.Gateways[entry.Name] = New(rootLogger, entry, r)
@@ -73,14 +72,16 @@ func (r *Router) Start() error {
 	m := make(map[string]*bridge.Bridge)
 
 	if len(r.Gateways) == 0 {
-		return errors.New("no [[gateway]] configured. See https://github.com/42wim/matterbridge/wiki/How-to-create-your-config for more info")
+		return fmt.Errorf("%w. See https://github.com/42wim/matterbridge/wiki/How-to-create-your-config for more info",
+			errNoGateways)
 	}
 
 	for _, gw := range r.Gateways {
 		r.logger.Infof("Parsing gateway %s", gw.Name)
 
 		if len(gw.Bridges) == 0 {
-			return fmt.Errorf("no bridges configured for gateway %s. See https://github.com/42wim/matterbridge/wiki/How-to-create-your-config for more info", gw.Name)
+			return fmt.Errorf("%w %s. See https://github.com/42wim/matterbridge/wiki/How-to-create-your-config for more info",
+				errNoBridges, gw.Name)
 		}
 
 		for _, br := range gw.Bridges {
@@ -93,7 +94,7 @@ func (r *Router) Start() error {
 
 		err := br.Connect()
 		if err != nil {
-			e := fmt.Errorf("Bridge %s failed to start: %v", br.Account, err)
+			e := fmt.Errorf("bridge %s failed to start: %w", br.Account, err)
 			if r.disableBridge(br, e) {
 				continue
 			}
@@ -103,7 +104,7 @@ func (r *Router) Start() error {
 
 		err = br.JoinChannels()
 		if err != nil {
-			e := fmt.Errorf("Bridge %s failed to join channel: %v", br.Account, err)
+			e := fmt.Errorf("bridge %s failed to join channel: %w", br.Account, err)
 			if r.disableBridge(br, e) {
 				continue
 			}

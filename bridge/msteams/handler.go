@@ -42,7 +42,7 @@ func (b *Bmsteams) handleDownloadFile(rmsg *config.Message, filename, weburl str
 	// Actually download the file.
 	data, err := helper.DownloadFile(realURL)
 	if err != nil {
-		return fmt.Errorf("download %s failed %#v", weburl, err)
+		return fmt.Errorf("download %s failed: %w", weburl, err)
 	}
 
 	// If a comment is attached to the file(s) it is in the 'Text' field of the teams messge event

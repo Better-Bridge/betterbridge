@@ -248,7 +248,7 @@ func (b *channels) getChannelBy(lookupKey string, lookupMap map[string]*slack.Ch
 		return channel, nil
 	}
 
-	return nil, fmt.Errorf("channel %s not found", lookupKey)
+	return nil, fmt.Errorf("%w: %s", errChannelNotFound, lookupKey)
 }
 
 func (b *channels) getChannelMembers(users *users) config.ChannelMembers {

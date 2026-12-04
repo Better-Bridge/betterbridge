@@ -183,7 +183,7 @@ func (c *Client) Send(msg OMessage) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+		return fmt.Errorf("%w: %d", errStatusCode, resp.StatusCode)
 	}
 
 	return nil

@@ -1,7 +1,6 @@
 package brocketchat
 
 import (
-	"errors"
 	"strings"
 	"sync"
 
@@ -90,7 +89,7 @@ func (b *Brocketchat) Connect() error {
 
 	if b.GetString("WebhookBindAddress") == "" && b.GetString("WebhookURL") == "" &&
 		b.GetString("Login") == "" {
-		return errors.New("no connection method found. See that you have WebhookBindAddress, WebhookURL or Login/Password/Server configured")
+		return errNoConnectionMethod
 	}
 
 	return nil

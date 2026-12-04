@@ -905,7 +905,7 @@ func (b *Bmatrix) handleDownloadFile(rmsg *config.Message, content event.Content
 	rmsg.Extra = make(map[string][]any)
 
 	if url, ok = content.Raw["url"].(string); !ok {
-		return fmt.Errorf("url isn't a %T", url)
+		return fmt.Errorf("url isn't a %T: %w", url, errFieldType)
 	}
 	// Matrix downloads now have to be authenticated with an access token
 	// See https://github.com/matrix-org/matrix-spec-proposals/blob/main/proposals/3916-authentication-for-media.md
@@ -913,21 +913,21 @@ func (b *Bmatrix) handleDownloadFile(rmsg *config.Message, content event.Content
 	url = strings.ReplaceAll(url, "mxc://", b.GetString("Server")+"/_matrix/client/v1/media/download/")
 
 	if info, ok = content.Raw["info"].(map[string]any); !ok {
-		return fmt.Errorf("info isn't a %T", info)
+		return fmt.Errorf("info isn't a %T: %w", info, errFieldType)
 	}
 
 	if name, ok = content.Raw["body"].(string); !ok {
-		return fmt.Errorf("name isn't a %T", name)
+		return fmt.Errorf("name isn't a %T: %w", name, errFieldType)
 	}
 	// The attachment caption is the raw, unadultered message body
 	caption := name
 
 	if msgtype, ok = content.Raw["msgtype"].(string); !ok {
-		return fmt.Errorf("msgtype isn't a %T", msgtype)
+		return fmt.Errorf("msgtype isn't a %T: %w", msgtype, errFieldType)
 	}
 
 	if mtype, ok = info["mimetype"].(string); !ok {
-		return fmt.Errorf("mtype isn't a %T", mtype)
+		return fmt.Errorf("mtype isn't a %T: %w", mtype, errFieldType)
 	}
 
 	b.Log.Debugf("Processing attachment %s with mimetype %s", name, mtype)

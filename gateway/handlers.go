@@ -142,7 +142,7 @@ func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 
 	err := os.Mkdir(dir, os.ModePerm)
 	if err != nil && !os.IsExist(err) {
-		return fmt.Errorf("mediaserver path failed, could not mkdir: %s %#v", err, err)
+		return fmt.Errorf("mediaserver path failed, could not mkdir: %w", err)
 	}
 
 	path := dir + "/" + fi.Name
@@ -150,7 +150,7 @@ func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 
 	err = os.WriteFile(path, *fi.Data, os.ModePerm) //nolint:gosec
 	if err != nil {
-		return fmt.Errorf("mediaserver path failed, could not writefile: %s %#v", err, err)
+		return fmt.Errorf("mediaserver path failed, could not writefile: %w", err)
 	}
 
 	return nil

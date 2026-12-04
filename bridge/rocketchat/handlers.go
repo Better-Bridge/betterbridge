@@ -135,7 +135,7 @@ func (b *Brocketchat) handleDownloadFile(rmsg *config.Message, file *models.Atta
 
 	data, err := helper.DownloadFileAuthRocket(downloadURL, b.user.Token, b.user.ID)
 	if err != nil {
-		return fmt.Errorf("download %s failed %#v", downloadURL, err)
+		return fmt.Errorf("download %s failed: %w", downloadURL, err)
 	}
 
 	helper.HandleDownloadData(b.Log, rmsg, file.Title, rmsg.Text, downloadURL, data, b.General)

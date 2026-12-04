@@ -2,7 +2,6 @@ package bdiscord
 
 import (
 	"bytes"
-	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -121,7 +120,7 @@ func (b *Bdiscord) Connect() error {
 		// Complain about an ambiguous Server setting. Two Discord servers could have the same title!
 		// For IDs, practically this will never happen. It would only trigger if some server's name is also an ID.
 		if b.guildID != "" {
-			return fmt.Errorf("found multiple Discord servers with the same name %#v, expected to see only one", serverName)
+			return fmt.Errorf("%w %#v, expected to see only one", errMultipleServers, serverName)
 		}
 
 		// Getting this guild's channel could result in a permission error
@@ -136,7 +135,7 @@ func (b *Bdiscord) Connect() error {
 
 	// If we couldn't find a guild, we print extra debug information and return a nice error
 	if b.guildID == "" {
-		err = fmt.Errorf("could not find Discord server %#v", b.GetString("Server"))
+		err = fmt.Errorf("%w %#v", errServerNotFound, b.GetString("Server"))
 		b.Log.Error(err.Error())
 
 		// Print all of the possible server values
@@ -174,7 +173,7 @@ func (b *Bdiscord) Connect() error {
 		message += "If you rely on the old-OLD (non-editing) behaviour, can move the WebhookURL to specific channel sections."
 		b.Log.Errorln(message)
 
-		return errors.New("use of removed WebhookURL setting")
+		return errWebhookURLRemoved
 	}
 
 	if b.GetInt("debuglevel") == 2 {
@@ -204,7 +203,7 @@ func (b *Bdiscord) Connect() error {
 
 		whID, whToken, ok := b.splitURL(channel.Options.WebhookURL)
 		if !ok {
-			return fmt.Errorf("failed to parse WebhookURL %#v for channel %#v", channel.Options.WebhookURL, channel.ID)
+			return fmt.Errorf("%w %#v for channel %#v", errBadWebhookURL, channel.Options.WebhookURL, channel.ID)
 		}
 
 		b.transmitter.AddWebhook(channelID, &discordgo.Webhook{
@@ -295,7 +294,7 @@ func (b *Bdiscord) Send(msg config.Message) (string, error) {
 
 	channelID := b.getChannelID(msg.Channel)
 	if channelID == "" {
-		return "", fmt.Errorf("Could not find channelID for %v", msg.Channel)
+		return "", fmt.Errorf("%w %v", errChannelIDNotFound, msg.Channel)
 	}
 
 	if msg.Event == config.EventUserTyping {
@@ -371,7 +370,7 @@ func (b *Bdiscord) handleEventBotUser(msg *config.Message, channelID string) (st
 			return "", err
 		}
 
-		return "", fmt.Errorf("file %s not found", msg.ID)
+		return "", fmt.Errorf("%w: %s", errFileNotFound, msg.ID)
 	}
 
 	// Upload a file if it exists
@@ -459,7 +458,7 @@ func (b *Bdiscord) handleUploadFile(msg *config.Message, channelID string) (stri
 
 		res, err := b.c.ChannelMessageSendComplex(channelID, &m)
 		if err != nil {
-			return "", fmt.Errorf("file upload failed: %s", err)
+			return "", fmt.Errorf("file upload failed: %w", err)
 		}
 
 		// link file_upload_nativeID (file ID from the original bridge) to our upload id

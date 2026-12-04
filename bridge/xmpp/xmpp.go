@@ -112,7 +112,7 @@ func (b *Bxmpp) JoinChannel(channel config.ChannelInfo) error {
 func (b *Bxmpp) Send(msg config.Message) (string, error) {
 	// should be fixed by using a cache instead of dropping
 	if !b.Connected() {
-		return "", fmt.Errorf("bridge %s not connected, dropping message %#v to bridge", b.Account, msg)
+		return "", fmt.Errorf("%w: bridge %s, message %#v", errNotConnected, b.Account, msg)
 	}
 	// ignore delete messages
 	if msg.Event == config.EventMsgDelete {
@@ -185,7 +185,7 @@ func (b *Bxmpp) createXMPP() error {
 	switch {
 	case !b.GetBool("Anonymous"):
 		if !strings.Contains(b.GetString("Jid"), "@") {
-			return fmt.Errorf("the Jid %s doesn't contain an @", b.GetString("Jid"))
+			return fmt.Errorf("%w: %s", errJidNoAt, b.GetString("Jid"))
 		}
 
 		serverName = strings.Split(b.GetString("Jid"), "@")[1]
