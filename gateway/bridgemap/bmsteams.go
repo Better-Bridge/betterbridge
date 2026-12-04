@@ -6,6 +6,6 @@ import (
 	bmsteams "github.com/Better-Bridge/betterbridge/bridge/msteams"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["msteams"] = bmsteams.New
 }

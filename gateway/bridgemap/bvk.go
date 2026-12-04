@@ -6,6 +6,6 @@ import (
 	bvk "github.com/Better-Bridge/betterbridge/bridge/vk"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["vk"] = bvk.New
 }

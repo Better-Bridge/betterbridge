@@ -6,6 +6,6 @@ import (
 	brocketchat "github.com/Better-Bridge/betterbridge/bridge/rocketchat"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["rocketchat"] = brocketchat.New
 }

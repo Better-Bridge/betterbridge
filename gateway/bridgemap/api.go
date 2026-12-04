@@ -6,6 +6,6 @@ import (
 	"github.com/Better-Bridge/betterbridge/bridge/api"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["api"] = api.New
 }

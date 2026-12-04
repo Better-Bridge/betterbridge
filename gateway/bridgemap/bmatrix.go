@@ -6,7 +6,7 @@ import (
 	bmatrix "github.com/Better-Bridge/betterbridge/bridge/matrix"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["matrix"] = bmatrix.New
 	ReactionSupport["matrix"] = struct{}{}
 }

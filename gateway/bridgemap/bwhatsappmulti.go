@@ -6,7 +6,7 @@ import (
 	bwhatsapp "github.com/Better-Bridge/betterbridge/bridge/whatsappmulti"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["whatsapp"] = bwhatsapp.New
 	ReactionSupport["whatsapp"] = struct{}{}
 }

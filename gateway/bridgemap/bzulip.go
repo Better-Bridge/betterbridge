@@ -6,6 +6,6 @@ import (
 	bzulip "github.com/Better-Bridge/betterbridge/bridge/zulip"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["zulip"] = bzulip.New
 }

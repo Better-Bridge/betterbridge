@@ -6,6 +6,6 @@ import (
 	bxmpp "github.com/Better-Bridge/betterbridge/bridge/xmpp"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["xmpp"] = bxmpp.New
 }

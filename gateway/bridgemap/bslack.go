@@ -6,7 +6,7 @@ import (
 	bslack "github.com/Better-Bridge/betterbridge/bridge/slack"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["slack-legacy"] = bslack.NewLegacy
 	FullMap["slack"] = bslack.New
 	UserTypingSupport["slack"] = struct{}{}

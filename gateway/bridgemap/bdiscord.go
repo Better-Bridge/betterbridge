@@ -6,7 +6,7 @@ import (
 	bdiscord "github.com/Better-Bridge/betterbridge/bridge/discord"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["discord"] = bdiscord.New
 	UserTypingSupport["discord"] = struct{}{}
 	ReactionSupport["discord"] = struct{}{}

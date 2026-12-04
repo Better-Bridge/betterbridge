@@ -6,7 +6,7 @@ import (
 	btelegram "github.com/Better-Bridge/betterbridge/bridge/telegram"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["telegram"] = btelegram.New
 	ReactionSupport["telegram"] = struct{}{}
 }

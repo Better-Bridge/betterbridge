@@ -6,6 +6,6 @@ import (
 	bmumble "github.com/Better-Bridge/betterbridge/bridge/mumble"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["mumble"] = bmumble.New
 }

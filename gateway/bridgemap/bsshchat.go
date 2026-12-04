@@ -6,6 +6,6 @@ import (
 	bsshchat "github.com/Better-Bridge/betterbridge/bridge/sshchat"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["sshchat"] = bsshchat.New
 }

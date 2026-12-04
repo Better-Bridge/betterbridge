@@ -6,6 +6,6 @@ import (
 	btalk "github.com/Better-Bridge/betterbridge/bridge/nctalk"
 )
 
-func init() {
+func init() { //nolint:gochecknoinits
 	FullMap["nctalk"] = btalk.New
 }
