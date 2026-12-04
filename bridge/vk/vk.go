@@ -110,9 +110,9 @@ func (b *Bvk) Send(msg config.Message) (string, error) {
 		params["random_id"] = time.Now().Unix()
 		params["peer_ids"] = msg.Channel
 
-		res, e := b.c.MessagesSendPeerIDs(params)
-		if e != nil {
-			return "", err
+		res, sendErr := b.c.MessagesSendPeerIDs(params)
+		if sendErr != nil {
+			return "", sendErr
 		}
 
 		return strconv.Itoa(res[0].ConversationMessageID), nil
