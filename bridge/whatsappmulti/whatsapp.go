@@ -261,7 +261,7 @@ func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (st
 
 	b.Log.Debugf("=> Sending %#v as a document", msg)
 
-	ID := whatsmeow.GenerateMessageID()
+	ID := b.wc.GenerateMessageID()
 	_, err = b.wc.SendMessage(context.TODO(), groupJID, &message, whatsmeow.SendRequestExtra{ID: ID})
 
 	return ID, err
@@ -385,7 +385,7 @@ func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (strin
 	caption := msg.Username + fi.Comment + "\u2B06" // the char on the end is upwards arrow emoji
 	captionMessage.Conversation = &caption
 
-	captionID := whatsmeow.GenerateMessageID()
+	captionID := b.wc.GenerateMessageID()
 	_, err = b.wc.SendMessage(context.TODO(), groupJID, &captionMessage, whatsmeow.SendRequestExtra{ID: captionID})
 
 	return ID, err
@@ -417,7 +417,7 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 			return "", nil
 		}
 
-		_, err := b.wc.RevokeMessage(context.Background(), groupJID, msg.ID)
+		_, err := b.wc.SendMessage(context.Background(), groupJID, b.wc.BuildRevoke(groupJID, types.EmptyJID, msg.ID))
 
 		return "", err
 	}
@@ -486,7 +486,7 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 
 func (b *Bwhatsapp) sendMessage(rmsg config.Message, message *waE2E.Message) (string, error) {
 	groupJID, _ := types.ParseJID(rmsg.Channel)
-	ID := whatsmeow.GenerateMessageID()
+	ID := b.wc.GenerateMessageID()
 
 	_, err := b.wc.SendMessage(context.Background(), groupJID, message, whatsmeow.SendRequestExtra{ID: ID})
 

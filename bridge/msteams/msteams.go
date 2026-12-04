@@ -87,10 +87,9 @@ func (b *Bmsteams) Disconnect() error {
 func (b *Bmsteams) JoinChannel(channel config.ChannelInfo) error {
 	go func(name string) {
 		for {
+			// poll only returns on an error
 			err := b.poll(name)
-			if err != nil {
-				b.Log.Errorf("polling failed for %s: %s. retrying in 5 seconds", name, err)
-			}
+			b.Log.Errorf("polling failed for %s: %s. retrying in 5 seconds", name, err)
 
 			time.Sleep(time.Second * 5)
 		}
