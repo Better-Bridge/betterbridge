@@ -336,73 +336,7 @@ func (b *Bxmpp) handleXMPP() error {
 
 		switch v := m.(type) {
 		case xmpp.Chat:
-			if v.Type == "error" {
-				b.Log.Warn("Received error message from the server")
-				b.Log.Warnf("%#v", v)
-
-				continue
-			}
-
-			if v.Type == groupchatType {
-				b.Log.Debugf("== Receiving %#v", v)
-
-				// Skip invalid messages.
-				if b.skipMessage(v) {
-					continue
-				}
-
-				var event string
-				if strings.Contains(v.Text, "has set the subject to:") {
-					event = config.EventTopicChange
-				}
-
-				available, sok := b.avatarAvailability[v.Remote]
-				avatar := ""
-
-				if !sok {
-					b.Log.Debugf("Requesting avatar data")
-					b.avatarAvailability[v.Remote] = false
-
-					err := b.xc.AvatarRequestData(v.Remote)
-					if err != nil {
-						b.Log.Errorf("Requesting avatar of %s failed: %s", v.Remote, err)
-					}
-				} else if available {
-					avatar = getAvatar(b.avatarMap, v.Remote, b.General)
-				}
-
-				rnick, rchan := b.parseJID(v.Remote)
-				rmsg := config.Message{
-					Username: rnick,
-					Text:     v.Text,
-					Channel:  rchan,
-					Account:  b.Account,
-					Avatar:   avatar,
-					UserID:   v.Remote,
-					// Here the stanza-id has been set by the server and can be used to provide replies
-					// as explained in XEP-0461 https://xmpp.org/extensions/xep-0461.html#business-id
-					ID:    v.StanzaID.ID,
-					Event: event,
-					Extra: make(map[string][]any),
-				}
-
-				// Check if we have an action event.
-				var ok bool
-
-				rmsg.Text, ok = b.replaceAction(rmsg.Text)
-				if ok {
-					rmsg.Event = config.EventUserAction
-				}
-
-				if b.handleDownloadFile(&rmsg, &v) {
-					continue
-				}
-
-				b.Log.Debugf("<= Sending message from %s on %s to gateway", rmsg.Username, b.Account)
-				b.Log.Debugf("<= Message is %#v", rmsg)
-
-				b.Remote <- rmsg
-			}
+			b.handleChat(v)
 		case xmpp.AvatarData:
 			b.handleDownloadAvatar(v)
 			b.avatarAvailability[v.From] = true
@@ -410,73 +344,172 @@ func (b *Bxmpp) handleXMPP() error {
 		case xmpp.Presence:
 			// Do nothing.
 		case xmpp.DiscoItems:
-			// Received a list of items, most likely from trying to find the HTTP upload server
-			// Send a disco info query to all items to find out which is which
-			//
-			// HTTP_UPLOAD_DISCO step 2
-			for _, item := range v.Items {
-				_, err := b.xc.DiscoverInfo(item.Jid)
-				if err != nil {
-					b.Log.WithError(err).Warnf("Failed to disco info from %s", item.Jid)
-				}
-			}
+			b.discoverItems(v)
 		case xmpp.DiscoResult:
-			// Received disco info about a specific item, most likely from trying
-			// to find the HTTP upload server.
-			for _, identity := range v.Identities {
-				if identity.Type != "file" || identity.Category != "store" {
-					// Filter out disco info about everything else.
-					continue
-				}
-
-				// HTTP_UPLOAD_DISCO step 3
-				foundSize := b.extractMaxSizeFromX(&v.X)
-
-				b.Log.Debugf("Found HTTP file upload component %s (maximum size: %d)", v.From, foundSize)
-				b.Lock()
-				b.httpUploadComponent = v.From
-				b.httpUploadMaxSize = foundSize
-				b.Unlock()
-			}
+			b.handleDiscoResult(v)
 		case xmpp.Slot:
-			// HTTP_UPLOAD_SLOT step 2
-			b.Log.Debugf("Received upload slot ID %s", v.ID)
-			b.Lock()
-			entry, ok := b.httpUploadBuffer[v.ID]
-			b.Unlock()
-
-			if !ok {
-				b.Log.Warnf("Received upload slot ID %s doesn't match a known file", v.ID)
-				continue
-			}
-
-			b.Log.Debugf("Preparing to upload file %s to %s", entry.FileInfo.Name, v.Put.Url)
-
-			go func() {
-				headers := make(map[string]string)
-				headers["Content-Type"] = entry.Mime
-
-				for _, h := range v.Put.Headers {
-					switch h.Name {
-					case "Authorization", "Cookie", "Expires":
-						b.Log.Debugf("Setting header %s to %s", h.Name, h.Value)
-						headers[h.Name] = h.Value
-					default:
-						b.Log.Warnf("Unknown header from HTTP upload component: %s: %s", h.Name, h.Value)
-					}
-				}
-
-				err := b.HttpUpload(http.MethodPut, v.Put.Url, headers, entry.FileInfo.Data, []int{http.StatusOK, http.StatusCreated})
-				if err != nil {
-					b.Log.WithError(err).Warnf("Failed to upload file %s", entry.FileInfo.Name)
-				}
-
-				// Actually perform the chat announcement
-				// HTTP_UPLOAD_SLOT step 3
-				b.announceUploadedFile(entry.To, entry.Text, entry.Description, v.Get.Url)
-			}()
+			b.handleUploadSlot(v)
 		}
 	}
+}
+
+// handleChat sends groupchat messages to the gateway and logs error messages from the server.
+func (b *Bxmpp) handleChat(v xmpp.Chat) {
+	if v.Type == "error" {
+		b.Log.Warn("Received error message from the server")
+		b.Log.Warnf("%#v", v)
+
+		return
+	}
+
+	if v.Type != groupchatType {
+		return
+	}
+
+	b.Log.Debugf("== Receiving %#v", v)
+
+	// Skip invalid messages.
+	if b.skipMessage(v) {
+		return
+	}
+
+	var event string
+	if strings.Contains(v.Text, "has set the subject to:") {
+		event = config.EventTopicChange
+	}
+
+	rnick, rchan := b.parseJID(v.Remote)
+	rmsg := config.Message{
+		Username: rnick,
+		Text:     v.Text,
+		Channel:  rchan,
+		Account:  b.Account,
+		Avatar:   b.avatarURL(v.Remote),
+		UserID:   v.Remote,
+		// Here the stanza-id has been set by the server and can be used to provide replies
+		// as explained in XEP-0461 https://xmpp.org/extensions/xep-0461.html#business-id
+		ID:    v.StanzaID.ID,
+		Event: event,
+		Extra: make(map[string][]any),
+	}
+
+	// Check if we have an action event.
+	var ok bool
+
+	rmsg.Text, ok = b.replaceAction(rmsg.Text)
+	if ok {
+		rmsg.Event = config.EventUserAction
+	}
+
+	if b.handleDownloadFile(&rmsg, &v) {
+		return
+	}
+
+	b.Log.Debugf("<= Sending message from %s on %s to gateway", rmsg.Username, b.Account)
+	b.Log.Debugf("<= Message is %#v", rmsg)
+
+	b.Remote <- rmsg
+}
+
+// avatarURL returns the avatar URL of remote once its avatar is available. The first time
+// remote is seen, it requests the avatar data and returns "".
+func (b *Bxmpp) avatarURL(remote string) string {
+	available, sok := b.avatarAvailability[remote]
+	if sok {
+		if available {
+			return getAvatar(b.avatarMap, remote, b.General)
+		}
+
+		return ""
+	}
+
+	b.Log.Debugf("Requesting avatar data")
+	b.avatarAvailability[remote] = false
+
+	err := b.xc.AvatarRequestData(remote)
+	if err != nil {
+		b.Log.Errorf("Requesting avatar of %s failed: %s", remote, err)
+	}
+
+	return ""
+}
+
+// discoverItems sends a disco info query to every item in v.
+//
+// Received a list of items, most likely from trying to find the HTTP upload server
+// Send a disco info query to all items to find out which is which
+//
+// HTTP_UPLOAD_DISCO step 2
+func (b *Bxmpp) discoverItems(v xmpp.DiscoItems) {
+	for _, item := range v.Items {
+		_, err := b.xc.DiscoverInfo(item.Jid)
+		if err != nil {
+			b.Log.WithError(err).Warnf("Failed to disco info from %s", item.Jid)
+		}
+	}
+}
+
+// handleDiscoResult records v as the HTTP upload component if it is a file store.
+//
+// Received disco info about a specific item, most likely from trying
+// to find the HTTP upload server.
+func (b *Bxmpp) handleDiscoResult(v xmpp.DiscoResult) {
+	for _, identity := range v.Identities {
+		if identity.Type != "file" || identity.Category != "store" {
+			// Filter out disco info about everything else.
+			continue
+		}
+
+		// HTTP_UPLOAD_DISCO step 3
+		foundSize := b.extractMaxSizeFromX(&v.X)
+
+		b.Log.Debugf("Found HTTP file upload component %s (maximum size: %d)", v.From, foundSize)
+		b.Lock()
+		b.httpUploadComponent = v.From
+		b.httpUploadMaxSize = foundSize
+		b.Unlock()
+	}
+}
+
+// handleUploadSlot uploads the buffered file for slot v in the background, then announces it.
+//
+// HTTP_UPLOAD_SLOT step 2
+func (b *Bxmpp) handleUploadSlot(v xmpp.Slot) {
+	b.Log.Debugf("Received upload slot ID %s", v.ID)
+	b.Lock()
+	entry, ok := b.httpUploadBuffer[v.ID]
+	b.Unlock()
+
+	if !ok {
+		b.Log.Warnf("Received upload slot ID %s doesn't match a known file", v.ID)
+		return
+	}
+
+	b.Log.Debugf("Preparing to upload file %s to %s", entry.FileInfo.Name, v.Put.Url)
+
+	go func() {
+		headers := make(map[string]string)
+		headers["Content-Type"] = entry.Mime
+
+		for _, h := range v.Put.Headers {
+			switch h.Name {
+			case "Authorization", "Cookie", "Expires":
+				b.Log.Debugf("Setting header %s to %s", h.Name, h.Value)
+				headers[h.Name] = h.Value
+			default:
+				b.Log.Warnf("Unknown header from HTTP upload component: %s: %s", h.Name, h.Value)
+			}
+		}
+
+		err := b.HttpUpload(http.MethodPut, v.Put.Url, headers, entry.FileInfo.Data, []int{http.StatusOK, http.StatusCreated})
+		if err != nil {
+			b.Log.WithError(err).Warnf("Failed to upload file %s", entry.FileInfo.Name)
+		}
+
+		// Actually perform the chat announcement
+		// HTTP_UPLOAD_SLOT step 3
+		b.announceUploadedFile(entry.To, entry.Text, entry.Description, v.Get.Url)
+	}()
 }
 
 func (b *Bxmpp) replaceAction(text string) (string, bool) {
