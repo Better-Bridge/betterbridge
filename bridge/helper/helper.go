@@ -377,6 +377,7 @@ func ParseMarkdown(input string, logger *logrus.Entry) string {
 	)
 
 	var buf bytes.Buffer
+
 	err := md.Convert(actualInput, &buf)
 	if err != nil {
 		logger.Debugf("markdown parser errored with %#v with input \"%v\"\n\n", err, input)
@@ -415,7 +416,9 @@ func ConvertWebPToPNG(data *[]byte) error {
 	var output []byte
 
 	w := bytes.NewBuffer(output)
-	if err := png.Encode(w, m); err != nil {
+
+	err = png.Encode(w, m)
+	if err != nil {
 		return err
 	}
 

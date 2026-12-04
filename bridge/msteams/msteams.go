@@ -177,7 +177,6 @@ func (b *Bmsteams) poll(channelName string) error {
 		}
 
 		for _, msg := range slices.Backward(res) {
-
 			if mtime, ok := msgmap[*msg.ID]; ok {
 				if mtime.Equal(*msg.CreatedDateTime) && msg.LastModifiedDateTime == nil {
 					continue

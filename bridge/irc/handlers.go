@@ -765,6 +765,7 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 func (b *Birc) handleRunCommands() {
 	for _, cmd := range b.GetStringSlice("RunCommands") {
 		cmd = strings.ReplaceAll(cmd, "{BOTNICK}", b.Nick)
+
 		err := b.i.Cmd.SendRaw(cmd)
 		if err != nil {
 			b.Log.Errorf("RunCommands %s failed: %s", cmd, err)

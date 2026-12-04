@@ -66,6 +66,7 @@ func (r *Router) handleEventRejoinChannels(msg *config.Message) {
 		for _, br := range gw.Bridges {
 			if msg.Account == br.Account {
 				br.Joined = make(map[string]bool)
+
 				err := br.JoinChannels()
 				if err != nil {
 					r.logger.Errorf("channel join failed for %s: %s", msg.Account, err)

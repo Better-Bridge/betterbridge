@@ -161,11 +161,12 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 	// Post normal message.
 	b.Log.Debugf("=> Sending message %#v", msg)
 
-	if _, err := b.xc.Send(xmpp.Chat{
+	_, err = b.xc.Send(xmpp.Chat{
 		Type:   groupchatType,
 		Remote: msg.Channel + "@" + b.GetString("Muc"),
 		Text:   msg.Username + msg.Text,
-	}); err != nil {
+	})
+	if err != nil {
 		return "", err
 	}
 

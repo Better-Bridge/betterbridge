@@ -142,6 +142,7 @@ func (b *API) handleHealthcheck(c echo.Context) error {
 
 func (b *API) handlePostMessage(c echo.Context) error {
 	message := config.Message{}
+
 	err := c.Bind(&message)
 	if err != nil {
 		return err
@@ -215,6 +216,7 @@ func (b *API) handleStream(c echo.Context) error {
 	c.Response().WriteHeader(http.StatusOK)
 
 	greet := b.getGreeting()
+
 	err := json.NewEncoder(c.Response()).Encode(greet)
 	if err != nil {
 		return err

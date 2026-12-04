@@ -300,6 +300,7 @@ func (b *Bslack) sendWebhook(msg config.Message) error {
 				UserName: rmsg.Username,
 				Text:     rmsg.Text,
 			}
+
 			err := b.mh.Send(matterMessage)
 			if err != nil {
 				b.Log.Errorf("Failed to send message: %v", err)
@@ -322,6 +323,7 @@ func (b *Bslack) sendWebhook(msg config.Message) error {
 
 	// If we have native slack_attachments add them.
 	var attachs []slack.Attachment
+
 	for _, attach := range msg.Extra[sSlackAttachment] {
 		if a, isAttach := attach.([]slack.Attachment); isAttach {
 			attachs = append(attachs, a...)
