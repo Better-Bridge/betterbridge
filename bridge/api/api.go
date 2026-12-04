@@ -56,7 +56,7 @@ func New(cfg *bridge.Config) bridge.Bridger {
 	// Set RemoteNickFormat to a sane default
 	if !b.IsKeySet("RemoteNickFormat") {
 		b.Log.Debugln("RemoteNickFormat is unset, defaulting to \"{NICK}\"")
-		b.Config.Config.Viper().Set(b.GetConfigKey("RemoteNickFormat"), "{NICK}")
+		b.SetVal(b.GetConfigKey("RemoteNickFormat"), "{NICK}")
 	}
 
 	e.GET("/api/health", b.handleHealthcheck)

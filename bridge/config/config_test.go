@@ -2,12 +2,16 @@ package config
 
 import (
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sirupsen/logrus"
 	"github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // setUnset registers name with t.Setenv, so the test restores it, then unsets it.
@@ -95,4 +99,54 @@ ExtractNicks="not an array"
 	if assert.Len(t, hook.AllEntries(), 1, "a value of the wrong type is reported") {
 		assert.Equal(t, logrus.ErrorLevel, hook.LastEntry().Level)
 	}
+}
+
+// writeConfig writes a config whose irc.test Nick is nick.
+func writeConfig(t *testing.T, path, nick string) {
+	t.Helper()
+
+	require.NoError(t, os.WriteFile(path, []byte("[irc.test]\nNick=\""+nick+"\"\n"), 0o600))
+}
+
+// Settings are reloadable: a change to the config file is seen by readers, also while
+// they read concurrently. Run with -race.
+func TestConfigReloadsWhileBridgesRead(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "betterbridge.toml")
+	writeConfig(t, path, "first")
+
+	logger, _ := test.NewNullLogger()
+	cfg := NewConfig(logger, path)
+	cfg.SetVal("irc.test.Override", "kept")
+
+	stop := make(chan struct{})
+	done := make(chan struct{})
+
+	go func() {
+		defer close(done)
+
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				_, _ = cfg.GetString("irc.test.Nick")
+			}
+		}
+	}()
+
+	for i := range 5 {
+		nick := "nick" + strconv.Itoa(i)
+		writeConfig(t, path, nick)
+
+		assert.Eventually(t, func() bool {
+			got, _ := cfg.GetString("irc.test.Nick")
+			return got == nick
+		}, 5*time.Second, 10*time.Millisecond, "the reload of %s is seen", nick)
+	}
+
+	close(stop)
+	<-done
+
+	override, _ := cfg.GetString("irc.test.Override")
+	assert.Equal(t, "kept", override, "values set at runtime survive a reload")
 }

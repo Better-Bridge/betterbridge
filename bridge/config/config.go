@@ -332,6 +332,7 @@ type config struct {
 	v                             *viper.Viper
 	cv                            *BridgeValues
 	MediaDownloadBlackListRegexes *[]*regexp.Regexp
+	overrides                     map[string]any
 }
 
 // NewConfig instantiates a new configuration based on the specified configuration file path.
@@ -339,8 +340,6 @@ func NewConfig(rootLogger *logrus.Logger, cfgfile string) Config {
 	logger := rootLogger.WithFields(logrus.Fields{"prefix": "config"})
 
 	migrateLegacyEnv(logger)
-
-	viper.SetConfigFile(cfgfile)
 
 	input, err := os.ReadFile(cfgfile) //nolint:gosec
 	if err != nil {
@@ -370,10 +369,7 @@ func NewConfig(rootLogger *logrus.Logger, cfgfile string) Config {
 	// that's a slow operation.
 	mycfg.compileMediaDownloadBlackListRegexes()
 
-	viper.WatchConfig()
-	viper.OnConfigChange(func(e fsnotify.Event) {
-		logger.Println("Config file changed:", e.Name)
-	})
+	mycfg.watch(cfgfile, cfgtype)
 
 	return mycfg
 }
@@ -422,6 +418,9 @@ func (c *config) BridgeValues() *BridgeValues {
 }
 
 func (c *config) Viper() *viper.Viper {
+	c.RLock()
+	defer c.RUnlock()
+
 	return c.v
 }
 
@@ -528,6 +527,12 @@ func (c *config) SetVal(key string, value any) {
 
 	c.Lock()
 	c.v.Set(key, value)
+
+	if c.overrides == nil {
+		c.overrides = make(map[string]any)
+	}
+
+	c.overrides[key] = value
 	c.Unlock()
 }
 
@@ -550,6 +555,45 @@ func (c *config) IsFilenameBlacklisted(filename string) bool {
 	c.RUnlock()
 
 	return false
+}
+
+// watch reloads the configuration when cfgfile changes. A separate viper instance watches
+// the file, so viper's re-read never touches the instance bridges read from.
+func (c *config) watch(cfgfile, cfgtype string) {
+	watcher := viper.New()
+	watcher.SetConfigFile(cfgfile)
+	watcher.SetConfigType(cfgtype)
+	watcher.OnConfigChange(func(e fsnotify.Event) {
+		c.logger.Println("Config file changed:", e.Name)
+		c.reload(cfgfile, cfgtype)
+	})
+	watcher.WatchConfig()
+}
+
+// reload parses cfgfile into a new viper instance and swaps it in, keeping the values set
+// at runtime with SetVal. A file that fails to parse keeps the current configuration.
+func (c *config) reload(cfgfile, cfgtype string) {
+	input, err := os.ReadFile(cfgfile) //nolint:gosec
+	if err != nil {
+		c.logger.Errorf("Failed to reload configuration: %s", err)
+		return
+	}
+
+	v, err := newViper(input, cfgtype)
+	if err != nil {
+		c.logger.Errorf("Failed to reload configuration: %s", err)
+		return
+	}
+
+	c.Lock()
+	defer c.Unlock()
+
+	for key, value := range c.overrides {
+		v.Set(key, value)
+	}
+
+	c.v = v
+	c.compileMediaDownloadBlackListRegexes()
 }
 
 func GetIconURL(msg *Message, iconURL string) string {
@@ -668,30 +712,42 @@ func (c *config) handlePanic() {
 	}
 }
 
-func newConfigFromString(logger *logrus.Entry, input []byte, cfgtype string) *config {
-	viper.SetConfigType(cfgtype)
-	viper.SetDefault("General.RemoteNickFormat", "[{PROTOCOL}] <{NICK}> ") // fixes #162
-	viper.SetDefault("General.Charset", "utf-8")                           // fixes #120 (it's irc-only, but shouldn't hurt to put it here)
-	viper.SetDefault("General.MessageSplit", true)                         // fixes #190 (irc-only, but should be fine here.  Override it to prefer the girc split function)
-	viper.SetEnvPrefix(strings.TrimSuffix(envPrefix, "_"))
-	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
-	viper.AutomaticEnv()
+// newViper returns a viper instance of its own holding the configuration in input, with
+// our defaults and environment overrides.
+func newViper(input []byte, cfgtype string) (*viper.Viper, error) {
+	v := viper.New()
+	v.SetConfigType(cfgtype)
+	v.SetDefault("General.RemoteNickFormat", "[{PROTOCOL}] <{NICK}> ") // fixes #162
+	v.SetDefault("General.Charset", "utf-8")                           // fixes #120 (it's irc-only, but shouldn't hurt to put it here)
+	v.SetDefault("General.MessageSplit", true)                         // fixes #190 (irc-only, but should be fine here.  Override it to prefer the girc split function)
+	v.SetEnvPrefix(strings.TrimSuffix(envPrefix, "_"))
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_", "-", "_"))
+	v.AutomaticEnv()
 
-	err := viper.ReadConfig(bytes.NewBuffer(input))
+	err := v.ReadConfig(bytes.NewBuffer(input))
+	if err != nil {
+		return nil, err
+	}
+
+	return v, nil
+}
+
+func newConfigFromString(logger *logrus.Entry, input []byte, cfgtype string) *config {
+	v, err := newViper(input, cfgtype)
 	if err != nil {
 		logger.Fatalf("Failed to parse the configuration: %s", err)
 	}
 
 	cfg := &BridgeValues{}
 
-	err = viper.Unmarshal(cfg)
+	err = v.Unmarshal(cfg)
 	if err != nil {
 		logger.Fatalf("Failed to load the configuration: %s", err)
 	}
 
 	return &config{
 		logger: logger,
-		v:      viper.GetViper(),
+		v:      v,
 		cv:     cfg,
 	}
 }
