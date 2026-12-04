@@ -18,7 +18,7 @@ func CanConvertTgsToX() error {
 	return cmd.Run()
 }
 
-// ConvertTgsToWebP convert input data (which should be tgs format) to WebP format
+// ConvertTgsToX converts input data (which should be tgs format) to outputFormat.
 // This relies on an external command, which is ugly, but works.
 func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) error {
 	// lottie can't handle input from a pipe, so write to a temporary file:

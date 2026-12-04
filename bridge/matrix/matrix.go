@@ -186,7 +186,7 @@ func (b *Bmatrix) JoinChannel(channel config.ChannelInfo) error {
 	})
 }
 
-// Incoming messages from other bridges
+// Send handles incoming messages from other bridges.
 func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	b.Log.Debugf("=> Receiving %#v", msg)
 

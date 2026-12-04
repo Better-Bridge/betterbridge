@@ -221,7 +221,7 @@ func (b *Bwhatsapp) JoinChannel(channel config.ChannelInfo) error {
 	}
 }
 
-// Post a document message from the bridge to WhatsApp
+// PostDocumentMessage posts a document message from the bridge to WhatsApp.
 func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 
@@ -267,8 +267,8 @@ func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (st
 	return ID, err
 }
 
-// Post an image message from the bridge to WhatsApp
-// Handle, for sure image/jpeg, image/png and image/gif MIME types
+// PostImageMessage posts an image message from the bridge to WhatsApp.
+// It handles, for sure, image/jpeg, image/png and image/gif MIME types.
 func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (string, error) {
 	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
 	if !isFile {
@@ -306,7 +306,7 @@ func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (strin
 	return b.sendMessage(msg, &message)
 }
 
-// Post a video message from the bridge to WhatsApp
+// PostVideoMessage posts a video message from the bridge to WhatsApp.
 func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (string, error) {
 	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
 	if !isFile {
@@ -344,7 +344,7 @@ func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (strin
 	return b.sendMessage(msg, &message)
 }
 
-// Post audio inline
+// PostAudioMessage posts audio inline, followed by its caption.
 func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 

@@ -281,7 +281,7 @@ func HandleDownloadData(logger *logrus.Entry, msg *config.Message, name, comment
 	HandleDownloadData2(logger, msg, name, "", comment, url, data, general)
 }
 
-// HandleDownloadData adds the data for a remote file into a Matterbridge gateway message.
+// HandleDownloadData2 is HandleDownloadData that also records the file's native ID.
 func HandleDownloadData2(logger *logrus.Entry, msg *config.Message, name, id, comment, url string, data *[]byte, general *config.Protocol) {
 	var avatar bool
 
