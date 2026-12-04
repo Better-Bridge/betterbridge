@@ -176,7 +176,7 @@ func (b *Bwhatsapp) parseMessageID(id string) (*Replyable, error) {
 		sender, err := types.ParseJID(replyInfo[0])
 		if err == nil {
 			return &Replyable{
-				MessageID: types.MessageID(replyInfo[1]),
+				MessageID: replyInfo[1],
 				Sender:    sender,
 			}, nil
 		}
