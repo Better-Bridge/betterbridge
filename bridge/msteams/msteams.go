@@ -152,7 +152,6 @@ func (b *Bmsteams) getMessages(channel string) ([]msgraph.ChatMessage, error) {
 	return rct, nil
 }
 
-//nolint:gocognit
 func (b *Bmsteams) poll(channelName string) error {
 	msgmap := make(map[string]time.Time)
 
@@ -164,10 +163,7 @@ func (b *Bmsteams) poll(channelName string) error {
 	}
 
 	for _, msg := range res {
-		msgmap[*msg.ID] = *msg.CreatedDateTime
-		if msg.LastModifiedDateTime != nil {
-			msgmap[*msg.ID] = *msg.LastModifiedDateTime
-		}
+		msgmap[*msg.ID] = lastChange(&msg)
 	}
 
 	time.Sleep(time.Second * 5)
@@ -180,59 +176,72 @@ func (b *Bmsteams) poll(channelName string) error {
 		}
 
 		for _, msg := range slices.Backward(res) {
-			if mtime, ok := msgmap[*msg.ID]; ok {
-				if mtime.Equal(*msg.CreatedDateTime) && msg.LastModifiedDateTime == nil {
-					continue
-				}
-
-				if msg.LastModifiedDateTime != nil && mtime.Equal(*msg.LastModifiedDateTime) {
-					continue
-				}
-			}
-
-			if b.GetBool("debug") {
-				b.Log.Debug("Msg dump: ", spew.Sdump(msg))
-			}
-
-			// skip non-user message for now.
-			if msg.From == nil || msg.From.User == nil {
+			if isSeen(msgmap, &msg) {
 				continue
 			}
 
-			if *msg.From.User.ID == b.botID {
-				b.Log.Debug("skipping own message")
-
-				msgmap[*msg.ID] = *msg.CreatedDateTime
-
-				continue
-			}
-
-			msgmap[*msg.ID] = *msg.CreatedDateTime
-			if msg.LastModifiedDateTime != nil {
-				msgmap[*msg.ID] = *msg.LastModifiedDateTime
-			}
-
-			b.Log.Debugf("<= Sending message from %s on %s to gateway", *msg.From.User.DisplayName, b.Account)
-			text := b.convertToMD(*msg.Body.Content)
-			rmsg := config.Message{
-				Username: *msg.From.User.DisplayName,
-				Text:     text,
-				Channel:  channelName,
-				Account:  b.Account,
-				Avatar:   "",
-				UserID:   *msg.From.User.ID,
-				ID:       *msg.ID,
-				Extra:    make(map[string][]any),
-			}
-
-			b.handleAttachments(&rmsg, msg)
-			b.Log.Debugf("<= Message is %#v", rmsg)
-
-			b.Remote <- rmsg
+			b.handlePolledMessage(channelName, msgmap, &msg)
 		}
 
 		time.Sleep(time.Second * 5)
 	}
+}
+
+// lastChange returns when msg was last edited, or when it was created if it never was.
+func lastChange(msg *msgraph.ChatMessage) time.Time {
+	if msg.LastModifiedDateTime != nil {
+		return *msg.LastModifiedDateTime
+	}
+
+	return *msg.CreatedDateTime
+}
+
+// isSeen reports whether msgmap already holds the latest version of msg.
+func isSeen(msgmap map[string]time.Time, msg *msgraph.ChatMessage) bool {
+	mtime, ok := msgmap[*msg.ID]
+
+	return ok && mtime.Equal(lastChange(msg))
+}
+
+// handlePolledMessage records a new or edited message in msgmap and sends user
+// messages from others to the gateway.
+func (b *Bmsteams) handlePolledMessage(channelName string, msgmap map[string]time.Time, msg *msgraph.ChatMessage) {
+	if b.GetBool("debug") {
+		b.Log.Debug("Msg dump: ", spew.Sdump(*msg))
+	}
+
+	// skip non-user message for now.
+	if msg.From == nil || msg.From.User == nil {
+		return
+	}
+
+	if *msg.From.User.ID == b.botID {
+		b.Log.Debug("skipping own message")
+
+		msgmap[*msg.ID] = *msg.CreatedDateTime
+
+		return
+	}
+
+	msgmap[*msg.ID] = lastChange(msg)
+
+	b.Log.Debugf("<= Sending message from %s on %s to gateway", *msg.From.User.DisplayName, b.Account)
+	text := b.convertToMD(*msg.Body.Content)
+	rmsg := config.Message{
+		Username: *msg.From.User.DisplayName,
+		Text:     text,
+		Channel:  channelName,
+		Account:  b.Account,
+		Avatar:   "",
+		UserID:   *msg.From.User.ID,
+		ID:       *msg.ID,
+		Extra:    make(map[string][]any),
+	}
+
+	b.handleAttachments(&rmsg, *msg)
+	b.Log.Debugf("<= Message is %#v", rmsg)
+
+	b.Remote <- rmsg
 }
 
 func (b *Bmsteams) setBotID() error {
