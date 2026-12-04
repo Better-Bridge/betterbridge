@@ -271,7 +271,7 @@ func (b *Birc) handleCapRelay(client *girc.Client, event girc.Event) {
 		return // nothing to do
 	}
 
-	if len(event.Params) >= 3 && event.Params[1] == girc.CAP_LS || event.Params[1] == girc.CAP_NEW {
+	if len(event.Params) >= 3 && (event.Params[1] == girc.CAP_LS || event.Params[1] == girc.CAP_NEW) {
 		if b.relayMsgDone && event.Params[1] != girc.CAP_NEW {
 			return // We're done here, unless the server has rehashed with a new separator
 		}

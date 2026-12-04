@@ -1,9 +1,14 @@
 package birc
 
 import (
+	"io"
 	"testing"
 
+	"github.com/Better-Bridge/betterbridge/bridge"
+	"github.com/Better-Bridge/betterbridge/bridge/config"
 	"github.com/lrstanley/girc"
+	"github.com/sirupsen/logrus"
+	"github.com/stretchr/testify/assert"
 )
 
 const testChannel = "#chan"
@@ -65,5 +70,37 @@ func TestFormatJoinLeaveText(t *testing.T) {
 				t.Errorf("formatJoinLeaveText() = %q, want %q", got, c.want)
 			}
 		})
+	}
+}
+
+func newRelayMsgTestBirc() *Birc {
+	logger := logrus.New()
+	logger.SetOutput(io.Discard)
+
+	var br bridge.Bridge
+
+	br.Account, br.Log = "irc.test", logrus.NewEntry(logger)
+	br.Config = config.NewConfigFromString(logger, []byte("[irc.test]\nUseRelayMsg=true\n"))
+
+	return &Birc{Config: &bridge.Config{Bridge: &br}}
+}
+
+func TestHandleCapRelayIgnoresShortCapEvents(t *testing.T) {
+	for _, params := range [][]string{{}, {testNick}, {testNick, girc.CAP_LS}, {testNick, girc.CAP_NEW}} {
+		b := newRelayMsgTestBirc()
+
+		assert.NotPanics(t, func() {
+			b.handleCapRelay(nil, girc.Event{Command: girc.CAP, Params: params})
+		}, "params %q", params)
+		assert.Empty(t, b.RelayMsgSep, "params %q", params)
+	}
+}
+
+func TestHandleCapRelayReadsSeparatorFromLSAndNEW(t *testing.T) {
+	for _, sub := range []string{girc.CAP_LS, girc.CAP_NEW} {
+		b := newRelayMsgTestBirc()
+
+		b.handleCapRelay(nil, girc.Event{Command: girc.CAP, Params: []string{testNick, sub, "server-time draft/relaymsg=/"}})
+		assert.Equal(t, "/", b.RelayMsgSep, sub)
 	}
 }
