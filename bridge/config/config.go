@@ -577,7 +577,9 @@ func (c *TestConfig) IsKeySet(key string) bool {
 func (c *TestConfig) GetBool(key string) (bool, bool) {
 	val, ok := c.Overrides[key]
 	if ok {
-		return val.(bool), true
+		b, isBool := val.(bool)
+
+		return b, isBool
 	}
 
 	return c.Config.GetBool(key)
@@ -585,7 +587,9 @@ func (c *TestConfig) GetBool(key string) (bool, bool) {
 
 func (c *TestConfig) GetInt(key string) (int, bool) {
 	if val, ok := c.Overrides[key]; ok {
-		return val.(int), true
+		i, isInt := val.(int)
+
+		return i, isInt
 	}
 
 	return c.Config.GetInt(key)
@@ -593,7 +597,9 @@ func (c *TestConfig) GetInt(key string) (int, bool) {
 
 func (c *TestConfig) GetString(key string) (string, bool) {
 	if val, ok := c.Overrides[key]; ok {
-		return val.(string), true
+		s, isString := val.(string)
+
+		return s, isString
 	}
 
 	return c.Config.GetString(key)
@@ -601,7 +607,9 @@ func (c *TestConfig) GetString(key string) (string, bool) {
 
 func (c *TestConfig) GetStringSlice(key string) ([]string, bool) {
 	if val, ok := c.Overrides[key]; ok {
-		return val.([]string), true
+		s, isSlice := val.([]string)
+
+		return s, isSlice
 	}
 
 	return c.Config.GetStringSlice(key)
@@ -609,7 +617,9 @@ func (c *TestConfig) GetStringSlice(key string) ([]string, bool) {
 
 func (c *TestConfig) GetStringSlice2D(key string) ([][]string, bool) {
 	if val, ok := c.Overrides[key]; ok {
-		return val.([][]string), true
+		s, isSlice := val.([][]string)
+
+		return s, isSlice
 	}
 
 	return c.Config.GetStringSlice2D(key)

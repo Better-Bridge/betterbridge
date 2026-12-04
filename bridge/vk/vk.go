@@ -219,7 +219,10 @@ func (b *Bvk) uploadFiles(msg *config.Message, peerID int) (string, string) {
 	)
 
 	for _, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
 
 		if comment := msg.FileComment(&fi); comment != "" {
 			text.WriteString(comment + "\n")

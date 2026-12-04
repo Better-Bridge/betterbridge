@@ -222,7 +222,11 @@ func (b *Bzulip) sendMessage(msg config.Message) (string, error) {
 
 func (b *Bzulip) handleUploadFile(msg *config.Message) (string, error) {
 	for _, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
+
 		if fi.Comment != "" {
 			msg.Text += fi.Comment + ": "
 		}

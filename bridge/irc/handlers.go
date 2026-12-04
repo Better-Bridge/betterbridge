@@ -78,7 +78,10 @@ func (b *Birc) handleFiles(msg *config.Message) bool {
 	}
 
 	for _, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
 
 		if fi.URL == "" {
 			// IRC does not support raw bytes upload.

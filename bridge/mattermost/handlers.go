@@ -203,7 +203,10 @@ func (b *Bmattermost) handleUploadFile(msg *config.Message) (string, error) {
 
 	channelID := b.getChannelID(msg.Channel)
 	for _, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
 
 		id, err = b.mc.UploadFile(*fi.Data, channelID, fi.Name)
 		if err != nil {

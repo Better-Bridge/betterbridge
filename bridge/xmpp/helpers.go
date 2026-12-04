@@ -25,16 +25,17 @@ func getAvatar(av map[string]string, userid string, general *config.Protocol) st
 	return ""
 }
 
-func (b *Bxmpp) cacheAvatar(msg *config.Message) string {
-	fi := msg.Extra["file"][0].(config.FileInfo)
+func (b *Bxmpp) cacheAvatar(msg *config.Message) {
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return
+	}
 	/* if we have a sha we have successfully uploaded the file to the media server,
 	so we can now cache the sha */
 	if fi.SHA != "" {
 		b.Log.Debugf("Added %s to %s in avatarMap", fi.SHA, msg.UserID)
 		b.avatarMap[msg.UserID] = fi.SHA
 	}
-
-	return ""
 }
 
 // This method announces a file sharer and optional caption, then advertises the URL

@@ -145,7 +145,11 @@ func (b *Brocketchat) handleDownloadFile(rmsg *config.Message, file *models.Atta
 
 func (b *Brocketchat) handleUploadFile(msg *config.Message) error {
 	for _, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
+
 		err := b.uploadFile(&fi, b.getChannelID(msg.Channel))
 		if err != nil {
 			return err

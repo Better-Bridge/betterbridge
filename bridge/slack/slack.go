@@ -323,7 +323,9 @@ func (b *Bslack) sendWebhook(msg config.Message) error {
 	// If we have native slack_attachments add them.
 	var attachs []slack.Attachment
 	for _, attach := range msg.Extra[sSlackAttachment] {
-		attachs = append(attachs, attach.([]slack.Attachment)...)
+		if a, isAttach := attach.([]slack.Attachment); isAttach {
+			attachs = append(attachs, a...)
+		}
 	}
 
 	iconURL := config.GetIconURL(&msg, b.GetString(iconURLConfig))
@@ -709,7 +711,9 @@ func (b *Bslack) prepareMessageOptions(msg *config.Message) []slack.MsgOption {
 	// add slack attachments (from another slack bridge)
 	if msg.Extra != nil {
 		for _, attach := range msg.Extra[sSlackAttachment] {
-			attachments = append(attachments, attach.([]slack.Attachment)...)
+			if a, isAttach := attach.([]slack.Attachment); isAttach {
+				attachments = append(attachments, a...)
+			}
 		}
 	}
 

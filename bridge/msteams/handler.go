@@ -26,8 +26,9 @@ func (b *Bmsteams) findFile(weburl string) (string, error) {
 		return "", err
 	}
 
-	if url, ok := item.GetAdditionalData("@microsoft.graph.downloadUrl"); ok {
-		return url.(string), nil
+	url, ok := item.GetAdditionalData("@microsoft.graph.downloadUrl")
+	if s, isString := url.(string); ok && isString {
+		return s, nil
 	}
 
 	return "", nil

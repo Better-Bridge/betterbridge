@@ -463,8 +463,11 @@ func (b *Bslack) handleMessage(msg *slack.Msg, channel string, edited bool) (*co
 }
 
 func (b *Bslack) handleFileDeleted(fileID string) (*config.Message, error) {
-	if rawChannel, ok := b.cache.Get(cfileDownloadChannel + fileID); ok {
-		channel, err := b.channels.getChannelByID(rawChannel.(string))
+	rawChannel, ok := b.cache.Get(cfileDownloadChannel + fileID)
+	channelID, isString := rawChannel.(string)
+
+	if ok && isString {
+		channel, err := b.channels.getChannelByID(channelID)
 		if err != nil {
 			return nil, err
 		}
@@ -669,11 +672,16 @@ func (b *Bslack) handleGetChannelMembers(rmsg *config.Message) bool {
 // (the assumption is that such name collisions will not occur within the given
 // timeframes).
 func (b *Bslack) fileCached(file *slack.File) bool {
-	if ts, ok := b.cache.Get("file" + file.ID); ok && time.Since(ts.(time.Time)) < time.Minute {
-		return true
-	} else if ts, ok = b.cache.Get("filename" + file.Name); ok && time.Since(ts.(time.Time)) < 10*time.Second {
-		return true
+	cachedWithin := func(key string, d time.Duration) bool {
+		ts, ok := b.cache.Get(key)
+		if !ok {
+			return false
+		}
+
+		t, isTime := ts.(time.Time)
+
+		return isTime && time.Since(t) < d
 	}
 
-	return false
+	return cachedWithin("file"+file.ID, time.Minute) || cachedWithin("filename"+file.Name, 10*time.Second)
 }

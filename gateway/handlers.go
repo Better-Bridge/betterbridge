@@ -37,13 +37,21 @@ func (r *Router) handleEventGetChannelMembers(msg *config.Message) {
 
 	for _, gw := range r.Gateways {
 		for _, br := range gw.Bridges {
-			if msg.Account == br.Account {
-				cMembers := msg.Extra[config.EventGetChannelMembers][0].(config.ChannelMembers)
-				r.logger.Debugf("Syncing channelmembers from %s", msg.Account)
-				br.SetChannelMembers(&cMembers)
+			if msg.Account != br.Account {
+				continue
+			}
+
+			cMembers, isMembers := msg.Extra[config.EventGetChannelMembers][0].(config.ChannelMembers)
+			if !isMembers {
+				r.logger.Errorf("%s sent channel members of the wrong type", msg.Account)
 
 				return
 			}
+
+			r.logger.Debugf("Syncing channelmembers from %s", msg.Account)
+			br.SetChannelMembers(&cMembers)
+
+			return
 		}
 	}
 }
@@ -83,7 +91,12 @@ func (gw *Gateway) handleFiles(msg *config.Message) {
 	}
 
 	for i, f := range msg.Extra["file"] {
-		fi := f.(config.FileInfo)
+		fi, isFile := f.(config.FileInfo)
+		if !isFile {
+			continue
+		}
+
+		original := fi
 		ext := filepath.Ext(fi.Name)
 		fi.Name = fi.Name[0 : len(fi.Name)-len(ext)]
 		fi.Name = reg.ReplaceAllString(fi.Name, "_")
@@ -104,7 +117,7 @@ func (gw *Gateway) handleFiles(msg *config.Message) {
 		gw.logger.Debugf("mediaserver download URL = %s", durl)
 
 		// We uploaded/placed the file successfully. Add the SHA and URL.
-		extra := msg.Extra["file"][i].(config.FileInfo)
+		extra := original
 		extra.URL = durl
 		extra.SHA = sha1sum
 		msg.Extra["file"][i] = extra

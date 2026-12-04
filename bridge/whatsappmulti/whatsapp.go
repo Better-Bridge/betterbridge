@@ -225,7 +225,10 @@ func (b *Bwhatsapp) JoinChannel(channel config.ChannelInfo) error {
 func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 
-	fi := msg.Extra["file"][0].(config.FileInfo)
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return "", errNotFileInfo
+	}
 
 	caption := msg.Username + fi.Comment
 
@@ -267,7 +270,10 @@ func (b *Bwhatsapp) PostDocumentMessage(msg config.Message, filetype string) (st
 // Post an image message from the bridge to WhatsApp
 // Handle, for sure image/jpeg, image/png and image/gif MIME types
 func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (string, error) {
-	fi := msg.Extra["file"][0].(config.FileInfo)
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return "", errNotFileInfo
+	}
 
 	caption := msg.Username + fi.Comment
 
@@ -302,7 +308,10 @@ func (b *Bwhatsapp) PostImageMessage(msg config.Message, filetype string) (strin
 
 // Post a video message from the bridge to WhatsApp
 func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (string, error) {
-	fi := msg.Extra["file"][0].(config.FileInfo)
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return "", errNotFileInfo
+	}
 
 	caption := msg.Username + fi.Comment
 
@@ -339,7 +348,10 @@ func (b *Bwhatsapp) PostVideoMessage(msg config.Message, filetype string) (strin
 func (b *Bwhatsapp) PostAudioMessage(msg config.Message, filetype string) (string, error) {
 	groupJID, _ := types.ParseJID(msg.Channel)
 
-	fi := msg.Extra["file"][0].(config.FileInfo)
+	fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+	if !isFile {
+		return "", errNotFileInfo
+	}
 
 	resp, err := b.wc.Upload(context.Background(), *fi.Data, whatsmeow.MediaAudio)
 	if err != nil {
@@ -423,7 +435,11 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 
 	// Handle Upload a file
 	if msg.Extra["file"] != nil {
-		fi := msg.Extra["file"][0].(config.FileInfo)
+		fi, isFile := msg.Extra["file"][0].(config.FileInfo)
+		if !isFile {
+			return "", errNotFileInfo
+		}
+
 		filetype := mime.TypeByExtension(filepath.Ext(fi.Name))
 
 		b.Log.Debugf("Extra file is %#v", filetype)

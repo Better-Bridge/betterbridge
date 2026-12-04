@@ -122,7 +122,9 @@ func (b *Bxmpp) Send(msg config.Message) (string, error) {
 	b.Log.Debugf("=> Receiving %#v", msg)
 
 	if msg.Event == config.EventAvatarDownload {
-		return b.cacheAvatar(&msg), nil
+		b.cacheAvatar(&msg)
+
+		return "", nil
 	}
 
 	// Make a action /me of the message, prepend the username with it.
