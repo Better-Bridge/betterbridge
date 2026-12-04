@@ -78,7 +78,7 @@ jobs:
         run: |
           CGO_ENABLED=0 go build -tags goolm -ldflags "-s -X github.com/matterbridge-org/matterbridge/version.GitHash=$(git log --pretty=format:'%h' -n 1)" -o matterbridge
       - name: Upload matterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: matterbridge-${{ matrix.platform.goos }}-${{ matrix.arch }}
           path: matterbridge
