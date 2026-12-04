@@ -1,6 +1,7 @@
 package bmsteams
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,7 +14,9 @@ import (
 )
 
 func (b *Bmsteams) findFile(weburl string) (string, error) {
-	itemRB, err := b.gc.GetDriveItemByURL(b.ctx, weburl)
+	ctx := context.Background()
+
+	itemRB, err := b.gc.GetDriveItemByURL(ctx, weburl)
 	if err != nil {
 		return "", err
 	}
@@ -21,7 +24,7 @@ func (b *Bmsteams) findFile(weburl string) (string, error) {
 	itemRB.Workbook().Worksheets()
 	b.gc.Workbooks()
 
-	item, err := itemRB.Request().Get(b.ctx)
+	item, err := itemRB.Request().Get(ctx)
 	if err != nil {
 		return "", err
 	}

@@ -27,7 +27,6 @@ var (
 
 type Bmsteams struct {
 	gc    *msgraph.GraphServiceRequestBuilder
-	ctx   context.Context
 	botID string
 	*bridge.Config
 }
@@ -68,7 +67,6 @@ func (b *Bmsteams) Connect() error {
 	httpClient := oauth2.NewClient(ctx, ts)
 	graphClient := msgraph.NewClient(httpClient)
 	b.gc = graphClient
-	b.ctx = ctx
 
 	err = b.setBotID()
 	if err != nil {
@@ -116,7 +114,7 @@ func (b *Bmsteams) Send(msg config.Message) (string, error) {
 	content := &msgraph.ItemBody{Content: &text}
 	rmsg := &msgraph.ChatMessage{Body: content}
 
-	res, err := ct.Add(b.ctx, rmsg)
+	res, err := ct.Add(context.Background(), rmsg)
 	if err != nil {
 		return "", err
 	}
@@ -132,7 +130,7 @@ func (b *Bmsteams) sendReply(msg config.Message) (string, error) {
 	content := &msgraph.ItemBody{Content: &text}
 	rmsg := &msgraph.ChatMessage{Body: content}
 
-	res, err := ct.Add(b.ctx, rmsg)
+	res, err := ct.Add(context.Background(), rmsg)
 	if err != nil {
 		return "", err
 	}
@@ -143,7 +141,7 @@ func (b *Bmsteams) sendReply(msg config.Message) (string, error) {
 func (b *Bmsteams) getMessages(channel string) ([]msgraph.ChatMessage, error) {
 	ct := b.gc.Teams().ID(b.GetString("TeamID")).Channels().ID(channel).Messages().Request()
 
-	rct, err := ct.Get(b.ctx)
+	rct, err := ct.Get(context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +237,7 @@ func (b *Bmsteams) poll(channelName string) error {
 func (b *Bmsteams) setBotID() error {
 	req := b.gc.Me().Request()
 
-	r, err := req.Get(b.ctx)
+	r, err := req.Get(context.Background())
 	if err != nil {
 		return err
 	}

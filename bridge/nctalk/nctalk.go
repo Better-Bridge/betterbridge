@@ -26,7 +26,6 @@ func New(cfg *bridge.Config) bridge.Bridger {
 
 type Broom struct {
 	room      *room.TalkRoom
-	ctx       context.Context
 	ctxCancel context.CancelFunc
 }
 
@@ -71,13 +70,16 @@ func (b *Btalk) JoinChannel(channel config.ChannelInfo) error {
 		return err
 	}
 
+	ctx, cancel := context.WithCancel(context.Background())
 	newRoom := Broom{
-		room: tr,
+		room:      tr,
+		ctxCancel: cancel,
 	}
-	newRoom.ctx, newRoom.ctxCancel = context.WithCancel(context.Background())
 
-	c, err := newRoom.room.ReceiveMessages(newRoom.ctx)
+	c, err := newRoom.room.ReceiveMessages(ctx)
 	if err != nil {
+		cancel()
+
 		return err
 	}
 
