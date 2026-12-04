@@ -1,6 +1,6 @@
 # Development guide
 
-In this folder, you will find information about contributing code to matterbridge.
+In this folder, you will find information about contributing code to betterbridge.
 
 ## Building from source
 

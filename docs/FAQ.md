@@ -1,14 +1,14 @@
-# Matterbridge FAQ
+# Betterbridge FAQ
 
-## Can matterbridge relay group messages between public chats on different platforms?
+## Can betterbridge relay group messages between public chats on different platforms?
 
-Yes, that's precisely what matterbridge is for.
+Yes, that's precisely what betterbridge is for.
 
-## Does matterbridge support private chatrooms too?
+## Does betterbridge support private chatrooms too?
 
 Yes, but actual support depends on the platform.
 
-## Can matterbridge be used to send private messages between users?
+## Can betterbridge be used to send private messages between users?
 
 No, that is currently unsupported at the moment. See tracking issue [#191](https://github.com/42wim/matterbridge/issues/191).
 
@@ -16,7 +16,7 @@ No, that is currently unsupported at the moment. See tracking issue [#191](https
 
 (From https://github.com/42wim/matterbridge/discussions/1566)
 
-Matterbridge does not relay messages from the user account that it is logged in as. Make sure it has its own account.
+Betterbridge does not relay messages from the user account that it is logged in as. Make sure it has its own account.
 
 
    * [Support bridging between any protocols](#support-bridging-between-any-protocols)
@@ -65,11 +65,11 @@ This means that bridges:
 
 For example if you bridge between slack and discord:   
   
-When you upload a file to slack. The link you get from slack needs authentication, so matterbridge downloads this file and reuploads it to the destination bridge Discord (which support native file uploads). If you upload a file to discord, matterbridge will just sent the link to slack (because the discord links are public and don't need authentication)
+When you upload a file to slack. The link you get from slack needs authentication, so betterbridge downloads this file and reuploads it to the destination bridge Discord (which support native file uploads). If you upload a file to discord, betterbridge will just sent the link to slack (because the discord links are public and don't need authentication)
 
 # Username and avatar spoofing
 Username spoofing (so it looks like the remote users) only works with webhooks for Discord, Mattermost, Slack.   
-Matterbridge reads avatars from Discord, Mattermost and Slack but can only send them to Discord, Mattermost and Slack when webhooks are enabled.
+Betterbridge reads avatars from Discord, Mattermost and Slack but can only send them to Discord, Mattermost and Slack when webhooks are enabled.
 
 To have avatars from mattermost visible on the other bridges, you'll have to use the external mediaserver setup. This is because avatar images from mattermost aren't publicly visible when not logged into mattermost. This means we need to download the avatar images, and upload them to the public mediaserver, and use this (now public) avatar URL in the messages sent to another bridge, eg slack.
 

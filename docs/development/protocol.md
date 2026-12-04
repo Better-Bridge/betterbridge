@@ -1,6 +1,6 @@
 # Implementing a new protocol
 
-This guide explains how to create a new protocol backend to support a new gateway/bridge in matterbridge.
+This guide explains how to create a new protocol backend to support a new gateway/bridge in betterbridge.
 
 ## Step-by step list
 
@@ -76,7 +76,7 @@ Check if you:
 > [!TIP]
 > If your protocol doesn't do HTTP requests at all, you do not have to read this section.
 
-Every matterbridge bridge instance as defined in the config has its own dedicated HTTP client initiated when the program starts. It is used by
+Every betterbridge bridge instance as defined in the config has its own dedicated HTTP client initiated when the program starts. It is used by
 HTTP helpers (explained below) but may also be used directly as `b.HttpClient`.
 
 #### Custom HTTP client
@@ -107,17 +107,17 @@ func (b *Bfoo) NewHttpRequest(method, uri string, body io.Reader) (*http.Request
 This is useful for protocols which require setting custom HTTP headers, such as cookies or `Authorization` headers.
 
 > [!INFO]
-> This constructor is used by matterbridge's internal HTTP helpers, so by setting your custom headers in your bridge's
+> This constructor is used by betterbridge's internal HTTP helpers, so by setting your custom headers in your bridge's
 > `NewHttpRequest` method, they will be respected when using the helpers.
 
 #### Downloading remote files
 
-If your bridge needs to download files over HTTP, you can use matterbridge's internal helpers.
+If your bridge needs to download files over HTTP, you can use betterbridge's internal helpers.
 In the most common cases, you can use the two helpers `AddAvatarFromURL` (for user avatars) and `AddAttachmentFromURL`.
 
 > [!WARNING]
 > In all cases, it's very important to perform such HTTP operations in the background so you don't block
-> matterbridge on a response that may succeed or timeout.
+> betterbridge on a response that may succeed or timeout.
 >
 > ```go
 > if hasAttachments(m) {
@@ -206,7 +206,7 @@ To receive raw bytes from in-band attachments, you can use the `AddAttachmentFro
 both expect that you provide a filename in advance.
 
 > [!NOTE]
-> All protocols currently support importing data bytes into matterbridge, but not all of them support sending raw
+> All protocols currently support importing data bytes into betterbridge, but not all of them support sending raw
 > bytes to their own network. See issue [#50](https://github.com/matterbridge-org/matterbridge/issues/50) for a comparison table
 > and broader discussion about these limitations.
 

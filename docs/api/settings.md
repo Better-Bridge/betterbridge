@@ -1,7 +1,7 @@
-# Matterbridge API settings
+# Betterbridge API settings
 
 > [!TIP]
-> This page contains the details about matterbridge API settings. More general information about the matterbridge API can be found in [README.md](README.md).
+> This page contains the details about betterbridge API settings. More general information about the betterbridge API can be found in [README.md](README.md).
 
 ## BindAddress 
 
@@ -30,7 +30,7 @@ Amount of messages to keep in memory
 
 HTTP Bearer token used for authentication. If unset, no authentication
 will be applied at all and anyone who can reach the API will be able
-to control your matterbridge instance.
+to control your betterbridge instance.
 
 - Setting: **OPTIONAL**, **RELOADABLE**
 - Format: *string*

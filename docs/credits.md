@@ -2,7 +2,7 @@
 
 Huge thanks to @42wim (https://42.be) for starting the project back in 2015 and maintaining it over the years.
 
-Matterbridge wouldn't exist without these libraries:
+Betterbridge, and matterbridge before it, wouldn't exist without these libraries:
 
 - discord - <https://github.com/bwmarrin/discordgo>
 - echo - <https://github.com/labstack/echo>

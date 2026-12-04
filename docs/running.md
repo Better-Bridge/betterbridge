@@ -1,6 +1,6 @@
-# Running matterbridge
+# Running betterbridge
 
-This page is about running matterbridge from CLI, or as a service. For setup, see [setup.md](setup.md). For configuration, see [config.md](config.md).
+This page is about running betterbridge from CLI, or as a service. For setup, see [setup.md](setup.md). For configuration, see [config.md](config.md).
 
 ## Command-line
 

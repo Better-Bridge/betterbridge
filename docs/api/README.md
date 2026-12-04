@@ -1,22 +1,22 @@
-# Matterbridge API
+# Betterbridge API
 
 If you'd like to develop your bridge in a different language than go, or if you
 need to interface with a system which can only perform outgoing connections,
-the matterbridge API is here.
+the betterbridge API is here.
 
 > [!TIP]
 > For detailed information about API settings, see [settings.md](settings.md)
 
 ## OpenAPI specification
 
-Matterbridge API spec can be found on https://app.swaggerhub.com/apis-docs/matterbridge/matterbridge-api/0.1.0-oas3
+The API spec is in [contrib/api.yaml](../../contrib/api.yaml). The upstream matterbridge copy is published on <https://app.swaggerhub.com/apis-docs/matterbridge/matterbridge-api/0.1.0-oas3>.
 
 ## Example discord/api gateway
 
 This example creates a gateway containing 2 bridges: discord, and api.   
 The API will listen on localhost port 4242.
 
-### Configure matterbridge.toml
+### Configure betterbridge.toml
 
 This is based on the example in https://github.com/42wim/matterbridge/wiki/How-to-create-your-config
 

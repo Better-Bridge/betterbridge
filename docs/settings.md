@@ -1,7 +1,7 @@
 <!-- TODO: check betterbridge.toml.sample and see whether this is accurate. ive seen some settings from there undocumented for various protocols -->
 # Settings
 
-On this page you will find information about global matterbridge settings. Most of these settings can be applied to specific gateways, and those marked **GENERAL** can be placed in the `[general]` configuration dictionary for setting it across all gateways.
+On this page you will find information about global betterbridge settings. Most of these settings can be applied to specific gateways, and those marked **GENERAL** can be placed in the `[general]` configuration dictionary for setting it across all gateways.
 
 > [!TIP]
 > Settings specific to a certain protocol can be found in the corresponding folder in the
@@ -11,7 +11,7 @@ On this page you will find information about global matterbridge settings. Most 
 # Info
 
 * **OPTIONAL:** this setting isn't enabled by default.
-* **RELOADABLE:** this setting can be reloaded by editing the configuration. No restart of matterbridge is required.
+* **RELOADABLE:** this setting can be reloaded by editing the configuration. No restart of betterbridge is required.
 * **ALL:** this setting is usable with all bridges.
 * **GENERAL:** this setting can be also set under `[general]` which means it's active for all bridges.
 
@@ -105,7 +105,7 @@ Slack and Mattermost setups that only use webhooks can't react.
   and removes it when the last of them removes theirs. On WhatsApp and Telegram the bot can
   only show one reaction per message: the newest one wins.
 * Telegram only accepts its own set of reaction emoji; the bot doesn't show others there.
-* Only reactions on messages bridged since matterbridge started, and among the last 5000
+* Only reactions on messages bridged since betterbridge started, and among the last 5000
   messages per gateway, can be bridged.
 * On Matrix, a bot reaction sent before a restart can't be removed after it.
 
@@ -219,7 +219,7 @@ Configuration that can be set under `[general]`
 
 ## IgnoreFailureOnStart 
 Allows you to ignore failing bridges on startup. 
-Matterbridge will disable the failed bridge and continue with the other ones. \
+Betterbridge will disable the failed bridge and continue with the other ones. \
 Context: https://github.com/42wim/matterbridge/issues/455
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
@@ -252,7 +252,7 @@ Example: do not upload html and htm extension
 `MediaDownloadBlacklist=[".html$",".htm$"]`
 
 ## MediaDownloadPath
-MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if Matterbridge has write access to the directory your webserver is serving. [More information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
+MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if betterbridge has write access to the directory your webserver is serving. [More information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \
 Format: string \
@@ -261,7 +261,7 @@ Example:
 `MediaDownloadPath="/srv/http/yourserver.com/public/download"`
 
 ## MediaDownloadSize
-Maximum size in bytes matterbridge will download for use with upload to the
+Maximum size in bytes betterbridge will download for use with upload to the
 media server or to other bridges.
 
 Setting: OPTIONAL, RELOADABLE, GENERAL \

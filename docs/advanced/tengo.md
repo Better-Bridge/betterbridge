@@ -1,4 +1,4 @@
-Tengo can be used for advanced scripting in matterbridge, you can modify incoming and outgoing messages.
+Tengo can be used for advanced scripting in betterbridge, you can modify incoming and outgoing messages.
 
 You can also use it to modify the `{TENGO}` parameter in the `RemoteNickFormat`.
 

@@ -16,11 +16,11 @@ A clear and concise description of what you expected to happen.
 
 **Screenshots/debug logs**
 If applicable, add screenshots to help explain your problem.
-Use logs from running `matterbridge -debug` if possible.
+Use logs from running `betterbridge -debug` if possible.
 
 **Environment (please complete the following information):**
  - OS: [e.g. linux]
- - Matterbridge version: output of  `matterbridge -version`
+ - Betterbridge version: output of  `betterbridge -version`
  - If self compiled: output of `git rev-parse HEAD`
 
 **Additional context**

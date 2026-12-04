@@ -1,4 +1,8 @@
-# Tutorials for matterbridge
+# Tutorials
+
+These tutorials were written for matterbridge. They also work for betterbridge: its
+binary is called `betterbridge`, and a `matterbridge.toml` is still read (see
+[config.md](config.md#configuration-file-and-environment-variables)).
 
 - [matterbridge on kubernetes](https://medium.freecodecamp.org/using-kubernetes-to-deploy-a-chat-gateway-or-when-technology-works-like-its-supposed-to-a169a8cd69a3)
 - <https://mattermost.com/blog/connect-irc-to-mattermost/>
