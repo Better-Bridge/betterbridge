@@ -26,9 +26,9 @@ that exists. See [config.md](config.md#configuration-file-and-environment-variab
 See [Docker.md](../Docker.md) for the published image, how to run it with Docker
 Compose, and how to build it yourself.
 
-# Service integrations
+## Service integrations
 
-## systemd
+### systemd
 
 A sample systemd unit to run betterbridge in the background, restarting if necessary.
 
@@ -52,7 +52,7 @@ WantedBy=multi-user.target
 
 Reload systemd with `sudo systemctl daemon-reload`, enable on system start and now with `sudo systemctl enable --now betterbridge.service`
 
-## OpenRC
+### OpenRC
 
 A sample OpenRC service to run betterbridge in the background.
 

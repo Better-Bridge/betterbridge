@@ -1,5 +1,7 @@
-<!-- TODO: check betterbridge.toml.sample and see whether this is accurate. ive seen some settings from there undocumented for various protocols -->
 # Settings
+
+<!-- TODO: check betterbridge.toml.sample and see whether this is accurate.
+ive seen some settings from there undocumented for various protocols -->
 
 On this page you will find information about global betterbridge settings. Most of these settings can be applied to specific gateways, and those marked **GENERAL** can be placed in the `[general]` configuration dictionary for setting it across all gateways.
 
@@ -8,18 +10,18 @@ On this page you will find information about global betterbridge settings. Most 
 > [protocols/](protocols/) documentation folder. API settings can be found in the
 > [api/](api/) documentation folder.
 
-# Info
+## Info
 
 * **OPTIONAL:** this setting isn't enabled by default.
 * **RELOADABLE:** this setting can be reloaded by editing the configuration. No restart of betterbridge is required.
 * **ALL:** this setting is usable with all bridges.
 * **GENERAL:** this setting can be also set under `[general]` which means it's active for all bridges.
 
-# Shared
+## Shared
 
 Only settings which have the `ALL` setting are usable for all bridges.
 
-## EditDisable
+### EditDisable
 
 Disable sending of edits to other bridges
 
@@ -29,7 +31,7 @@ Example: enable it
 
 `EditDisable=true`
 
-## EditSuffix
+### EditSuffix
 
 Message to be appended to every edited message
 
@@ -39,7 +41,7 @@ Example:
 
 `EditSuffix=" (edited)"`
 
-## EditMaxDays
+### EditMaxDays
 
 Edits of messages older than this number of days are ignored. The default of 0 disables this.
 So far only works for discord.
@@ -50,7 +52,7 @@ Example: ignore edits of messages older than 2 weeks
 
 `EditMaxDays=14`
 
-## IgnoreMessages
+### IgnoreMessages
 
 Messages you want to ignore.\
 Messages matching these regex will be ignored and not sent to other bridges.\
@@ -62,7 +64,7 @@ Example: ignores messages starting with ~~ or messages containing badword
 
 `IgnoreMessages="^~~ badword"`
 
-## IgnoreNicks
+### IgnoreNicks
 
 Nicks you want to ignore.\
 Messages from those users will not be sent to other bridges.
@@ -73,7 +75,7 @@ Example: ignore messages from ircspammer1 and ircspammer2
 
 `IgnoreNicks="ircspammer1 ircspammer2"`
 
-## Label
+### Label
 
 Extra label that can be used in the `RemoteNickFormat`
 
@@ -83,7 +85,7 @@ Example: add the label `mychat`
 
 `Label="mychat"`
 
-## PrefixMessagesWithNick
+### PrefixMessagesWithNick
 
 Whether to prefix messages from other bridges with the sender's nick.
 Useful if username overrides for incoming webhooks isn't enabled.
@@ -97,7 +99,7 @@ Example:
 
 `PrefixMessagesWithNick=true`
 
-## Reactions
+### Reactions
 
 Bridge emoji reactions on bridged messages. A bridge sends its reactions to other bridges
 only when this is enabled for it, and shows reactions from other bridges only when this is
@@ -130,7 +132,7 @@ Example: enable it
 
 `Reactions=true`
 
-## RemoteNickFormat
+### RemoteNickFormat
 
 Defines how remote users appear on this bridge. \
 The string "{NICK}" (case sensitive) will be replaced by the actual nick / username. \
@@ -148,7 +150,7 @@ Example: add PROTOCOL and NICK
 
 `RemoteNickFormat="[{PROTOCOL}] <{NICK}> "`
 
-## ReplaceMessages
+### ReplaceMessages
 
 Messages you want to replace. \
 It replaces outgoing messages from the bridge. \
@@ -161,7 +163,7 @@ Example: this replaces cat => dog and sleep => awake
 
 `ReplaceMessages=[ ["cat","dog"], ["sleep","awake"] ]`
 
-## ReplaceNicks
+### ReplaceNicks
 
 Nicks you want to replace. \
 See `ReplaceMessages` for the syntax
@@ -172,7 +174,7 @@ Example: this replaces user-- => user
 
 `ReplaceNicks=[ ["user--","user"] ]`
 
-## ShowJoinPart
+### ShowJoinPart
 
 Enable to show users joins/parts from other bridges \
 Currently works for messages from the following bridges: irc, mattermost, slack
@@ -183,7 +185,7 @@ Example: enable it
 
 `ShowJoinPart=true`
 
-## ShowTopicChange
+### ShowTopicChange
 
 Enable to show topic changes from other bridges. \
 Only works hiding/show topic changes from slack bridge for now.
@@ -194,7 +196,7 @@ Example: enable it
 
 `ShowTopicChange=true`
 
-## SkipTLSVerify
+### SkipTLSVerify
 
 Enable to not verify the certificate on your server.
 e.g. when using selfsigned certificates
@@ -205,7 +207,7 @@ Example: enable it
 
 `SkipTLSVerify=true`
 
-## StripNick
+### StripNick
 
 StripNick only allows alphanumerical nicks. See <https://github.com/42wim/matterbridge/issues/285>
 It will strip other characters from the nick
@@ -216,7 +218,7 @@ Example: enable it
 
 `StripNick=true`
 
-## UseLocalAvatar
+### UseLocalAvatar
 
 UseLocalAvatar specifies source bridges for which an avatar should be 'guessed' when an incoming message has no avatar. This works by comparing the username of the message to an existing Discord user, and using the avatar of the Discord user. (Substitute "Discord" with another platform, if used on another platform.)
 
@@ -228,11 +230,11 @@ Setting: OPTIONAL, RELOADABLE
 Format: `["gateway.account1", "gateway.account2", "gateway"]`  
 Example: `["irc"]` - this example will guess the avatar coming from the `irc` platform  
 
-# General
+## General
 
 Configuration that can be set under `[general]`
 
-## IgnoreFailureOnStart
+### IgnoreFailureOnStart
 
 Allows you to ignore failing bridges on startup.
 Betterbridge will disable the failed bridge and continue with the other ones. \
@@ -244,7 +246,7 @@ Example: enable it
 
 `IgnoreFailureOnStart=true`
 
-## LogFile
+### LogFile
 
 LogFile defines the location of a file to write logs into, rather than stdout.
 Logging will still happen on stdout if the file cannot be opened for #writing, or if the value is empty.
@@ -256,7 +258,7 @@ Example:
 
 `LogFile="/var/log/betterbridge.log"`
 
-## MediaDownloadBlacklist
+### MediaDownloadBlacklist
 
 Allows you to blacklist specific files from being downloaded.
 Filenames matching these regex will not be download/uploaded to the mediaserver. \
@@ -268,7 +270,7 @@ Example: do not upload html and htm extension
 
 `MediaDownloadBlacklist=[".html$",".htm$"]`
 
-## MediaDownloadPath
+### MediaDownloadPath
 
 MediaDownloadPath is the filesystem path where the media file will be placed, instead of uploaded, if betterbridge has write access to the directory your webserver is serving. [More information](https://github.com/matterbridge-org/matterbridge/blob/master/docs/advanced/mediaserver.md)
 
@@ -278,7 +280,7 @@ Example:
 
 `MediaDownloadPath="/srv/http/yourserver.com/public/download"`
 
-## MediaDownloadSize
+### MediaDownloadSize
 
 Maximum size in bytes betterbridge will download for use with upload to the
 media server or to other bridges.
@@ -290,7 +292,7 @@ Example:
 
 `MediaDownloadSize=1000000`
 
-## MediaServerDownload
+### MediaServerDownload
 
 The MediaServerDownload will be used so that bridges without native uploading support:
 irc and xmpp will be shown links to the files on MediaServerDownload

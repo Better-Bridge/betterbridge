@@ -225,7 +225,7 @@ Default: 0
 RunCommands allows you to send RAW irc commands after connection
 
 - Setting: **OPTIONAL**, **RELOADABLE**
-- Format: *List<string>*
+- Format: *`List<string>`*
 - Example:
 
   ```toml

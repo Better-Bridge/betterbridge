@@ -10,6 +10,8 @@
 > [!TIP]
 > For detailed information about zulip settings, see [settings.md](settings.md)
 
+<!-- separate alerts -->
+
 > [!WARNING]
 > Don't forget to make sure that the streams you want to bridge exit and
 > are subscribed to by the new bot. Otherwise, things will break. You can
@@ -35,4 +37,4 @@ Server="https://yourserver.com"
 2. Select Generic for bot type, fill out the form and click on Create bot.
 3. Token is the API key, you've got when creating the bot
 
-![](https://snipboard.io/CvlUEH.jpg)
+![Zulip bot settings showing the API key](https://snipboard.io/CvlUEH.jpg)

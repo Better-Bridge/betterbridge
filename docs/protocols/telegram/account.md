@@ -1,6 +1,9 @@
+# Telegram bot account
+
 TODO: is this information up to date?
 
-See [here](https://core.telegram.org/bots#6-botfather) and [here](https://www.linkedin.com/pulse/telegram-bots-beginners-marco-frau).
+See [Telegram's BotFather guide](https://core.telegram.org/bots#6-botfather) and
+[Telegram bots for beginners](https://www.linkedin.com/pulse/telegram-bots-beginners-marco-frau).
 
 **Sequence within a BotFather chat:**
 

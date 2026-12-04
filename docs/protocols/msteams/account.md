@@ -1,3 +1,5 @@
+# Microsoft Teams setup
+
 <!-- TOC -->
 
 - [MSteams - mattermost - betterbridge integration](#msteams---mattermost---betterbridge-integration)
@@ -27,35 +29,35 @@
 
 <!-- /TOC -->
 
-# MSteams - mattermost - betterbridge integration
+## MSteams - mattermost - betterbridge integration
 
 This is a complete walkthrough about how to setup an example mattermost <=> microsoft teams integration using betterbridge.
 
 Please read everything very careful!
 
-# Go to Microsoft Azure portal
+## Go to Microsoft Azure portal
 
 - <https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/Overview>
 
-# Go to App registrations
+## Go to App registrations
 
 - <https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/RegisteredApps>
 
 ![image](https://user-images.githubusercontent.com/1810977/71424191-ba89e700-268f-11ea-9733-a0fb193c1fb7.png)
 
-# Create a new App registration
+## Create a new App registration
 
 Click on `New Registration` (top)
 
 ![image](https://user-images.githubusercontent.com/1810977/71424288-7f3be800-2690-11ea-93c6-ee4d811e2bdf.png)
 
-# Set Permissions
+## Set Permissions
 
-## Click on View API Permissions (at the bottom)
+### Click on View API Permissions (at the bottom)
 
 ![image](https://user-images.githubusercontent.com/1810977/71424300-9bd82000-2690-11ea-9818-6103c09dbbd6.png)
 
-## Actually set permissions
+### Actually set permissions
 
 - Choose `graph API`
 - Choose `delegated permissions`
@@ -64,37 +66,37 @@ Click on `New Registration` (top)
 
 ![image](https://user-images.githubusercontent.com/1810977/71424310-b4483a80-2690-11ea-8c28-051694f2972a.png)
 
-## Wait and let an admin consent them
+### Wait and let an admin consent them
 
 This can take a while according to the message
 
 ![image](https://user-images.githubusercontent.com/1810977/71424323-d04bdc00-2690-11ea-961a-5963f8d02e97.png)
 
-## Consent
+### Consent
 
 You can now click on the Grant admin consent for `yourorganization`
 
 ![image](https://user-images.githubusercontent.com/1810977/71424329-df328e80-2690-11ea-8f2c-4e679f5d0460.png)
 
-## Accept permissions
+### Accept permissions
 
 You'll get a popup with the permissions you just added. Agree
 
 ![image](https://user-images.githubusercontent.com/1810977/71424341-ef4a6e00-2690-11ea-94ac-1dd7d7737ce0.png)
 
-## Wait again
+### Wait again
 
 This will take a few minutes again :)
 
 ![image](https://user-images.githubusercontent.com/1810977/71424347-fc675d00-2690-11ea-90cb-a9c95a482d78.png)
 
-## Reload
+### Reload
 
 Afterwards you'll see green checkboxes for the permissions
 
 ![image](https://user-images.githubusercontent.com/1810977/71424355-0c7f3c80-2691-11ea-9cd5-a91c7fd0ae3b.png)
 
-# Set redirect URI
+## Set redirect URI
 
 This needs to be set otherwise the delegation doesn't work. Click on "Add a redirect URI"
 
@@ -104,7 +106,7 @@ Just fill in something like <http://localhost:12345/betterbridge>
 
 ![image](https://user-images.githubusercontent.com/1810977/71424371-2de02880-2691-11ea-8ce8-fa4535e7468d.png)
 
-# Set application as public client
+## Set application as public client
 
 Scroll down a bit
 
@@ -114,9 +116,9 @@ Set `Treat application as a public client.` to Yes
 
 Don't forget to click Save on top of the page
 
-# Get necessary ID's for betterbridge
+## Get necessary ID's for betterbridge
 
-## ClientID and TenantID
+### ClientID and TenantID
 
 Click on overview, left upper link.
 
@@ -127,7 +129,7 @@ You'll see 2 ID's, these are needed for the betterbridge configuration.
 
 ![image](https://user-images.githubusercontent.com/1810977/71424388-4b14f700-2691-11ea-88fa-e8bcaeeb6747.png)
 
-## TeamID
+### TeamID
 
 Go to your teams website <https://teams.microsoft.com> should work.
 
@@ -145,7 +147,7 @@ If you paste it you'll get something like
 
 The groupId is the TeamID you need to configure betterbridge.
 
-## ChannelID
+### ChannelID
 
 Next you have to decide which channel you want to bridge with for example mattermost.
 
@@ -157,11 +159,11 @@ You'll find the channel ID in the URL in the `threadId=`: **`19:82abcxxxxxxxxx@t
 
 Note this ID **`19:82abcxxxxxxxxx@thread.skype`**, we will need it when configuring the bridging.
 
-# Betterbridge configuration
+## Betterbridge configuration
 
 Create an empty `betterbridge.toml` file
 
-## Configure teams in betterbridge
+### Configure teams in betterbridge
 
 You should know have all the three ID's to configure betterbridge:
 
@@ -175,7 +177,7 @@ RemoteNickFormat="[{PROTOCOL}] <{NICK}> "
 
 add this to the `betterbridge.toml` file
 
-## Configure mattermost in betterbridge
+### Configure mattermost in betterbridge
 
 See als the [wiki](https://github.com/42wim/matterbridge/wiki/Section-Mattermost-(basic)-https)
 
@@ -199,7 +201,7 @@ RemoteNickFormat="[{PROTOCOL}] <{NICK}> "
 PrefixMessagesWithNick=true
 ```
 
-## Configure bridging channels
+### Configure bridging channels
 
 If you want to bridge the `testing` channel in mattermost with the `general` channel in msteams the configuration will look like this:
 
@@ -219,7 +221,7 @@ channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 
 The strange channel **`19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype`** can be found in this documentation at the **ChannelID** header above.
 
-## Once again the complete configuration
+### Once again the complete configuration
 
 Your `betterbridge.toml` file should contain:
 
@@ -251,7 +253,7 @@ account="msteams.teams"
 channel="19:82caxxxxxxxxxxxxxxxxxxxxxxxx@thread.skype"
 ```
 
-## Starting betterbridge
+### Starting betterbridge
 
 Now you can start betterbridge by running `betterbridge -conf betterbridge.toml`
 

@@ -11,6 +11,8 @@
 > issue for other bridges that will ratelimit/ban you.
 > So be sure to do this only in rooms with not much users
 
+<!-- separate alerts -->
+
 > [!WARNING]
 > To relay messages to Twitch, The Twitch user will require mod powers
 > for the channel/streamer specified in the gateway settings.

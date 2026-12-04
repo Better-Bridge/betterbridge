@@ -1494,7 +1494,7 @@ UserComment="I am bridging text messages between this channel and #general on ir
 #     openssl req -x509 -newkey rsa:2048 -nodes -days 10000 \
 #             -keyout mumble.key -out mumble.crt
 #
-# To actually register the matterbridege user, connect to Mumble as an
+# To actually register the betterbridge user, connect to Mumble as an
 # admin, right click on the user and click "Register".
 #
 # OPTIONAL (default empty)

@@ -1,8 +1,10 @@
+# Discord bot account
+
 (based upon <https://github.com/reactiflux/discord-irc/wiki/Creating-a-discord-bot-&-getting-a-token>)
 
 ## Create Bot
 
-First, you need to go [here](https://discord.com/developers/applications) and click "New Application".
+First, you need to go to the [Discord developer portal](https://discord.com/developers/applications) and click "New Application".
 
 ![Application Screen](https://user-images.githubusercontent.com/987487/218297892-e84b1b63-d639-4c26-9b7b-93c809c996a6.png)
 
@@ -98,7 +100,7 @@ If you have trouble with this, open an issue and we can improve these docs.
 
 Take the bot's token (the _token_, not the client ID) and add it to your betterbridge config like so:
 
-```
+```toml
 [discord.yourbridgeid]
 Token="MY_SECRET_TOKEN"
 # ....

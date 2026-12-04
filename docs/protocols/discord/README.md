@@ -35,7 +35,7 @@ See [account.md](account.md).
 If you grant the bot the "Manage Webhooks" permission, it will automatically load and create webhooks in every bridged channel. You can even grant that permission on specific channels, if you don't want to give it global permission.
 
 1. Server Settings -> Roles
-2. Select your app's role (see [here](https://support.discord.com/hc/en-us/articles/206029707-How-do-I-set-up-Permissions-) for more info about how to create roles)
+2. Select your app's role (see [Discord's guide to permissions](https://support.discord.com/hc/en-us/articles/206029707-How-do-I-set-up-Permissions-) for how to create roles)
 3. Grant "Manage Webhooks"
 4. Grant "Manage Messages", so the bot can delete the messages it sent through webhooks when they are deleted in the other chats (the bot deletes them as itself, which Discord only allows for other authors' messages with this permission)
 

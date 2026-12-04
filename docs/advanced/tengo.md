@@ -1,8 +1,10 @@
+# Tengo
+
 Tengo can be used for advanced scripting in betterbridge, you can modify incoming and outgoing messages.
 
 You can also use it to modify the `{TENGO}` parameter in the `RemoteNickFormat`.
 
-```
+```toml
 [tengo]
 InMessage="yourscript.tengo"
 OutMessage="yourotherscript.tengo"
@@ -27,7 +29,7 @@ and <https://github.com/42wim/matterbridge/tree/master/contrib/example.tengo>
 
 The example below will check if the text contains blah and if so, it'll replace the text and the username of that message.
 
-```
+```go
 text := import("text")
 if text.re_match("blah",msgText) {
     msgText="replaced by this"

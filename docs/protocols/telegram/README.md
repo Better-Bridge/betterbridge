@@ -173,7 +173,7 @@ This requires the external dependency `lottie`, which can be installed like this
 
 Note that if you insist on using an ancient Python version like 3.5, the pip installation is slightly more complicated. Betterbridge expects `lottie_convert.py` to be in your `$PATH`; if that's not already the case, try putting this into your `~/.profile`:
 
-```
+```sh
 PATH=$HOME/.local/bin:$PATH
 export PATH
 ```

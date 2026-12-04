@@ -41,9 +41,7 @@ Server="irc.oftc.net:6697"
 RunCommands=["PRIVMSG nickserv :IDENTIFY yourpass yournick"]
 ```
 
-# FAQ
-
-## Why can't betterbridge share files on IRC without a mediaserver?
+### Why can't betterbridge share files on IRC without a mediaserver?
 
 If you see in the chat the error « Could not share file FILE (no mediaserver configured) »,
 it means betterbridge tried to share a file which has no public URL when no media server

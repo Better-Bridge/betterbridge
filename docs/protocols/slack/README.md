@@ -39,7 +39,7 @@ If you only have `Token` configuration, this could be a bug. Please open an issu
 
 If you get the message:
 
-```
+```text
 ERROR slack: Connection failed "not_allowed_token_type" &errors.errorString{s:"not_allowed_token_type"}
 ```
 

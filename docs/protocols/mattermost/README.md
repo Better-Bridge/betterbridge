@@ -45,10 +45,12 @@ Add ```NoTLS=true``` and use ```Server="yourmattermostserver.domain:8065"``` to 
 ### Mattermost doesn't show the IRC nicks
 
 If you're running the webhooks version, this can be fixed by either:
+
 - enabling "override usernames". See [mattermost documentation](http://docs.mattermost.com/developer/webhooks-incoming.html#enabling-incoming-webhooks)
 - setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your betterbridge.toml.
 
 If you're running the login/password version, you'll need to:
+
 - setting ```PrefixMessagesWithNick``` to ```true``` in ```mattermost``` section of your betterbridge.toml.
 
 Also look at the ```RemoteNickFormat``` setting.

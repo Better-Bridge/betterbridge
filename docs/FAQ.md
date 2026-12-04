@@ -26,7 +26,7 @@ Betterbridge does not relay messages from the user account that it is logged in 
 * [Private groups](#private-groups)
 * [API](#api)
 
-# Support bridging between any protocols
+## Support bridging between any protocols
 
 Supported protocols are Discord, IRC, Mattermost, Matrix, RocketChat, Slack, Steam, Telegram, XMPP (and our own rest API)
 You can bridge between any (number) protocols. Even the same protocol!
@@ -36,7 +36,7 @@ A message typed in Slack will be shown in Discord, and Matrix (and the other way
 
 Follow the steps in [config.md](config.md)
 
-# Support multiple gateways(bridges) for your protocols
+## Support multiple gateways(bridges) for your protocols
 
 A gateway here is a collection of protocols that you want to bridge.
 
@@ -47,7 +47,7 @@ To create the setup above you'll have to create 2 gateways.
 
 See Gateway Config Advanced TODO
 
-# Message edits and deletes
+## Message edits and deletes
 
 * Support incoming and outgoing edits and deletes: Discord, Mattermost, Slack, Matrix and Telegram.
 * Support only incoming edits/deletes: RocketChat
@@ -56,11 +56,12 @@ See Gateway Config Advanced TODO
 
 NR = Not researched
 
-# Attachment / files handling
+## Attachment / files handling
 
 The logic is: Public links > Native file upload > External mediaserver > Private links
 
 This means that bridges:
+
 * will receive the "public link" from protocols that have links to files without authentication (IRC, Discord)
 * that support native file uploads (Discord,Matrix,Mattermost,Slack,Telegram,Rocketchat) will receive a uploaded copy of the file from protocols that have links to files with authentication (Matrix, Mattermost, Slack, Telegram)
 * that do NOT support native file uploads (IRC, Steam, XMPP) will receive the "public link" from your "external mediaserver" from protocols that have links to files with authentication (Matrix, Mattermost, Slack, Telegram). (If you have configured an "external mediaserver")
@@ -70,7 +71,7 @@ For example if you bridge between slack and discord:
   
 When you upload a file to slack. The link you get from slack needs authentication, so betterbridge downloads this file and reuploads it to the destination bridge Discord (which support native file uploads). If you upload a file to discord, betterbridge will just sent the link to slack (because the discord links are public and don't need authentication)
 
-# Username and avatar spoofing
+## Username and avatar spoofing
 
 Username spoofing (so it looks like the remote users) only works with webhooks for Discord, Mattermost, Slack.
 Betterbridge reads avatars from Discord, Mattermost and Slack but can only send them to Discord, Mattermost and Slack when webhooks are enabled.
@@ -79,10 +80,10 @@ To have avatars from mattermost visible on the other bridges, you'll have to use
 
 See webhook in advanced for specific bridge information TODO
 
-# Private groups
+## Private groups
 
 Private groups are supported for Mattermost and Slack
 
-# API
+## API
 
 See [api](api/)

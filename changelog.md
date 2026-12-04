@@ -432,7 +432,7 @@ This release couldn't exist without the following contributors:
 - discord: Remove WebhookURL support (discord) (#1323)
 
 `WebhookURL` global setting for discord is removed and will quit matterbridge.
-New `AutoWebhooks=true` setting, which will automatically use (and create, if they do not exist) webhooks inside specific channels. This only works if the bot has Manage Webhooks permission in bridged channels (global permission or as a channel permission override). Backwards compatibility with channel-specific webhooks. More info [here](https://github.com/42wim/matterbridge/blob/master/matterbridge.toml.sample#L862).
+New `AutoWebhooks=true` setting, which will automatically use (and create, if they do not exist) webhooks inside specific channels. This only works if the bot has Manage Webhooks permission in bridged channels (global permission or as a channel permission override). Backwards compatibility with channel-specific webhooks. More info in [the sample config](https://github.com/42wim/matterbridge/blob/master/matterbridge.toml.sample#L862).
 
 ## New features
 
@@ -939,7 +939,7 @@ This release couldn't exist without the following contributors:
 - irc: add support for (older) unrealircd versions. #708
 - irc: Support quits from irc correctly. Fixes #722 (#724)
 - matrix: Send username when uploading video/images (matrix). Fixes #715 (#717)
-- matrix: Trim <p> and </p> tags (matrix). Closes #686 (#753)
+- matrix: Trim `<p>` and `</p>` tags (matrix). Closes #686 (#753)
 - slack: Hint at thread replies when messages are unthreaded (slack) (#684)
 - slack: Fix race-condition in populateUser() (#767)
 - xmpp: Do not send topic changes on connect (xmpp). Fixes #732 (#733)
@@ -1025,7 +1025,7 @@ This release fixes go modules issues because of <https://github.com/labstack/ech
 The slack bridge has been split in a `slack-legacy` and `slack` bridge.
 If you're still using `legacy tokens` and want to keep using them you'll have to rename `slack` to `slack-legacy` in your configuration. See [wiki](<https://github.com/42wim/matterbridge/wiki/Section-Slack-(basic)#legacy-configuration>) for more information.
 
-To migrate to the new bot-token based setup you can follow the instructions [here](https://github.com/42wim/matterbridge/wiki/Slack-bot-setup).
+To migrate to the new bot-token based setup you can follow the [Slack bot setup instructions](https://github.com/42wim/matterbridge/wiki/Slack-bot-setup).
 
 Slack legacy tokens may be deprecated by Slack at short notice, so it is STRONGLY recommended to use a proper bot-token instead.
 
@@ -1222,7 +1222,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## New features
 
 - matrix: Add support for deleting messages from/to matrix (matrix). Closes #320
-- xmpp: Ignore <subject> messages (xmpp). #272
+- xmpp: Ignore `<subject>` messages (xmpp). #272
 - irc: Add twitch support (irc) to README / wiki
 
 ## Bugfix
@@ -1607,7 +1607,7 @@ Special thanks to @Helcaraxan and @patcon for their work on improving/refactorin
 ## New features
 
 - irc: Limit message length. `MessageLength=400`
-  Maximum length of message sent to irc server. If it exceeds <message clipped> will be add to the message.
+  Maximum length of message sent to irc server. If it exceeds `<message clipped>` will be add to the message.
 - irc: Add NOPINGNICK option.
   The string "{NOPINGNICK}" (case sensitive) will be replaced by the actual nick / username, but with a ZWSP inside the nick, so the irc user with the same nick won't get pinged.
   See <https://github.com/42wim/matterbridge/issues/175> for more information
@@ -1895,14 +1895,14 @@ See matterbridge.toml.sample for an example
 
 Port removed, added to server
 
-```
+```ini
 server="irc.freenode.net"
 port=6667
 ```
 
 changed to
 
-```
+```ini
 server="irc.freenode.net:6667"
 ```
 
@@ -1920,14 +1920,14 @@ Removed, can be done by using `RemoteNickFormat="<{NICK}> "`
 
 Port removed, added to BindAddress
 
-```
+```ini
 BindAddress="0.0.0.0"
 port=9999
 ```
 
 changed to
 
-```
+```ini
 BindAddress="0.0.0.0:9999"
 ```
 
@@ -1937,7 +1937,7 @@ Removed
 
 ### Channels section
 
-```
+```ini
 [Token "outgoingwebhooktoken1"]
 IRCChannel="#off-topic"
 MMChannel="off-topic"
@@ -1945,7 +1945,7 @@ MMChannel="off-topic"
 
 changed to
 
-```
+```ini
 [Channel "channelnameofchoice"]
 IRC="#off-topic"
 Mattermost="off-topic"

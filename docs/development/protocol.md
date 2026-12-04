@@ -58,18 +58,18 @@ Handle messages
 
 ## FAQ
 
-**How can I set the default RemoteNickFormat for a protocol so users don't have to do it in a config file?**
+### How can I set the default RemoteNickFormat for a protocol so users don't have to do it in a config file?
 
 @42wim?
 
-**Why on Slack I see bot name instead of remote username?**
+### Why on Slack I see bot name instead of remote username?
 
 Check if you:
 
 - [ ] did set `Message.Username` on the message being relayed
 - [ ] did set `RemoteNickFormat` in config file
 
-**Sending message to the bridge don't work**
+### Sending message to the bridge don't work
 
 - [ ] Channels must match. While sending the message to the bridge make sure that you set the `config.Message.Channel` field to channel as it is mentioned in the config file.
 

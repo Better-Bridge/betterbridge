@@ -30,7 +30,7 @@ SessionFile="/usr/share/betterbridge/session-48111222333.gob"
 
 The QR-Code is created by betterbridge on the terminal: It's the way WhatsApp authenticates any WA-Web session (which the bridge is using). At startup, betterbridge will prompt a QR-code for about 1 minute that you have to scan from your WA-instance (on your phone or android-VM). To scan it, go to Settings > WhatsApp Web in your WA client (if you run a VM, you may need to connect your webcam, or make a virtual one, see link above):
 
-![](https://user-images.githubusercontent.com/8722846/64077252-ae3be180-ccce-11e9-812e-6e8a1e833346.png)
+![WhatsApp login QR code in the terminal](https://user-images.githubusercontent.com/8722846/64077252-ae3be180-ccce-11e9-812e-6e8a1e833346.png)
 
 ### How to set the WA-channel in the configuration file of betterbridge?
 
@@ -43,7 +43,7 @@ Use `tengo`:
 
 Save below snippet as `myremotenickformat.tengo`
 
-```
+```go
 if channel == "48111222333-1549986983@g.us" {
         result = "[CfP #Code for Pakistan] @"+nick
 }
@@ -53,7 +53,7 @@ Add `RemoteNickFormat="{TENGO}"` to the specific bridge
 
 and add the following in betterbridge.toml
 
-```
+```toml
 [tengo]
 RemoteNickFormat="myremotenickformat.tengo"
 ```

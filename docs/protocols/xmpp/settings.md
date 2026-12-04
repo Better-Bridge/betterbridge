@@ -3,6 +3,8 @@
 > [!TIP]
 > This page contains the details about xmpp settings. More general information about xmpp support in betterbridge can be found in [README.md](README.md).
 
+<!-- separate alerts -->
+
 > [!NOTE]
 > XMPP (the protocol) is also known as Jabber (the open federation). These
 > two terms are used interchangeably. To learn more about Jabber/XMPP,

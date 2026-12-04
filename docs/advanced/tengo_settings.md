@@ -17,7 +17,7 @@ and <https://github.com/42wim/matterbridge/tree/master/contrib/example.tengo>
 
 The example below will check if the text contains blah and if so, it'll replace the text and the username of that message.
 
-```
+```go
 text := import("text")
 if text.re_match("blah",msgText) {
     msgText="replaced by this"

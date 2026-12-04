@@ -46,7 +46,7 @@ Please let us know if you are able to regularly test and maybe maintain a specif
   - Betterbridge [mumble docs](mumble/)
   - Channel format: `channel_id` as seen in the channel's `Edit` window
 - [Nextcloud Talk](https://nextcloud.com/talk/) (no active maintainer)
-  - Betterbridge [nctalk docs](nctalk/)
+  - Betterbridge [nctalk docs](nctalk/)
   - Channel format: `channel_id` as seen at the end of URL (eg. `xs25tz5y`)
 - [Rocket.chat](https://rocket.chat) (no active maintainer)
   - Betterbridge docs:
@@ -109,7 +109,7 @@ Please let us know if you are able to regularly test and maybe maintain a specif
 - [Harmony](https://harmonyapp.io)
   - Does not exist anymore?
 - [Steam](https://store.steampowered.com/)
-  - Not supported anymore, see [here](https://github.com/Philipp15b/go-steam/issues/94) for more info.
+  - Not supported anymore, see [go-steam issue #94](https://github.com/Philipp15b/go-steam/issues/94) for more info.
 
 ## 3rd party via the API
 

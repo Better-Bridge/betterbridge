@@ -10,6 +10,8 @@
 > two terms are used interchangeably. To learn more about Jabber/XMPP,
 > see [joinjabber.org](https://joinjabber.org/).
 
+<!-- separate alerts -->
+
 > [!WARNING]
 > **Create a dedicated user first. It will not relay messages from yourself if you use your account**
 
