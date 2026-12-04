@@ -14,7 +14,6 @@ import (
 	"go.mau.fi/whatsmeow/types/events"
 )
 
-// nolint:gocritic
 func (b *Bwhatsapp) eventHandler(evt any) {
 	switch e := evt.(type) {
 	case *events.Message:
@@ -123,7 +122,6 @@ func (b *Bwhatsapp) handleMessage(message *events.Message) {
 	}
 }
 
-// nolint:funlen
 func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.Message) {
 	senderJID := messageInfo.Sender
 	channel := messageInfo.Chat
@@ -137,7 +135,6 @@ func (b *Bwhatsapp) handleTextMessage(messageInfo types.MessageInfo, msg *waE2E.
 
 	var text string
 
-	// nolint:nestif
 	switch {
 	case msg.GetExtendedTextMessage() == nil:
 		text = msg.GetConversation()
