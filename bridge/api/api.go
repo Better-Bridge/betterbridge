@@ -198,10 +198,10 @@ func (b *API) handleMessages(c echo.Context) error {
 	b.Lock()
 	defer b.Unlock()
 
-	c.JSONPretty(http.StatusOK, b.Messages.Values(), " ")
+	err := c.JSONPretty(http.StatusOK, b.Messages.Values(), " ")
 	b.Messages = ring.Ring{}
 
-	return nil
+	return err
 }
 
 func (b *API) getGreeting() config.Message {

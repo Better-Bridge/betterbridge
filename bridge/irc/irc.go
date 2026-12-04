@@ -140,7 +140,11 @@ func (b *Birc) Connect() error {
 
 	go func() {
 		// Block until something happens...
-		<-b.connected
+		err := <-b.connected
+		if err != nil {
+			b.Log.Errorf("Connection failed for bridge %s: %s", b.Account, err)
+			return
+		}
 
 		b.Log.Info("Connection succeeded for bridge " + b.Account)
 

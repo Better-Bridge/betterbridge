@@ -47,8 +47,15 @@ func (b *Birc) handleCharset(msg *config.Message) error {
 				return err
 			}
 
-			fmt.Fprint(w, msg.Text)
-			w.Close()
+			_, err = fmt.Fprint(w, msg.Text)
+			if err == nil {
+				err = w.Close()
+			}
+
+			if err != nil {
+				b.Log.Errorf("utf-8 to charset conversion failed: %s", err)
+				return err
+			}
 			// TODO: String() apparently converts to utf8.  Does that mess anything up here?
 			msg.Text = buf.String()
 		}

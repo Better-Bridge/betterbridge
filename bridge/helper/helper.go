@@ -95,7 +95,7 @@ func DownloadFileAuthRocket(url, token, userID string) (*[]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	_, err = io.Copy(&buf, resp.Body)
 	data := buf.Bytes()
