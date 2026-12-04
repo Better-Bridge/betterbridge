@@ -2,3 +2,24 @@ Dockerfile
 tgs.Dockerfile
 docs/
 README.md
+
+# Local configs, databases and logins hold secrets and must never be copied into an
+# image. The samples (betterbridge.toml.sample and friends) don't end in .toml.
+**/*.toml
+**/*.db
+**/*.db-*
+**/*.session
+**/*.gob
+**/msteams_session.json
+
+# Local builds and tool folders
+betterbridge
+betterbridge.exe
+matterbridge
+matterbridge.exe
+.claude
+.kilo
+.trunk
+.ccls-cache
+.vscode
+graphify-out
