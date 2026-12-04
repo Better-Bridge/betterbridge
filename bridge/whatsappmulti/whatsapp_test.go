@@ -6,10 +6,15 @@ import (
 	"testing"
 
 	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/sirupsen/logrus"
+	"github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
 )
 
 const (
@@ -125,6 +130,13 @@ func TestVideoExtension(t *testing.T) {
 	assert.Equal(t, ".3gp", videoExtension([]string{".3gp", ".3gpp"}), "else the first one is used")
 }
 
+func TestImageExtension(t *testing.T) {
+	assert.Equal(t, ".jpg", imageExtension(nil), "an unknown type is saved as .jpg")
+	assert.Equal(t, ".jpg", imageExtension([]string{".jfif", ".jpg"}), ".jfif becomes .jpg")
+	assert.Equal(t, ".jpg", imageExtension([]string{".jpe", ".jpg"}), ".jpe becomes .jpg")
+	assert.Equal(t, ".png", imageExtension([]string{".png"}), "else the first one is used")
+}
+
 func TestMapUsers(t *testing.T) {
 	b, _ := newTextTestBridge()
 	b.users = make(map[string]types.ContactInfo)
@@ -135,6 +147,71 @@ func TestMapUsers(t *testing.T) {
 
 	assert.ElementsMatch(t, []string{testSender + "@s.whatsapp.net", testMention + "@s.whatsapp.net"},
 		slices.Collect(maps.Keys(b.users)), "groups and the status broadcast are not users")
+}
+
+// logged runs handle on a bridge whose client has no session and returns its log.
+func logged(t *testing.T, handle func(b *Bwhatsapp)) []string {
+	t.Helper()
+
+	b, remote := newTextTestBridge()
+	logger, hook := test.NewNullLogger()
+	logger.SetLevel(logrus.DebugLevel)
+	b.Log = logrus.NewEntry(logger)
+
+	require.NotPanics(t, func() { handle(b) })
+	assert.Empty(t, remote, "nothing is relayed when the download fails")
+
+	var messages []string
+
+	for _, entry := range hook.AllEntries() {
+		messages = append(messages, entry.Message)
+	}
+
+	return messages
+}
+
+func mediaEvent(content *waE2E.Message) *events.Message {
+	var message events.Message
+
+	message.Message = content
+	message.Info = textInfo()
+
+	return &message
+}
+
+func TestHandleImageMessageWithAnUnknownType(t *testing.T) {
+	image := &waE2E.ImageMessage{Mimetype: new("image/x-unknown-to-mime")}
+
+	messages := logged(t, func(b *Bwhatsapp) {
+		b.handleImageMessage(mediaEvent(&waE2E.Message{ImageMessage: image}))
+	})
+
+	assert.Contains(t, messages, "Trying to download TEXT.jpg with type image/x-unknown-to-mime")
+}
+
+func TestHandleAudioMessageReportsAudio(t *testing.T) {
+	audio := &waE2E.AudioMessage{Mimetype: new("audio/ogg")}
+
+	messages := logged(t, func(b *Bwhatsapp) {
+		b.handleAudioMessage(mediaEvent(&waE2E.Message{AudioMessage: audio}))
+	})
+
+	require.NotEmpty(t, messages)
+	assert.Contains(t, messages[len(messages)-1], "Download audio failed")
+}
+
+// An empty file list is sent as text, like a message without files.
+func TestSendWithAnEmptyFileList(t *testing.T) {
+	b, _ := newReactionTestBridge()
+	own := types.NewJID("111", types.DefaultUserServer)
+	b.wc = whatsmeow.NewClient(&store.Device{ID: &own}, nil)
+
+	var err error
+
+	require.NotPanics(t, func() {
+		_, err = b.Send(config.Message{Channel: "group@g.us", Text: "hi", Extra: map[string][]any{"file": {}}})
+	})
+	assert.NotErrorIs(t, err, errNotFileInfo, "it is not treated as a file")
 }
 
 // Send's paths that end before anything reaches WhatsApp.

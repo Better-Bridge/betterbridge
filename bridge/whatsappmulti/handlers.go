@@ -226,17 +226,7 @@ func (b *Bwhatsapp) handleImageMessage(msg *events.Message) {
 		return
 	}
 
-	// rename .jfif to .jpg https://github.com/42wim/matterbridge/issues/1292
-	if fileExt[0] == ".jfif" {
-		fileExt[0] = ".jpg"
-	}
-
-	// rename .jpe to .jpg https://github.com/42wim/matterbridge/issues/1463
-	if fileExt[0] == ".jpe" {
-		fileExt[0] = ".jpg"
-	}
-
-	filename := fmt.Sprintf("%v%v", msg.Info.ID, fileExt[0])
+	filename := fmt.Sprintf("%v%v", msg.Info.ID, imageExtension(fileExt))
 
 	b.Log.Debugf("Trying to download %s with type %s", filename, imsg.GetMimetype())
 
@@ -254,6 +244,23 @@ func (b *Bwhatsapp) handleImageMessage(msg *events.Message) {
 	b.Log.Debugf("<= Message is %#v", rmsg)
 
 	b.Remote <- rmsg
+}
+
+// imageExtension returns the first of exts, as .jpg for JPEG's other extensions. Without
+// any, it uses .jpg.
+func imageExtension(exts []string) string {
+	if len(exts) == 0 {
+		return ".jpg"
+	}
+
+	switch exts[0] {
+	// rename .jfif to .jpg https://github.com/42wim/matterbridge/issues/1292
+	// rename .jpe to .jpg https://github.com/42wim/matterbridge/issues/1463
+	case ".jfif", ".jpe":
+		return ".jpg"
+	}
+
+	return exts[0]
 }
 
 // HandleVideoMessage downloads video messages
@@ -364,7 +371,7 @@ func (b *Bwhatsapp) handleAudioMessage(msg *events.Message) {
 
 	data, err := b.wc.Download(context.Background(), imsg)
 	if err != nil {
-		b.Log.Errorf("Download video failed: %s", err)
+		b.Log.Errorf("Download audio failed: %s", err)
 
 		return
 	}

@@ -19,11 +19,6 @@ type ProfilePicInfo struct {
 }
 
 func (b *Bwhatsapp) reloadContacts() {
-	_, err := b.wc.Store.Contacts.GetAllContacts(context.Background())
-	if err != nil {
-		b.Log.Errorf("error on update of contacts: %v", err)
-	}
-
 	allcontacts, err := b.wc.Store.Contacts.GetAllContacts(context.Background())
 	if err != nil {
 		b.Log.Errorf("error on update of contacts: %v", err)

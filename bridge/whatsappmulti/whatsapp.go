@@ -338,7 +338,7 @@ func (b *Bwhatsapp) Send(msg config.Message) (string, error) {
 		}
 	}
 
-	if msg.Extra["file"] != nil {
+	if len(msg.Extra["file"]) > 0 {
 		return b.sendFile(msg)
 	}
 
