@@ -26,3 +26,12 @@ func TestFancyUsername(t *testing.T) {
 	assert.Equal(t, "&lt;MyUser&gt;", uut.formatted)
 	assert.Equal(t, "<MyUser>", uut.plain)
 }
+
+func TestSetupEncryptionNeedsSessionFileAndPickleKey(t *testing.T) {
+	for _, settings := range []string{"", "SessionFile=\"s.db\"\n", "PickleKey=\"key\"\n"} {
+		b, _ := newSendTestBridge(t, settings)
+
+		assert.Nil(t, b.setupEncryption(), settings)
+		assert.Nil(t, b.mc.Crypto, settings)
+	}
+}

@@ -201,307 +201,47 @@ func (b *Bmatrix) Send(msg config.Message) (string, error) {
 	username := newMatrixUsername(msg.Username)
 
 	body := username.plain + msg.Text
+	formattedBody := username.formatted + b.formatText(msg.Text)
 
-	var formattedBody string
-	if b.GetBool("DisableMarkdownParsing") {
-		formattedBody = username.formatted + msg.Text
-	} else {
-		formattedBody = username.formatted + helper.ParseMarkdown(msg.Text, b.Log)
+	if b.GetBool("SpoofUsername") && b.spoofUsername(roomID, username) {
+		body, formattedBody = msg.Text, b.formatText(msg.Text)
 	}
 
-	if b.GetBool("SpoofUsername") {
-		// https://spec.matrix.org/v1.3/client-server-api/#mroommember
-		type stateMember struct {
-			AvatarURL   string           `json:"avatar_url,omitempty"`
-			DisplayName string           `json:"displayname"`
-			Membership  event.Membership `json:"membership"`
-		}
-
-		// TODO: reset username afterwards with DisplayName: null ?
-		content := stateMember{
-			AvatarURL:   "",
-			DisplayName: username.plain,
-			Membership:  event.MembershipJoin,
-		}
-
-		_, err := b.mc.SendStateEvent(context.TODO(), roomID, event.StateMember, b.UserID.String(), content)
-		if err == nil {
-			body = msg.Text
-
-			if b.GetBool("DisableMarkdownParsing") {
-				formattedBody = msg.Text
-			} else {
-				formattedBody = helper.ParseMarkdown(msg.Text, b.Log)
-			}
-		}
-	}
-
-	// Make a action /me of the message
-	if msg.Event == config.EventUserAction {
-		var content event.MessageEventContent
-
-		if b.GetBool("UseMSC4144") {
-			body, _ = strings.CutPrefix(body, username.plain)
-			body = username.plain + ": " + body
-			formattedBody, _ = strings.CutPrefix(formattedBody, username.formatted)
-			formattedBody = "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + formattedBody
-			avatar := b.handleAvatar(msg.Avatar)
-			content = event.MessageEventContent{
-				MsgType:       event.MsgEmote,
-				Body:          body,
-				FormattedBody: formattedBody,
-				Format:        event.FormatHTML,
-				BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-					ID:          msg.UserID + "/" + username.plain,
-					Displayname: username.plain,
-					AvatarURL:   &avatar,
-					HasFallback: true,
-				},
-			}
-		} else {
-			content = event.MessageEventContent{
-				MsgType:       event.MsgEmote,
-				Body:          body,
-				FormattedBody: formattedBody,
-				Format:        event.FormatHTML,
-			}
-		}
-
-		if b.GetBool("HTMLDisable") {
-			content.Format = ""
-			content.FormattedBody = ""
-		}
-
-		var msgID id.EventID
-
-		err := b.retry(func() error {
-			resp, err := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-			if err != nil {
-				return err
-			}
-
-			msgID = resp.EventID
-
-			return err
-		})
-
-		return msgID.String(), err
-	}
-
-	// Delete message
-	if msg.Event == config.EventMsgDelete {
-		if msg.ID == "" {
-			return "", nil
-		}
-
-		var msgID id.EventID
-
-		err := b.retry(func() error {
-			resp, err := b.mc.RedactEvent(context.TODO(), roomID, id.EventID(msg.ID), mautrix.ReqRedact{})
-			if err != nil {
-				return err
-			}
-
-			msgID = resp.EventID
-
-			return err
-		})
-
-		return msgID.String(), err
+	switch msg.Event {
+	case config.EventUserAction:
+		// Make a action /me of the message
+		return b.sendContent(roomID, b.messageContent(event.MsgEmote, body, formattedBody, username, &msg))
+	case config.EventMsgDelete:
+		return b.redact(roomID, msg.ID)
 	}
 
 	// Upload a file if it exists
 	if msg.Extra != nil {
-		for _, rmsg := range helper.HandleExtra(&msg, b.General) {
-			err := b.retry(func() error {
-				_, err := b.mc.SendText(context.TODO(), roomID, rmsg.Username+rmsg.Text)
-
-				return err
-			})
-			if err != nil {
-				b.Log.Errorf("sendText failed: %s", err)
-			}
-		}
+		b.sendExtraNotices(&msg, roomID)
 		// check if we have files to upload (from slack, telegram or mattermost)
 		if len(msg.Extra["file"]) > 0 {
 			return b.handleUploadFiles(&msg, roomID)
 		}
 	}
 
-	// Edit message if we have an ID
-	if msg.ID != "" {
-		var content event.MessageEventContent
-
-		if b.GetBool("UseMSC4144") {
-			body, _ = strings.CutPrefix(body, username.plain)
-			body = username.plain + ": " + body
-			formattedBody, _ = strings.CutPrefix(formattedBody, username.formatted)
-			formattedBody = "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + formattedBody
-			avatar := b.handleAvatar(msg.Avatar)
-			content = event.MessageEventContent{
-				Body:          "* " + body,
-				FormattedBody: "<b>*</b> " + formattedBody,
-				MsgType:       event.MsgText,
-				Format:        event.FormatHTML,
-				NewContent: &event.MessageEventContent{
-					Body:          body,
-					FormattedBody: formattedBody,
-					Format:        event.FormatHTML,
-					MsgType:       event.MsgText,
-					BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-						ID:          msg.UserID + "/" + username.plain,
-						Displayname: username.plain,
-						AvatarURL:   &avatar,
-						HasFallback: true,
-					},
-				},
-				RelatesTo: &event.RelatesTo{
-					EventID: id.EventID(msg.ID),
-					Type:    event.RelReplace,
-				},
-				BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-					ID:          msg.UserID + "/" + username.plain,
-					Displayname: username.plain,
-					AvatarURL:   &avatar,
-					HasFallback: true,
-				},
-			}
-		} else {
-			content = event.MessageEventContent{
-				Body:          "* " + body,
-				FormattedBody: "<b>*</b> " + formattedBody,
-				MsgType:       event.MsgText,
-				Format:        event.FormatHTML,
-				NewContent: &event.MessageEventContent{
-					Body:          body,
-					FormattedBody: formattedBody,
-					Format:        event.FormatHTML,
-					MsgType:       event.MsgText,
-				},
-				RelatesTo: &event.RelatesTo{
-					EventID: id.EventID(msg.ID),
-					Type:    event.RelReplace,
-				},
-			}
+	switch {
+	case msg.ID != "":
+		// Edit message if we have an ID
+		return b.sendEdit(roomID, body, formattedBody, username, &msg)
+	case msg.Event == config.EventJoin || msg.Event == config.EventLeave || msg.Event == config.EventJoinLeave:
+		// Use notices to send join/leave events
+		return b.sendContent(roomID, b.htmlContent(event.MsgNotice, body, formattedBody))
+	case msg.ParentValid():
+		// Reply to parent if message has a parent id
+		content := b.messageContent(event.MsgText, body, formattedBody, username, &msg)
+		content.RelatesTo = &event.RelatesTo{
+			Type:      "m.reply",
+			InReplyTo: &event.InReplyTo{EventID: id.EventID(msg.ParentID)},
 		}
 
-		if b.GetBool("HTMLDisable") {
-			content.Format = ""
-			content.FormattedBody = ""
-			content.NewContent.Format = ""
-			content.NewContent.FormattedBody = ""
-		}
-
-		err := b.retry(func() error {
-			_, err := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err
-		})
-		if err != nil {
-			return "", err
-		}
-
-		return msg.ID, nil
+		return b.sendContent(roomID, content)
 	}
 
-	// Use notices to send join/leave events
-	if msg.Event == config.EventJoin ||
-		msg.Event == config.EventLeave ||
-		msg.Event == config.EventJoinLeave {
-		content := event.MessageEventContent{
-			MsgType:       event.MsgNotice,
-			Body:          body,
-			FormattedBody: formattedBody,
-			Format:        event.FormatHTML,
-		}
-
-		if b.GetBool("HTMLDisable") {
-			content.Format = ""
-			content.FormattedBody = ""
-		}
-
-		var (
-			resp *mautrix.RespSendEvent
-			err  error
-		)
-
-		err = b.retry(func() error {
-			resp, err = b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err
-		})
-		if err != nil {
-			return "", err
-		}
-
-		return resp.EventID.String(), err
-	}
-
-	// Reply to parent if message has a parent id
-	if msg.ParentValid() {
-		var content event.MessageEventContent
-
-		if b.GetBool("UseMSC4144") {
-			body, _ = strings.CutPrefix(body, username.plain)
-			body = username.plain + ": " + body
-			formattedBody, _ = strings.CutPrefix(formattedBody, username.formatted)
-			formattedBody = "<strong data-mx-profile-fallback>" + username.formatted + ": </strong>" + formattedBody
-			avatar := b.handleAvatar(msg.Avatar)
-
-			content = event.MessageEventContent{
-				MsgType:       event.MsgText,
-				Body:          body,
-				FormattedBody: formattedBody,
-				Format:        event.FormatHTML,
-				RelatesTo: &event.RelatesTo{
-					Type: "m.reply",
-					InReplyTo: &event.InReplyTo{
-						EventID: id.EventID(msg.ParentID),
-					},
-				},
-				BeeperPerMessageProfile: &event.BeeperPerMessageProfile{
-					ID:          msg.UserID + "/" + username.plain,
-					Displayname: username.plain,
-					AvatarURL:   &avatar,
-					HasFallback: true,
-				},
-			}
-		} else {
-			content = event.MessageEventContent{
-				MsgType:       event.MsgText,
-				Body:          body,
-				FormattedBody: formattedBody,
-				Format:        event.FormatHTML,
-				RelatesTo: &event.RelatesTo{
-					Type: "m.reply",
-					InReplyTo: &event.InReplyTo{
-						EventID: id.EventID(msg.ParentID),
-					},
-				},
-			}
-		}
-
-		if b.GetBool("HTMLDisable") {
-			content.Format = ""
-			content.FormattedBody = ""
-		}
-
-		var (
-			resp *mautrix.RespSendEvent
-			err  error
-		)
-
-		err = b.retry(func() error {
-			resp, err = b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
-
-			return err
-		})
-		if err != nil {
-			return "", err
-		}
-
-		return resp.EventID.String(), err
-	}
 	// Send a normal message
 	msgID, err := b.sendNormalMessage(roomID, body, formattedBody, username, &msg)
 	if err != nil {
@@ -522,24 +262,156 @@ func (b *Bmatrix) NewHttpRequest(method, uri string, body io.Reader) (*http.Requ
 	return req, nil
 }
 
-func (b *Bmatrix) handlematrix() {
-	var (
-		ch  *cryptohelper.CryptoHelper = nil
-		err error
-	)
+// formatText renders text as HTML unless DisableMarkdownParsing is set.
+func (b *Bmatrix) formatText(text string) string {
+	if b.GetBool("DisableMarkdownParsing") {
+		return text
+	}
 
-	if b.GetString("SessionFile") != "" &&
-		b.GetString("PickleKey") != "" {
-		// Use a robust key generation method in production (e.g. from environment variable or key management service)
-		pickleKey := []byte(b.GetString("PickleKey"))
+	return helper.ParseMarkdown(text, b.Log)
+}
 
-		ch, err = setupEncryptedClientHelper(b.mc, pickleKey, b.GetString("SessionFile"))
+// spoofUsername sets our display name in roomID to username and reports whether that worked.
+func (b *Bmatrix) spoofUsername(roomID id.RoomID, username *matrixUsername) bool {
+	// https://spec.matrix.org/v1.3/client-server-api/#mroommember
+	type stateMember struct {
+		AvatarURL   string           `json:"avatar_url,omitempty"`
+		DisplayName string           `json:"displayname"`
+		Membership  event.Membership `json:"membership"`
+	}
+
+	// TODO: reset username afterwards with DisplayName: null ?
+	content := stateMember{
+		AvatarURL:   "",
+		DisplayName: username.plain,
+		Membership:  event.MembershipJoin,
+	}
+
+	_, err := b.mc.SendStateEvent(context.TODO(), roomID, event.StateMember, b.UserID.String(), content)
+
+	return err == nil
+}
+
+// htmlContent builds a message of msgType, dropping the HTML version when HTMLDisable is set.
+func (b *Bmatrix) htmlContent(msgType event.MessageType, body, formattedBody string) event.MessageEventContent {
+	content := event.MessageEventContent{
+		MsgType:       msgType,
+		Body:          body,
+		FormattedBody: formattedBody,
+		Format:        event.FormatHTML,
+	}
+
+	if b.GetBool("HTMLDisable") {
+		content.Format = ""
+		content.FormattedBody = ""
+	}
+
+	return content
+}
+
+// messageContent builds a message of msgType from a user, with the MSC4144 per-message
+// profile when UseMSC4144 is set.
+func (b *Bmatrix) messageContent(msgType event.MessageType, body, formattedBody string,
+	username *matrixUsername, msg *config.Message,
+) event.MessageEventContent {
+	if !b.GetBool("UseMSC4144") {
+		return b.htmlContent(msgType, body, formattedBody)
+	}
+
+	body, _ = strings.CutPrefix(body, username.plain)
+	formattedBody, _ = strings.CutPrefix(formattedBody, username.formatted)
+	avatar := b.handleAvatar(msg.Avatar)
+
+	content := b.htmlContent(msgType, username.plain+": "+body,
+		"<strong data-mx-profile-fallback>"+username.formatted+": </strong>"+formattedBody)
+	content.BeeperPerMessageProfile = &event.BeeperPerMessageProfile{
+		ID:          msg.UserID + "/" + username.plain,
+		Displayname: username.plain,
+		AvatarURL:   &avatar,
+		HasFallback: true,
+	}
+
+	return content
+}
+
+// sendEdit replaces the message msg.ID with the new text and returns msg.ID.
+func (b *Bmatrix) sendEdit(roomID id.RoomID, body, formattedBody string, username *matrixUsername,
+	msg *config.Message,
+) (string, error) {
+	newContent := b.messageContent(event.MsgText, body, formattedBody, username, msg)
+
+	content := newContent
+	content.Body = "* " + newContent.Body
+
+	if !b.GetBool("HTMLDisable") {
+		content.FormattedBody = "<b>*</b> " + newContent.FormattedBody
+	}
+
+	content.NewContent = &newContent
+	content.RelatesTo = &event.RelatesTo{EventID: id.EventID(msg.ID), Type: event.RelReplace}
+
+	_, err := b.sendContent(roomID, content)
+	if err != nil {
+		return "", err
+	}
+
+	return msg.ID, nil
+}
+
+// sendContent sends content to roomID and returns the new event ID.
+func (b *Bmatrix) sendContent(roomID id.RoomID, content event.MessageEventContent) (string, error) {
+	var resp *mautrix.RespSendEvent
+
+	err := b.retry(func() error {
+		r, sendErr := b.mc.SendMessageEvent(context.TODO(), roomID, event.EventMessage, content)
+		resp = r
+
+		return sendErr
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return resp.EventID.String(), nil
+}
+
+// redact deletes the message msgID, if there is one, and returns the redaction event ID.
+func (b *Bmatrix) redact(roomID id.RoomID, msgID string) (string, error) {
+	if msgID == "" {
+		return "", nil
+	}
+
+	var resp *mautrix.RespSendEvent
+
+	err := b.retry(func() error {
+		r, redactErr := b.mc.RedactEvent(context.TODO(), roomID, id.EventID(msgID), mautrix.ReqRedact{})
+		resp = r
+
+		return redactErr
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return resp.EventID.String(), nil
+}
+
+// sendExtraNotices sends the notices for msg.Extra, such as files that were too big to download.
+func (b *Bmatrix) sendExtraNotices(msg *config.Message, roomID id.RoomID) {
+	for _, rmsg := range helper.HandleExtra(msg, b.General) {
+		err := b.retry(func() error {
+			_, err := b.mc.SendText(context.TODO(), roomID, rmsg.Username+rmsg.Text)
+
+			return err
+		})
 		if err != nil {
-			b.Log.Error(err)
-		} else {
-			b.Log.Info("Encryption subsystem configured and attached.")
+			b.Log.Errorf("sendText failed: %s", err)
 		}
 	}
+}
+
+func (b *Bmatrix) handlematrix() {
+	ch := b.setupEncryption()
 
 	syncer := b.mc.Syncer.(*mautrix.DefaultSyncer) //nolint:forcetypeassert // We're only using DefaultSyncer
 
@@ -567,31 +439,56 @@ func (b *Bmatrix) handlematrix() {
 		syncer.OnEventType(event.EventReaction, b.handleReactionEvent)
 	}
 
-	go func() {
-		for {
-			if b == nil {
-				return
-			}
-
-			err2 := b.mc.Sync()
-			if err2 != nil {
-				b.Log.Debugf("Sync() returned %v, retrying in 5 seconds...\n", err2)
-				time.Sleep(time.Second * 5)
-
-				continue
-			}
-		}
-	}()
+	go b.syncLoop()
 
 	b.Log.Debug("Waiting for sync to receive first event from an encrypted room...")
 	<-readyChan
 	b.Log.Debug("First sync received")
 
-	err = verifyWithRecoveryKey(context.Background(), ch.Machine(), b.GetString("RecoveryKey"))
+	err := verifyWithRecoveryKey(context.Background(), ch.Machine(), b.GetString("RecoveryKey"))
 	if err != nil {
 		panic(err)
 	} else {
 		b.Log.Info("Verify with recovery key succeeded")
+	}
+}
+
+// setupEncryption attaches end-to-end encryption to the client when SessionFile and
+// PickleKey are set. It returns nil when encryption is not configured or failed.
+func (b *Bmatrix) setupEncryption() *cryptohelper.CryptoHelper {
+	if b.GetString("SessionFile") == "" || b.GetString("PickleKey") == "" {
+		return nil
+	}
+
+	// Use a robust key generation method in production (e.g. from environment variable or key management service)
+	pickleKey := []byte(b.GetString("PickleKey"))
+
+	ch, err := setupEncryptedClientHelper(b.mc, pickleKey, b.GetString("SessionFile"))
+	if err != nil {
+		b.Log.Error(err)
+
+		return nil
+	}
+
+	b.Log.Info("Encryption subsystem configured and attached.")
+
+	return ch
+}
+
+// syncLoop keeps syncing with the homeserver, retrying every 5 seconds after an error.
+func (b *Bmatrix) syncLoop() {
+	for {
+		if b == nil {
+			return
+		}
+
+		err := b.mc.Sync()
+		if err != nil {
+			b.Log.Debugf("Sync() returned %v, retrying in 5 seconds...\n", err)
+			time.Sleep(time.Second * 5)
+
+			continue
+		}
 	}
 }
 
