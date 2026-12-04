@@ -897,20 +897,20 @@ func (b *Bmatrix) handleMessageEvent(ctx context.Context, ev *event.Event) {
 // handleDownloadFile handles file download
 func (b *Bmatrix) handleDownloadFile(rmsg *config.Message, content event.Content) error {
 	var (
-		ok                        bool
-		url, name, msgtype, mtype string
-		info                      map[string]any
+		ok                             bool
+		mediaURL, name, msgtype, mtype string
+		info                           map[string]any
 	)
 
 	rmsg.Extra = make(map[string][]any)
 
-	if url, ok = content.Raw["url"].(string); !ok {
-		return fmt.Errorf("url isn't a %T: %w", url, errFieldType)
+	if mediaURL, ok = content.Raw["url"].(string); !ok {
+		return fmt.Errorf("url isn't a %T: %w", mediaURL, errFieldType)
 	}
 	// Matrix downloads now have to be authenticated with an access token
 	// See https://github.com/matrix-org/matrix-spec-proposals/blob/main/proposals/3916-authentication-for-media.md
 	// Also see: https://github.com/matterbridge-org/matterbridge/issues/36
-	url = strings.ReplaceAll(url, "mxc://", b.GetString("Server")+"/_matrix/client/v1/media/download/")
+	mediaURL = strings.ReplaceAll(mediaURL, "mxc://", b.GetString("Server")+"/_matrix/client/v1/media/download/")
 
 	if info, ok = content.Raw["info"].(map[string]any); !ok {
 		return fmt.Errorf("info isn't a %T: %w", info, errFieldType)
@@ -978,7 +978,7 @@ func (b *Bmatrix) handleDownloadFile(rmsg *config.Message, content event.Content
 	rmsg.Text = ""
 
 	// TODO: add attachment ID?
-	err := b.AddAttachmentFromProtectedURL(rmsg, name, "", caption, url)
+	err := b.AddAttachmentFromProtectedURL(rmsg, name, "", caption, mediaURL)
 	if err != nil {
 		return err
 	}

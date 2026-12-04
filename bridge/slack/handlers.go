@@ -19,13 +19,14 @@ var ErrEventIgnored = errors.New("this event message should ignored")
 func (b *Bslack) handleSlack() {
 	messages := make(chan *config.Message)
 
-	if b.GetString(incomingWebhookConfig) != "" && b.GetString(tokenConfig) == "" {
+	switch {
+	case b.GetString(incomingWebhookConfig) != "" && b.GetString(tokenConfig) == "":
 		b.Log.Debugf("Choosing webhooks based receiving")
 		go b.handleMatterHook(messages)
-	} else if b.GetString(appTokenConfig) != "" && b.GetString(tokenConfig) != "" {
+	case b.GetString(appTokenConfig) != "" && b.GetString(tokenConfig) != "":
 		b.Log.Debugf("Choosing socket mode Events API based receiving")
 		go b.handleSlackClientEAPI(messages)
-	} else {
+	default:
 		b.Log.Debugf("Choosing RTM based receiving")
 		go b.handleSlackClientRTM(messages)
 	}

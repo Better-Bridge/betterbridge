@@ -137,35 +137,38 @@ func (b *Bsshchat) handleSSHChat() error {
 	wait := true
 
 	for {
-		if b.r.Scan() {
-			// ignore messages from ourselves
-			if !strings.Contains(b.r.Text(), "\033[K") {
-				continue
-			}
+		// Scan keeps returning false once the connection ends; stop instead of spinning
+		if !b.r.Scan() {
+			return b.r.Err()
+		}
 
-			if strings.Contains(b.r.Text(), "Rate limiting is in effect") {
-				continue
-			}
-			// skip our own messages
-			if !strings.HasPrefix(b.r.Text(), "["+b.GetString("Nick")+"] \x1b") {
-				continue
-			}
+		// ignore messages from ourselves
+		if !strings.Contains(b.r.Text(), "\033[K") {
+			continue
+		}
 
-			res := strings.Split(stripPrompt(b.r.Text()), ":")
-			if res[0] == "-> Set theme" {
-				wait = false
+		if strings.Contains(b.r.Text(), "Rate limiting is in effect") {
+			continue
+		}
+		// skip our own messages
+		if !strings.HasPrefix(b.r.Text(), "["+b.GetString("Nick")+"] \x1b") {
+			continue
+		}
 
-				b.Log.Debugf("mono found, allowing")
+		res := strings.Split(stripPrompt(b.r.Text()), ":")
+		if res[0] == "-> Set theme" {
+			wait = false
 
-				continue
-			}
+			b.Log.Debugf("mono found, allowing")
 
-			if !wait {
-				b.Log.Debugf("<= Message %#v", res)
+			continue
+		}
 
-				rmsg := config.Message{Username: res[0], Text: strings.TrimSpace(strings.Join(res[1:], ":")), Channel: "sshchat", Account: b.Account, UserID: "nick"}
-				b.Remote <- rmsg
-			}
+		if !wait {
+			b.Log.Debugf("<= Message %#v", res)
+
+			rmsg := config.Message{Username: res[0], Text: strings.TrimSpace(strings.Join(res[1:], ":")), Channel: "sshchat", Account: b.Account, UserID: "nick"}
+			b.Remote <- rmsg
 		}
 	}
 }

@@ -83,9 +83,7 @@ func ConvertTgsToX(data *[]byte, outputFormat string, logger *logrus.Entry) erro
 
 func SupportsFormat(format string) bool {
 	switch format {
-	case "png":
-		fallthrough
-	case "webp":
+	case "png", "webp":
 		return true
 	default:
 		return false
