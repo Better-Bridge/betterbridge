@@ -484,17 +484,6 @@ func (b *Birc) handleISupportCM(client *girc.Client, event girc.Event) {
 	}
 }
 
-func (b *Birc) handleConnected(client *girc.Client, event girc.Event) {
-	// Check if we have support for message-tags so we can try msgid, +draft/display-name, +draft/reply, +draft/edit, +draft/client
-	// We also include draft/message-tags-0.2 for older/experimental servers (like Oragono/Ergo)
-	b.Log.Debug("Requesting message-tags capability")
-
-	err := client.Cmd.SendRaw("CAP REQ :message-tags draft/message-tags-0.2 echo-message")
-	if err != nil {
-		b.Log.Errorf("Failed to request capabilities: %v", err)
-	}
-}
-
 func (b *Birc) handleWelcome(client *girc.Client, event girc.Event) {
 	b.Log.Debug("Registering callbacks")
 	i := b.i

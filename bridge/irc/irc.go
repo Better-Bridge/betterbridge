@@ -126,7 +126,6 @@ func (b *Birc) Connect() error {
 	}
 
 	// TODO: Rework these so that any of the ones which sleep() don't step on each other when backgrounded.
-	i.Handlers.Add(girc.CONNECTED, b.handleConnected)
 	i.Handlers.Add(girc.RPL_WELCOME, b.handleWelcome)
 	i.Handlers.Add(girc.RPL_ENDOFMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ERR_NOMOTD, b.handleOtherAuth)
@@ -584,7 +583,7 @@ func (b *Birc) getClient() (*girc.Client, error) {
 		// don't risk sending huge messages that girc may end up splitting too fast
 		AllowFlood:    b.GetBool("MessageSplit"),
 		Debug:         debug,
-		SupportedCaps: map[string][]string{"overdrivenetworks.com/relaymsg": nil, "draft/relaymsg": nil},
+		SupportedCaps: map[string][]string{"overdrivenetworks.com/relaymsg": nil, "draft/relaymsg": nil, "echo-message": nil},
 	})
 
 	return i, nil
