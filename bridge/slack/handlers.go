@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"strings"
 	"time"
 
 	"github.com/Better-Bridge/betterbridge/bridge/config"
@@ -558,25 +559,35 @@ func (b *Bslack) handleAttachments(msg *slack.Msg, rmsg *config.Message) {
 	}
 }
 
-// attachmentsText returns the text of a message from its attachments: their title,
-// text and footer, or their fallback when they have no text.
+// attachmentsText returns the text of a message from its attachments, one per line.
 func attachmentsText(attachments []slack.Attachment) string {
+	texts := make([]string, 0, len(attachments))
+
+	for i := range attachments {
+		if text := attachmentText(&attachments[i]); text != "" {
+			texts = append(texts, text)
+		}
+	}
+
+	return strings.Join(texts, "\n")
+}
+
+// attachmentText returns an attachment's title, text and footer, or its fallback when
+// it has no text.
+func attachmentText(attach *slack.Attachment) string {
+	if attach.Text == "" {
+		return attach.Fallback
+	}
+
 	var text string
 
-	for i, attach := range attachments {
-		if attach.Text == "" {
-			text = attach.Fallback
-			continue
-		}
+	if attach.Title != "" {
+		text = getMessageTitle(attach)
+	}
 
-		if attach.Title != "" {
-			text = getMessageTitle(&attachments[i])
-		}
-
-		text += attach.Text
-		if attach.Footer != "" {
-			text += "\n\n" + attach.Footer
-		}
+	text += attach.Text
+	if attach.Footer != "" {
+		text += "\n\n" + attach.Footer
 	}
 
 	return text

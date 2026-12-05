@@ -44,7 +44,7 @@ func (r *refresher) startRefresh(wait bool) bool {
 	return true
 }
 
-// finishRefresh marks the refresh as done and holds off the next one.
+// finishRefresh marks the refresh as done, also a failed one, and holds off the next one.
 func (r *refresher) finishRefresh() {
 	r.refreshMutex.Lock()
 	defer r.refreshMutex.Unlock()
@@ -171,6 +171,7 @@ func (b *users) populateUsers(wait bool) {
 		b.log.Debugf("Not refreshing user list as it was done less than %v ago.", minimumRefreshInterval)
 		return
 	}
+	defer b.finishRefresh()
 
 	newUsers, err := b.fetchUsers()
 	if err != nil {
@@ -181,8 +182,6 @@ func (b *users) populateUsers(wait bool) {
 	b.usersMutex.Lock()
 	b.users = newUsers
 	b.usersMutex.Unlock()
-
-	b.finishRefresh()
 }
 
 // fetchUsers fetches the users from Slack, page by page, up to a limit for large teams.
@@ -329,6 +328,7 @@ func (b *channels) populateChannels(wait bool) {
 		b.log.Debugf("Not refreshing channel list as it was done less than %v seconds ago.", minimumRefreshInterval)
 		return
 	}
+	defer b.finishRefresh()
 
 	newChannelsByID, newChannelsByName, err := b.fetchChannels()
 	if err != nil {
@@ -345,8 +345,6 @@ func (b *channels) populateChannels(wait bool) {
 	b.channelMembersMutex.Lock()
 	b.channelMembers = make(map[string][]string)
 	b.channelMembersMutex.Unlock()
-
-	b.finishRefresh()
 }
 
 // fetchChannels fetches the public and private channels from Slack, page by page, by ID

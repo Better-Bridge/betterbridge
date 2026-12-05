@@ -53,3 +53,18 @@ func TestHandleAttachmentsText(t *testing.T) {
 		})
 	}
 }
+
+func TestHandleAttachmentsTextOfSeveral(t *testing.T) {
+	b := newConfiguredBridge("")
+	msg := &slack.Msg{Attachments: []slack.Attachment{
+		{Title: "First", Text: "one"},
+		{Text: "two", Footer: "F"},
+		{Fallback: "three"},
+		{},
+	}}
+	rmsg := &config.Message{Extra: make(map[string][]any)}
+
+	b.handleAttachments(msg, rmsg)
+
+	assert.Equal(t, "Firstone\ntwo\n\nF\nthree", rmsg.Text, "every attachment's text is kept, one per line")
+}

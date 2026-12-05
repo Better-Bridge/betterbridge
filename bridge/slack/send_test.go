@@ -56,7 +56,7 @@ func TestSendWebhook(t *testing.T) {
 
 	err := b.sendWebhook(config.Message{
 		Account:  testAccount,
-		Channel:  "general",
+		Channel:  testChannelName,
 		Username: "alice: ",
 		Text:     "hello",
 		Avatar:   "https://avatar",
@@ -71,7 +71,7 @@ func TestSendWebhook(t *testing.T) {
 
 	got := hook.messages[0]
 	assert.Equal(t, "alice: hello https://file", got.Text, "the nick and file URLs are added")
-	assert.Equal(t, "general", got.Channel)
+	assert.Equal(t, testChannelName, got.Channel)
 	assert.Equal(t, "alice: ", got.UserName)
 	assert.Equal(t, "https://avatar", got.IconURL, "the avatar is the icon")
 	assert.Equal(t, attachments, got.Attachments)

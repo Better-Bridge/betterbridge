@@ -44,7 +44,7 @@ func (b *BLegacy) connectIncomingWebhook() {
 		b.Log.Info("Connecting using webhookurl (sending) and webhookbindaddress (receiving)")
 	case b.GetString(tokenConfig) != "":
 		b.Log.Info("Connecting using token (sending)")
-		b.sc = slack.New(b.GetString(tokenConfig))
+		b.newClient()
 
 		b.rtm = b.sc.NewRTM()
 		go b.rtm.ManageConnection()
@@ -80,11 +80,19 @@ func (b *BLegacy) connectOutgoingWebhook() {
 
 // connectRTM connects to Slack's RTM API with the token and starts receiving.
 func (b *BLegacy) connectRTM() {
-	b.sc = slack.New(b.GetString(tokenConfig), slack.OptionDebug(b.GetBool("debug")))
-	b.channels = newChannelManager(b.Log, b.sc)
-	b.users = newUserManager(b.Log, b.sc)
+	b.newClient()
 
 	b.rtm = b.sc.NewRTM()
 	go b.rtm.ManageConnection()
 	go b.handleSlack()
+}
+
+// newClient creates the Slack API client for the token, and the channel and user lists
+// that use it.
+func (b *BLegacy) newClient() {
+	options := append([]slack.Option{slack.OptionDebug(b.GetBool("debug"))}, b.clientOptions...)
+
+	b.sc = slack.New(b.GetString(tokenConfig), options...)
+	b.channels = newChannelManager(b.Log, b.sc)
+	b.users = newUserManager(b.Log, b.sc)
 }

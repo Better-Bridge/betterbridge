@@ -15,6 +15,8 @@ const (
 	testBotID   = "UBOT"
 	testUserID  = "UANN"
 	testChannel = "C1"
+
+	testChannelName = "general"
 )
 
 func newReactionTestBridge(reactions bool) *Bslack {
@@ -41,7 +43,7 @@ func newReactionTestBridge(reactions bool) *Bslack {
 
 	var channel slack.Channel
 
-	channel.ID, channel.Name = testChannel, "general"
+	channel.ID, channel.Name = testChannel, testChannelName
 	b.channels.channelsByID[channel.ID] = &channel
 	b.channels.channelsByName[channel.Name] = &channel
 
@@ -87,7 +89,7 @@ func TestHandleReaction(t *testing.T) {
 	assert.Equal(t, "1700000000.000100", msg.ID, "the ID is the message's timestamp")
 	assert.Equal(t, testUserID, msg.UserID)
 	assert.Equal(t, "+1::skin-tone-3", msg.Text, "the gateway normalises the name")
-	assert.Equal(t, "general", msg.Channel)
+	assert.Equal(t, testChannelName, msg.Channel)
 }
 
 func TestReactionNames(t *testing.T) {

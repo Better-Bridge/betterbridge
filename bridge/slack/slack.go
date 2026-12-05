@@ -23,8 +23,9 @@ type Bslack struct {
 	sync.RWMutex
 	*bridge.Config
 
-	mh *matterhook.Client
-	sc *slack.Client
+	mh            *matterhook.Client
+	sc            *slack.Client
+	clientOptions []slack.Option
 
 	// legacy RTM connection
 	rtm *slack.RTM
@@ -217,8 +218,8 @@ func (b *Bslack) JoinChannel(channel config.ChannelInfo) error {
 		if err != nil {
 			switch err.Error() {
 			case "name_taken", "restricted_action":
-			case "default":
-				return err
+			default:
+				b.Log.Warnf("Could not join channel %s: %v", channel.Name, err)
 			}
 		}
 	}
