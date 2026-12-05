@@ -884,6 +884,17 @@ AllowMention=["everyone", "roles", "users"]
 ShowEmbeds=false
 
 # EmbedFormat sets the outgoing format for messages sent by users with embeds (e.g. YouTube videos)
+# Placeholders: {TITLE}, {URL}, {DESCRIPTION}, {TIME}, {FOOTER}, {IMAGE}, {THUMBNAIL}, {VIDEO},
+# {PROVIDER}, {AUTHOR} and {AUTHORURL}. A placeholder the embed has no value for becomes nothing.
+#
+# A line whose placeholders all have no value is left out.
+# {?...} is an optional group: it is left out when every placeholder inside it has no value.
+# Groups can be nested and end on the line they start on; a line a group leaves blank is left out.
+# For example "[{AUTHOR}]{?({AUTHORURL})}" is a link with an author URL, just "[name]" without one,
+# and nothing without an author.
+#
+# [, ] and \ in values are escaped with a backslash, so they can't break Markdown links in the format.
+# OPTIONAL (default " embed: {TITLE} - {DESCRIPTION} - {URL}")
 EmbedFormat="\n# {TITLE} ({URL})\n{DESCRIPTION}\n{TIME}"
 
 # UseLocalAvatar specifies source bridges for which an avatar should be 'guessed' when an incoming message has no avatar.

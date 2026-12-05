@@ -102,7 +102,7 @@ Markdown show the characters without the backslash.
 - Example:
 
   ```toml
-  EmbedFormat="\n# {TITLE} ({URL}) by {AUTHOR} ({AUTHORURL})\n{DESCRIPTION}\n{TIME}\n{FOOTER}"
+  EmbedFormat="\n# {TITLE}{? ({URL})}{? by {AUTHOR}{? ({AUTHORURL})}}\n{DESCRIPTION}\n{TIME}\n{FOOTER}"
   ```
 
 ## UseUserName
