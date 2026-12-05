@@ -311,7 +311,7 @@ Will override Colornicks if both are set.
 The server has to support RELAYMSG.
 Bot may need to be channel operator to use RELAYMSG.
 When the server has `labeled-response` and refuses a RELAYMSG line (for example without channel operator status),
-the line is sent again as a normal message from the bot, starting with the relayed nick as `<nick> `.
+the line is sent again as a normal message from the bot, starting with the relayed nick as `<nick>` and a space.
 
 - Setting: OPTIIONAL
 - Format: *boolean*
