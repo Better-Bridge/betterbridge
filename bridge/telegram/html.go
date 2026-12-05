@@ -67,6 +67,7 @@ func makeHTML(input string) string {
 	return string(blackfriday.Markdown([]byte(input),
 		&customHTML{blackfriday.HtmlRenderer(blackfriday.HTML_USE_XHTML|blackfriday.HTML_SKIP_IMAGES, "", "")},
 		blackfriday.EXTENSION_NO_INTRA_EMPHASIS|
+			blackfriday.EXTENSION_STRIKETHROUGH|
 			blackfriday.EXTENSION_FENCED_CODE|
 			blackfriday.EXTENSION_AUTOLINK|
 			blackfriday.EXTENSION_SPACE_HEADERS|

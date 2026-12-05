@@ -74,3 +74,11 @@ func TestFormatText(t *testing.T) {
 	_, _, err := newTestBridge("MessageFormat=\"MarkdownV2\"\n").formatText("", "a.b")
 	assert.ErrorIs(t, err, errParseEntities, "text the Bot API would refuse isn't sent")
 }
+
+// Strikethrough from the other bridges (~~text~~, as Discord, Slack and IRC send it) is
+// struck through on Telegram like their other formatting.
+func TestFormatTextStrikesThrough(t *testing.T) {
+	text, entities := formatted(t, "MessageFormat=\"HTML\"\n", "", "a ~~gone~~ b")
+	assert.Equal(t, "a gone b", text)
+	assert.Equal(t, []tg.MessageEntityClass{&tg.MessageEntityStrike{Offset: 2, Length: 4}}, entities)
+}
