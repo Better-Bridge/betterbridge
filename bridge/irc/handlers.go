@@ -531,6 +531,7 @@ func (b *Birc) handleWelcome(client *girc.Client, event girc.Event) {
 	i.Handlers.Add("FAIL", b.handleErrorCM)    // for Casemapping or SanitizeNick errors
 	i.Handlers.Add("FAIL", b.handleErrorSEP)   // for RelayMsgSep errors
 	i.Handlers.Add("FAIL", b.handleErrorOther) // for all other RelayMsg-related errors
+	i.Handlers.Add("FAIL", b.handleRelayMsgRefused)
 }
 
 func (b *Birc) handleNickServ() {

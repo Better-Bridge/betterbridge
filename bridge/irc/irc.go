@@ -46,6 +46,7 @@ type Birc struct {
 	CasemapFailures                           int                     // Count of casemapping errors
 	RelayMsgFailures                          int                     // Count of general relaymsg errors
 	ids                                       *msgIDs                 // links gateway IDs to server msgids
+	relayed                                   *relayedMsgs            // RELAYMSG lines to send again if refused
 }
 
 // Work around girc using max prefix length instead of actual prefix length
@@ -60,6 +61,7 @@ func New(cfg *bridge.Config) bridge.Bridger {
 	b.names = make(map[string][]string)
 	b.channels = make(map[string]bool)
 	b.ids = newMsgIDs()
+	b.relayed = newRelayedMsgs()
 
 	if b.GetInt("MessageDelay") == 0 {
 		b.MessageDelay = 1300
@@ -328,7 +330,7 @@ func localIDOf(msg config.Message) string {
 // messageTags returns the IRCv3 tag prefix for an edit or reply, or "" when the server
 // has no message-tags or the message it refers to has no server msgid.
 func (b *Birc) messageTags(msg config.Message) string {
-	if !b.i.HasCapability("message-tags") {
+	if !b.i.HasCapability(messageTagsCap) {
 		return ""
 	}
 
@@ -459,11 +461,16 @@ func (b *Birc) sendRelayMsg(msg config.Message) bool {
 	// nick is now sanitized in gateway.go
 	username, text := msg.Username, b.relayMsgText(msg.Text)
 
+	var tags string
+	if b.i.HasCapability(labeledResponseCap) && b.i.HasCapability(messageTagsCap) {
+		tags = "@label=" + b.relayed.add(msg) + " "
+	}
+
 	if msg.Event == config.EventUserAction {
-		b.sendLine(fmt.Sprintf("RELAYMSG %s %s :\x01ACTION %s\x01", msg.Channel, username, text))
+		b.sendLine(fmt.Sprintf("%sRELAYMSG %s %s :\x01ACTION %s\x01", tags, msg.Channel, username, text))
 	} else {
 		b.Log.Debugf("Sending RELAYMSG to channel %s: nick=%s", msg.Channel, username)
-		b.sendLine(fmt.Sprintf("RELAYMSG %s %s :%s", msg.Channel, username, text))
+		b.sendLine(fmt.Sprintf("%sRELAYMSG %s %s :%s", tags, msg.Channel, username, text))
 	}
 
 	return true
@@ -591,7 +598,7 @@ func (b *Birc) getClient() (*girc.Client, error) {
 		// don't risk sending huge messages that girc may end up splitting too fast
 		AllowFlood:    b.GetBool("MessageSplit"),
 		Debug:         debug,
-		SupportedCaps: map[string][]string{"overdrivenetworks.com/relaymsg": nil, "draft/relaymsg": nil, "echo-message": nil},
+		SupportedCaps: supportedCaps(),
 	})
 
 	return i, nil
@@ -686,6 +693,9 @@ func (b *Birc) handlePrefix(msg *config.Message) int {
 	// TODO: make these len()'s into constants?  But the go compiler does that anyway, so no performance loss here
 	switch {
 	case b.GetBool("UseRelayMsg"):
+		// Room for the marks a refused line gets when it is sent again as a PRIVMSG.
+		prefix += len(relayFallbackOpen + relayFallbackClose)
+
 		switch msg.Event {
 		case config.EventUserAction:
 			prefix += len("RELAYMSG   :\x01ACTION \x01")

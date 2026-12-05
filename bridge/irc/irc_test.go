@@ -104,7 +104,7 @@ func newConnectedTestBirc(t *testing.T, settings, caps string) (*Birc, *fakeIRCS
 		User:          testBotNick,
 		Name:          testBotNick,
 		AllowFlood:    true,
-		SupportedCaps: map[string][]string{relayMsgCap: nil},
+		SupportedCaps: supportedCaps(),
 	})
 
 	ready := make(chan struct{})

@@ -310,6 +310,8 @@ Will override Colornicks if both are set.
 - `RemoteNickFormat` has to contain `/`.
 The server has to support RELAYMSG.
 Bot may need to be channel operator to use RELAYMSG.
+When the server has `labeled-response` and refuses a RELAYMSG line (for example without channel operator status),
+the line is sent again as a normal message from the bot, starting with the relayed nick as `<nick> `.
 
 - Setting: OPTIIONAL
 - Format: *boolean*
