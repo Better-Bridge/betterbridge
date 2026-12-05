@@ -1,9 +1,13 @@
 package bdiscord
 
 import (
+	"io"
+	"strings"
 	"testing"
 
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/bwmarrin/discordgo"
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -87,6 +91,31 @@ func TestHandleEmbedOptionalGroups(t *testing.T) {
 		"a line a left-out group leaves blank is left out")
 	assert.Equal(t, "- blah\n", embedText(t, `"{?- }{TITLE}"`, noAuthor), "a group without placeholders is kept")
 	assert.Equal(t, "blah {?open\n", embedText(t, `"{TITLE} {?open"`, noAuthor), "an unclosed group is text")
+}
+
+// Whatever brackets a value holds and wherever the format puts it, read as Markdown it
+// shows as written and leaves the format's own Markdown around it intact.
+func TestHandleEmbedValuesKeepTheFormatsMarkdown(t *testing.T) {
+	logger := logrus.New()
+	logger.SetOutput(io.Discard)
+
+	render := func(format string, embed *discordgo.MessageEmbed) string {
+		return strings.TrimSpace(helper.ParseMarkdown(embedText(t, format, embed), logrus.NewEntry(logger)))
+	}
+
+	for _, title := range []string{
+		"[example] title with balanced brackets",
+		"example title with an unmatched ] bracket",
+		"example title with an unmatched [ bracket",
+		"[[example]] title with nested brackets and ]",
+		`example title with a back\slash at the end\`,
+	} {
+		embed := &discordgo.MessageEmbed{Title: title, URL: testEmbedAuthorURL}
+
+		assert.Equal(t, `<a href="`+testEmbedAuthorURL+`">`+title+"</a>", render(`"[{TITLE}]({URL})"`, embed), title)
+		assert.Equal(t, title, render(`"{TITLE}"`, embed), title)
+		assert.Equal(t, "Title: "+title+" (link)", render(`"Title: {TITLE} (link)"`, embed), title)
+	}
 }
 
 func TestHandleEmbedDoesNotExpandValues(t *testing.T) {

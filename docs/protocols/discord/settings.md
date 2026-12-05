@@ -93,6 +93,10 @@ they start on; a group without placeholders is always kept, and a line left blan
 `{AUTHOR}{? ({AUTHORURL})}` gives `joe (https://example.org/joe)`, just `joe` without an author URL, and nothing
 without an author.
 
+Every value has its `[`, `]` and `\` escaped with a backslash, wherever the format puts it, so brackets in a value
+such as the title `[repo] a ] title` can't break Markdown links the format writes around it. Bridges that read
+Markdown show the characters without the backslash.
+
 - Setting: **OPTIONAL** (default `" embed: {TITLE} - {DESCRIPTION} - {URL}"`), **RELOADABLE**
 - Format: *string*
 - Example:

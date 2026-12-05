@@ -133,7 +133,8 @@ func TestMarkdownToIRCKeepsOtherTextAsWritten(t *testing.T) {
 		"[a link](https://example.org) and <https://example.org>",
 		"# not a heading to IRC\n> quote\n- item\n1. item",
 		"```\n**fenced**\n```",
-		`\*escaped\*`,
+		"```\n\\[fenced\\]\n```",
+		`a \q b and a hard\` + "\nbreak",
 		"**[a link](https://example.org)**",
 		"ünïcödé 🎉",
 	} {
@@ -142,6 +143,24 @@ func TestMarkdownToIRCKeepsOtherTextAsWritten(t *testing.T) {
 
 	assert.Equal(t, "# x\n> y\n- "+ircBold+"z"+ircBold, markdownToIRC("# x\n> y\n- **z**"),
 		"block syntax stays, styles inside it are converted")
+}
+
+// Backslash escapes outside code show the escaped character alone, as Matrix shows them.
+func TestMarkdownToIRCShowsEscapedCharacters(t *testing.T) {
+	tests := []struct {
+		md, irc string
+	}{
+		{`\*not italic\*`, "*not italic*"},
+		{`[unmatched \] and \[ brackets](https://example.org)`, "[unmatched ] and [ brackets](https://example.org)"},
+		{`[example author\[bot\]](https://example.org)`, "[example author[bot]](https://example.org)"},
+		{`back\\slash`, `back\slash`},
+		{`**bold \*star\***`, ircBold + "bold *star*" + ircBold},
+		{"`\\[code\\]` \\[text\\]", ircMono + `\[code\]` + ircMono + " [text]"},
+	}
+
+	for _, tt := range tests {
+		assert.Equal(t, tt.irc, markdownToIRC(tt.md), tt.md)
+	}
 }
 
 // IRC styles survive the way through the other bridges and back.

@@ -424,13 +424,7 @@ func (b *Bdiscord) handleEmbed(embed *discordgo.MessageEmbed) string {
 	}
 
 	values := embedValues(embed)
-
-	pairs := make([]string, 0, 2*len(values))
-	for _, v := range values {
-		pairs = append(pairs, v.placeholder, v.value)
-	}
-
-	replacer := strings.NewReplacer(pairs...)
+	replacer := valueReplacer(values)
 
 	var lines []string
 
@@ -498,6 +492,21 @@ func embedValues(embed *discordgo.MessageEmbed) []embedValue {
 		{"{AUTHOR}", author},
 		{"{AUTHORURL}", authorURL},
 	}
+}
+
+// bracketEscaper escapes the characters with which a value could end or start Markdown
+// link syntax that the EmbedFormat writes around it.
+var bracketEscaper = strings.NewReplacer(`\`, `\\`, "[", `\[`, "]", `\]`)
+
+// valueReplacer replaces every placeholder with its value, brackets escaped wherever the
+// format puts it. The values are written as they are, never read as placeholders.
+func valueReplacer(values []embedValue) *strings.Replacer {
+	pairs := make([]string, 0, 2*len(values))
+	for _, v := range values {
+		pairs = append(pairs, v.placeholder, bracketEscaper.Replace(v.value))
+	}
+
+	return strings.NewReplacer(pairs...)
 }
 
 // hasOnlyEmptyPlaceholders reports whether line holds placeholders and none of them has

@@ -185,18 +185,20 @@ var toggleCodes = []byte{codeBold, codeItalic, codeUnderline, codeStrike, codeMo
 // formatReserve is room for closing and opening every style when a line is split.
 var formatReserve = 2 * len(toggleCodes)
 
-// markEdit replaces the Markdown mark at text[from:to] with an IRC code.
+// markEdit replaces the Markdown mark at text[from:to] with an IRC code, or removes it
+// when code is 0.
 type markEdit struct {
 	from, to int
 	code     byte
 }
 
 // markdownToIRC turns the styles of Markdown, read as the Matrix bridge reads it, into
-// IRC codes: bold, italic, strikethrough and code spans. Only their marks change; all
+// IRC codes: bold, italic, strikethrough and code spans. Only their marks change, and
+// backslash escapes outside code show the character alone, as Matrix shows them; all
 // other text, block syntax and links included, stays as written, as IRC shows no
 // rendered version next to it. Styles are closed before each line break.
 func markdownToIRC(md string) string {
-	if !strings.ContainsAny(md, "*_~`") {
+	if !strings.ContainsAny(md, "*_~`\\") {
 		return md
 	}
 
@@ -216,6 +218,10 @@ func markdownToIRC(md string) string {
 			return ast.WalkSkipChildren, nil
 		}
 
+		if t, ok := n.(*ast.Text); ok {
+			edits = append(edits, escapeEdits(t, source)...)
+		}
+
 		edits = append(edits, styleEdits(n, source)...)
 
 		return ast.WalkContinue, nil
@@ -233,13 +239,38 @@ func markdownToIRC(md string) string {
 
 	for _, e := range edits {
 		out.Write(source[last:e.from])
-		out.WriteByte(e.code)
+
+		if e.code != 0 {
+			out.WriteByte(e.code)
+		}
+
 		last = e.to
 	}
 
 	out.Write(source[last:])
 
 	return strings.Join(carryFormatting(strings.Split(out.String(), "\n")), "\n")
+}
+
+// escapeEdits returns the edits removing the backslash of each CommonMark escape, a
+// backslash before ASCII punctuation, in a text node.
+func escapeEdits(t *ast.Text, source []byte) []markEdit {
+	var edits []markEdit
+
+	for i := t.Segment.Start; i < t.Segment.Stop-1; i++ {
+		if source[i] != '\\' || !isASCIIPunct(source[i+1]) {
+			continue
+		}
+
+		edits = append(edits, markEdit{i, i + 1, 0})
+		i++
+	}
+
+	return edits
+}
+
+func isASCIIPunct(c byte) bool {
+	return strings.IndexByte("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", c) >= 0
 }
 
 // styleCode returns the IRC code for an emphasis or strikethrough node.
