@@ -6,6 +6,7 @@ import (
 	"net"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -498,17 +499,25 @@ func TestIRCUserFallsBackAndTrimsUntilValid(t *testing.T) {
 }
 
 // strictCapServer is an IRC server on TCP that, like real servers, rejects a whole
-// CAP REQ when it asks for a capability the server does not offer.
+// CAP REQ when it asks for a capability the server does not offer. It counts the
+// CAP LS requests and has no MOTD.
 type strictCapServer struct {
-	caps string
-	naks chan string
-	ln   net.Listener
+	caps  string
+	naks  chan string
+	ln    net.Listener
+	capLS atomic.Int32
 }
 
 func (s *strictCapServer) serve(conn net.Conn) {
 	defer func() { _ = conn.Close() }()
 
-	offered := strings.Fields(s.caps)
+	var offered []string
+
+	for capability := range strings.FieldsSeq(s.caps) {
+		name, _, _ := strings.Cut(capability, "=")
+		offered = append(offered, name)
+	}
+
 	scanner := bufio.NewScanner(conn)
 
 	for scanner.Scan() {
@@ -518,6 +527,8 @@ func (s *strictCapServer) serve(conn net.Conn) {
 
 		switch {
 		case strings.HasPrefix(line, "CAP LS"):
+			s.capLS.Add(1)
+
 			reply = ":srv CAP * LS :" + s.caps
 		case strings.HasPrefix(line, "CAP REQ "):
 			requested := strings.TrimPrefix(strings.TrimPrefix(line, "CAP REQ "), ":")
@@ -532,7 +543,7 @@ func (s *strictCapServer) serve(conn net.Conn) {
 				}
 			}
 		case strings.HasPrefix(line, "USER "):
-			reply = ":srv 001 " + testBotNick + " :Welcome"
+			reply = ":srv 001 " + testBotNick + " :Welcome\r\n:srv 422 " + testBotNick + " :MOTD File is missing"
 		case strings.HasPrefix(line, "PING "):
 			reply = "PONG " + strings.TrimPrefix(line, "PING ")
 		}
@@ -546,14 +557,15 @@ func (s *strictCapServer) serve(conn net.Conn) {
 	_ = scanner.Err()
 }
 
-// The bridge enables every capability it wants that the server offers, and asks for
-// none the server does not offer, so a server without the draft tags still gives it
-// echo-message.
-func TestConnectEnablesOfferedCapabilities(t *testing.T) {
+// startStrictCapServer starts a strictCapServer offering caps and returns it with a
+// bridge configured with settings to connect to it.
+func startStrictCapServer(t *testing.T, caps, settings string) (*strictCapServer, *Birc) {
+	t.Helper()
+
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 
-	server := &strictCapServer{caps: "message-tags echo-message", naks: make(chan string, 10), ln: ln}
+	server := &strictCapServer{caps: caps, naks: make(chan string, 10), ln: ln}
 
 	t.Cleanup(func() { _ = ln.Close() })
 
@@ -571,9 +583,31 @@ func TestConnectEnablesOfferedCapabilities(t *testing.T) {
 
 	br.Account, br.Log = testAccount, logrus.NewEntry(logger)
 	br.Config = config.NewConfigFromString(logger, []byte("["+testAccount+"]\nServer=\""+ln.Addr().String()+
-		"\"\nNick=\""+testBotNick+"\"\n"))
+		"\"\nNick=\""+testBotNick+"\"\n"+settings))
 
 	b, _ := New(&bridge.Config{Bridge: &br, Remote: make(chan config.Message, 10)}).(*Birc)
+
+	return server, b
+}
+
+// The RELAYMSG separator comes from the CAP LS sent while registering, so the bridge
+// doesn't ask for the capabilities again after the welcome.
+func TestConnectReadsRelayMsgSeparatorWhileRegistering(t *testing.T) {
+	server, b := startStrictCapServer(t, relayMsgCap+"=/ echo-message", "UseRelayMsg=true\n")
+	require.NoError(t, b.Connect())
+	t.Cleanup(func() { b.i.Close() })
+
+	assert.Eventually(t, func() bool { return b.GetString("RelayMsgSep") == "/" }, 2*ircTimeout, 10*time.Millisecond,
+		"separator read")
+	assert.Never(t, func() bool { return server.capLS.Load() > 1 }, ircTimeout, 10*time.Millisecond,
+		"CAP LS sent again")
+}
+
+// The bridge enables every capability it wants that the server offers, and asks for
+// none the server does not offer, so a server without the draft tags still gives it
+// echo-message.
+func TestConnectEnablesOfferedCapabilities(t *testing.T) {
+	server, b := startStrictCapServer(t, "message-tags echo-message", "")
 	require.NoError(t, b.Connect())
 	t.Cleanup(func() { b.i.Close() })
 

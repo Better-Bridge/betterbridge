@@ -194,6 +194,8 @@
     `labeled-response`
   - edits and replies sent with RELAYMSG now carry their `+draft/edit` and `+reply` tags, as
     they do without RELAYMSG
+  - the RELAYMSG separator is read while connecting, so the bridge no longer asks for every
+    capability (SASL included) a second time after connecting
 
 ## Upstream
 

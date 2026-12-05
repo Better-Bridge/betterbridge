@@ -499,7 +499,6 @@ func (b *Birc) handleWelcome(client *girc.Client, event girc.Event) {
 	i.Handlers.Clear(girc.KICK)
 	i.Handlers.Clear("INVITE")
 	i.Handlers.Clear(girc.RPL_ISUPPORT)
-	i.Handlers.Clear(girc.CAP)
 	i.Handlers.Clear("FAIL")
 
 	// Foregrounded handlers for the same event will still be executed concurrently,
@@ -521,11 +520,6 @@ func (b *Birc) handleWelcome(client *girc.Client, event girc.Event) {
 
 	i.Handlers.Add(girc.RPL_ISUPPORT, b.handleISupportBOT) // enable bot mode
 	i.Handlers.Add(girc.RPL_ISUPPORT, b.handleISupportCM)  // determine casemapping value
-
-	// i.Handlers.Add(girc.CAP, b.handleCapMsgid) // TODO: add this later
-	// i.Handlers.Add(girc.CAP, b.handleCapMultiline) // TODO: add this later
-	i.Handlers.Add(girc.CAP, b.handleCapRelay) // autodetect the separator character for relaymsg
-	i.Handlers.Add(girc.CAP, b.handleCap)      // log granted and rejected capabilities
 
 	// see https://ircv3.net/specs/extensions/standard-replies
 	i.Handlers.Add("FAIL", b.handleErrorCM)    // for Casemapping or SanitizeNick errors
@@ -582,14 +576,8 @@ func (b *Birc) handleOtherAuth(client *girc.Client, event girc.Event) {
 	b.handleRunCommands()
 	b.maxLen = b.i.MaxEventLength() // Set this one time per (re)connect
 
-	// TODO: Figure out why this wasn't caught the first time.
-	//
-	// Did girc only send a CAP LS for this connection instead of CAP LS 302?
-	// We have been doing a lot of workarounds since girc DOES record the cap values for each enabled cap,
-	// but unfortunately it doesn't provide a way to export them.
-	// The relaymsg capability is advertised with CAP LS, but the separator is only included with CAP LS 302.
-	//
-	// Send a CAP LS 302...
+	// handleCapRelay reads the separator from the CAP LS 302 sent while registering. If
+	// that had none (girc records cap values but doesn't export them), ask once more.
 	if b.GetBool("UseRelayMsg") && !b.relayMsgDone {
 		b.Log.Debugf("Requesting a CAP LS 302 to determine RelayMsgSep on %s", b.Account)
 		client.Send(&girc.Event{Command: "CAP", Params: []string{"LS", "302"}})

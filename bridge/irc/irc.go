@@ -133,6 +133,10 @@ func (b *Birc) Connect() error {
 	i.Handlers.Add(girc.ERR_NOMOTD, b.handleOtherAuth)
 	i.Handlers.Add(girc.ALL_EVENTS, b.handleOther)
 	i.Handlers.Add(girc.ALL_EVENTS, b.handleEcho)
+	// The CAP LS during registration is the one with the RELAYMSG separator, so these
+	// are added before connecting rather than on the welcome.
+	i.Handlers.Add(girc.CAP, b.handleCapRelay)
+	i.Handlers.Add(girc.CAP, b.handleCap)
 	b.i = i
 
 	go b.doJoin()
