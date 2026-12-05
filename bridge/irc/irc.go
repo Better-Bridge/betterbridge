@@ -330,8 +330,22 @@ func localIDOf(msg config.Message) string {
 // messageTags returns the IRCv3 tag prefix for an edit or reply, or "" when the server
 // has no message-tags or the message it refers to has no server msgid.
 func (b *Birc) messageTags(msg config.Message) string {
-	if !b.i.HasCapability(messageTagsCap) {
+	return tagPrefix(b.messageTagList(msg))
+}
+
+// tagPrefix writes tags as the prefix of an IRC line, or "" when there are none.
+func tagPrefix(tags []string) string {
+	if len(tags) == 0 {
 		return ""
+	}
+
+	return "@" + strings.Join(tags, ";") + " "
+}
+
+// messageTagList returns the IRCv3 tags for an edit or reply, as messageTags describes.
+func (b *Birc) messageTagList(msg config.Message) []string {
+	if !b.i.HasCapability(messageTagsCap) {
+		return nil
 	}
 
 	var tags []string
@@ -348,11 +362,7 @@ func (b *Birc) messageTags(msg config.Message) string {
 		}
 	}
 
-	if len(tags) == 0 {
-		return ""
-	}
-
-	return "@" + strings.Join(tags, ";") + " "
+	return tags
 }
 
 func (b *Birc) doJoin() {
@@ -461,17 +471,28 @@ func (b *Birc) sendRelayMsg(msg config.Message) bool {
 	// nick is now sanitized in gateway.go
 	username, text := msg.Username, b.relayMsgText(msg.Text)
 
-	var tags string
+	// Only the first line of a split message carries the edit and reply tags.
+	var tags []string
+	if isFirstLine(msg) {
+		tags = b.messageTagList(msg)
+	}
+
 	if b.i.HasCapability(labeledResponseCap) && b.i.HasCapability(messageTagsCap) {
-		tags = "@label=" + b.relayed.add(msg) + " "
+		tags = append(tags, tagLabel+"="+b.relayed.add(msg))
 	}
 
 	if msg.Event == config.EventUserAction {
-		b.sendLine(fmt.Sprintf("%sRELAYMSG %s %s :\x01ACTION %s\x01", tags, msg.Channel, username, text))
+		text = "\x01ACTION " + text + "\x01"
 	} else {
 		b.Log.Debugf("Sending RELAYMSG to channel %s: nick=%s", msg.Channel, username)
-		b.sendLine(fmt.Sprintf("%sRELAYMSG %s %s :%s", tags, msg.Channel, username, text))
 	}
+
+	// Record the line before sending it, as its echo can come back at once.
+	if b.i.HasCapability("echo-message") {
+		b.ids.sent(msg.Channel, text, localIDOf(msg))
+	}
+
+	b.sendLine(fmt.Sprintf("%sRELAYMSG %s %s :%s", tagPrefix(tags), msg.Channel, username, text))
 
 	return true
 }
@@ -761,13 +782,7 @@ func (b *Birc) skipPrivMsg(event girc.Event) bool {
 	}
 
 	// don't forward messages we sent via RELAYMSG
-	if relayedNick, ok := event.Tags.Get("draft/relaymsg"); ok && relayedNick == b.Nick {
-		return true
-	}
-
-	// This is the old name of the cap sent in spoofed messages; I've kept this in
-	// for compatibility reasons
-	if relayedNick, ok := event.Tags.Get("relaymsg"); ok && relayedNick == b.Nick {
+	if b.isRelayEcho(event) {
 		return true
 	}
 

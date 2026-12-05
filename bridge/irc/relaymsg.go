@@ -62,6 +62,18 @@ func (r *relayedMsgs) take(label string) (config.Message, bool) {
 	return msg, ok
 }
 
+// isRelayEcho reports whether event is a line the bridge sent with RELAYMSG, which the
+// server tags with the bridge's nick. "relaymsg" is the tag's name before the draft.
+func (b *Birc) isRelayEcho(event girc.Event) bool {
+	for _, tag := range []string{"draft/relaymsg", "relaymsg"} {
+		if relayedNick, ok := event.Tags.Get(tag); ok && relayedNick == b.Nick {
+			return true
+		}
+	}
+
+	return false
+}
+
 // handleRelayMsgRefused sends a RELAYMSG line the server refused again as a PRIVMSG,
 // with the relayed nick at the start of the text, so that the message is not lost.
 func (b *Birc) handleRelayMsgRefused(_ *girc.Client, event girc.Event) {

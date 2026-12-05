@@ -663,7 +663,7 @@ func (b *Birc) applyMessageTags(rmsg *config.Message, event girc.Event) {
 func (b *Birc) handleEcho(client *girc.Client, event girc.Event) {
 	defer b.ircHandlePanic()
 
-	if !event.Echo || len(event.Params) < 2 {
+	if (!event.Echo && !b.isRelayEcho(event)) || len(event.Params) < 2 {
 		return
 	}
 

@@ -192,6 +192,8 @@
   - a RELAYMSG line the server refuses, such as when the bot isn't a channel operator, is sent
     again as a normal message starting with `<nick> ` instead of being lost, on servers with
     `labeled-response`
+  - edits and replies sent with RELAYMSG now carry their `+draft/edit` and `+reply` tags, as
+    they do without RELAYMSG
 
 ## Upstream
 
