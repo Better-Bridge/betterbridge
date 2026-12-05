@@ -20,6 +20,8 @@ const (
 	ircHexColor  = "\x04"
 	ircReverse   = "\x16"
 	ircReset     = "\x0f"
+
+	plainText = "plain"
 )
 
 // rendered is what a Markdown-reading bridge (Matrix, through helper.ParseMarkdown) makes
@@ -58,7 +60,7 @@ func TestIRCToMarkdownRendersTheSameStyles(t *testing.T) {
 			"<code>ab</code><strong>c</strong>"},
 		{"bold around monospace", ircBold + "x " + ircMono + "y" + ircMono + " z" + ircBold,
 			"<strong>x <code>y</code> z</strong>"},
-		{"toggled off before any text", ircBold + ircBold + "plain", "plain"},
+		{"toggled off before any text", ircBold + ircBold + plainText, plainText},
 	}
 
 	for _, tt := range tests {
@@ -163,11 +165,11 @@ func TestCarryFormatting(t *testing.T) {
 	assert.Equal(t,
 		[]string{ircBold + ircItalic + "a" + ircItalic + ircBold, ircBold + ircItalic + "b" + ircReset},
 		carryFormatting([]string{ircBold + ircItalic + "a", "b" + ircReset}))
-	assert.Equal(t, []string{"plain", "lines"}, carryFormatting([]string{"plain", "lines"}))
+	assert.Equal(t, []string{plainText, "lines"}, carryFormatting([]string{plainText, "lines"}))
 }
 
 func TestIRCToMarkdownKeepsTextWithoutCodes(t *testing.T) {
-	for _, text := range []string{"", "plain", "*already* marked", "ünïcödé 🎉", "a  b\tc"} {
+	for _, text := range []string{"", plainText, "*already* marked", "ünïcödé 🎉", "a  b\tc"} {
 		assert.Equal(t, text, ircToMarkdown(text))
 	}
 }

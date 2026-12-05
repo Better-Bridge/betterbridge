@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	extast "github.com/yuin/goldmark/extension/ast"
-	"github.com/yuin/goldmark/text"
+	gtext "github.com/yuin/goldmark/text"
 )
 
 // IRC formatting codes (modern.ircdocs.horse/formatting).
@@ -201,7 +201,7 @@ func markdownToIRC(md string) string {
 	}
 
 	source := []byte(md)
-	doc := markdownParser.Parse(text.NewReader(source))
+	doc := markdownParser.Parse(gtext.NewReader(source))
 
 	var edits []markEdit
 
