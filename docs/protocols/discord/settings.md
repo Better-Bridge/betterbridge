@@ -86,6 +86,13 @@ URL), `{THUMBNAIL}` (a URL), `{VIDEO}` (a URL), `{PROVIDER}` (a URL), `{AUTHOR}`
 parameter isn't in the originating embed it is simply omitted. (e.g. `Hello {AUTHOR}!` becomes `Hello !` if there is no
 author)
 
+A line whose placeholders all have no value is left out, whatever else is on it, so `[{AUTHOR}]({AUTHORURL})` on its
+own line disappears for an embed without an author. For parts that are optional within a line, put them in an optional
+group `{?...}`: it is left out when every placeholder inside it has no value. Groups can be nested and end on the line
+they start on; a group without placeholders is always kept, and a line left blank by a group is left out. For example,
+`{AUTHOR}{? ({AUTHORURL})}` gives `joe (https://example.org/joe)`, just `joe` without an author URL, and nothing
+without an author.
+
 - Setting: **OPTIONAL** (default `" embed: {TITLE} - {DESCRIPTION} - {URL}"`), **RELOADABLE**
 - Format: *string*
 - Example:

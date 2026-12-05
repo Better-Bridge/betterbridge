@@ -414,61 +414,161 @@ func (b *Bdiscord) memberRemove(s *discordgo.Session, m *discordgo.GuildMemberRe
 	b.Remote <- rmsg
 }
 
+// handleEmbed writes an embed in the EmbedFormat. An optional group {?...} is left out
+// when its placeholders all have no value, and so is a format line whose placeholders all
+// have no value or that a left-out group leaves blank.
 func (b *Bdiscord) handleEmbed(embed *discordgo.MessageEmbed) string {
-	var result string
-
-	result = b.GetString("EmbedFormat")
-
-	if result == "" {
-		result = " embed: {TITLE} - {DESCRIPTION} - {URL}"
+	format := b.GetString("EmbedFormat")
+	if format == "" {
+		format = " embed: {TITLE} - {DESCRIPTION} - {URL}"
 	}
 
-	result = strings.ReplaceAll(result, "{URL}", embed.URL)
-	result = strings.ReplaceAll(result, "{TITLE}", embed.Title)
-	result = strings.ReplaceAll(result, "{DESCRIPTION}", embed.Description)
-	result = strings.ReplaceAll(result, "{TIME}", embed.Timestamp)
+	values := embedValues(embed)
 
-	if embed.Footer != nil {
-		result = strings.ReplaceAll(result, "{FOOTER}", embed.Footer.Text)
-	} else {
-		result = strings.ReplaceAll(result, "{FOOTER}", "")
+	pairs := make([]string, 0, 2*len(values))
+	for _, v := range values {
+		pairs = append(pairs, v.placeholder, v.value)
 	}
 
-	if embed.Image != nil {
-		result = strings.ReplaceAll(result, "{IMAGE}", embed.Image.URL)
-	} else {
-		result = strings.ReplaceAll(result, "{IMAGE}", "")
+	replacer := strings.NewReplacer(pairs...)
+
+	var lines []string
+
+	for line := range strings.SplitSeq(format, "\n") {
+		expanded := expandGroups(line, values)
+		if hasOnlyEmptyPlaceholders(expanded, values) || (expanded != line && strings.TrimSpace(expanded) == "") {
+			continue
+		}
+
+		lines = append(lines, replacer.Replace(expanded))
 	}
 
-	if embed.Thumbnail != nil {
-		result = strings.ReplaceAll(result, "{THUMBNAIL}", embed.Thumbnail.URL)
-	} else {
-		result = strings.ReplaceAll(result, "{THUMBNAIL}", "")
-	}
-
-	if embed.Video != nil {
-		result = strings.ReplaceAll(result, "{VIDEO}", embed.Video.URL)
-	} else {
-		result = strings.ReplaceAll(result, "{VIDEO}", "")
-	}
-
-	if embed.Provider != nil {
-		result = strings.ReplaceAll(result, "{PROVIDER}", embed.Provider.URL)
-	} else {
-		result = strings.ReplaceAll(result, "{PROVIDER}", "")
-	}
-
-	if embed.Author != nil {
-		result = strings.ReplaceAll(result, "{AUTHOR}", embed.Author.Name)
-		result = strings.ReplaceAll(result, "{AUTHORURL}", embed.Author.URL)
-	} else {
-		result = strings.ReplaceAll(result, "{AUTHOR}", "")
-		result = strings.ReplaceAll(result, "{AUTHORURL}", "")
-	}
-
+	result := strings.Join(lines, "\n")
 	if result != "" {
 		result += "\n"
 	}
 
 	return result
+}
+
+// embedValue is an EmbedFormat placeholder and its value in an embed.
+type embedValue struct {
+	placeholder, value string
+}
+
+// embedValues returns every EmbedFormat placeholder with its value in embed, empty for
+// the parts the embed doesn't have.
+func embedValues(embed *discordgo.MessageEmbed) []embedValue {
+	var footer, image, thumbnail, video, provider, author, authorURL string
+
+	if embed.Footer != nil {
+		footer = embed.Footer.Text
+	}
+
+	if embed.Image != nil {
+		image = embed.Image.URL
+	}
+
+	if embed.Thumbnail != nil {
+		thumbnail = embed.Thumbnail.URL
+	}
+
+	if embed.Video != nil {
+		video = embed.Video.URL
+	}
+
+	if embed.Provider != nil {
+		provider = embed.Provider.URL
+	}
+
+	if embed.Author != nil {
+		author, authorURL = embed.Author.Name, embed.Author.URL
+	}
+
+	return []embedValue{
+		{"{URL}", embed.URL},
+		{"{TITLE}", embed.Title},
+		{"{DESCRIPTION}", embed.Description},
+		{"{TIME}", embed.Timestamp},
+		{"{FOOTER}", footer},
+		{"{IMAGE}", image},
+		{"{THUMBNAIL}", thumbnail},
+		{"{VIDEO}", video},
+		{"{PROVIDER}", provider},
+		{"{AUTHOR}", author},
+		{"{AUTHORURL}", authorURL},
+	}
+}
+
+// hasOnlyEmptyPlaceholders reports whether line holds placeholders and none of them has
+// a value.
+func hasOnlyEmptyPlaceholders(line string, values []embedValue) bool {
+	found := false
+
+	for _, v := range values {
+		if !strings.Contains(line, v.placeholder) {
+			continue
+		}
+
+		if v.value != "" {
+			return false
+		}
+
+		found = true
+	}
+
+	return found
+}
+
+// expandGroups removes the optional groups {?...} in line whose placeholders all have no
+// value and keeps the text of the others. Groups nest; one left open is kept as text.
+func expandGroups(line string, values []embedValue) string {
+	const groupOpen = "{?"
+
+	var out strings.Builder
+
+	for {
+		start := strings.Index(line, groupOpen)
+		if start < 0 {
+			break
+		}
+
+		end := groupEnd(line, start)
+		if end < 0 {
+			break
+		}
+
+		out.WriteString(line[:start])
+
+		inner := line[start+len(groupOpen) : end]
+		if !hasOnlyEmptyPlaceholders(inner, values) {
+			out.WriteString(expandGroups(inner, values))
+		}
+
+		line = line[end+1:]
+	}
+
+	out.WriteString(line)
+
+	return out.String()
+}
+
+// groupEnd returns the index of the brace closing the group that opens at start, counting
+// the braces of placeholders and nested groups inside it, or -1 when it isn't closed.
+func groupEnd(line string, start int) int {
+	depth := 0
+
+	for i := start; i < len(line); i++ {
+		switch line[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+
+	return -1
 }

@@ -1,7 +1,6 @@
 package bdiscord
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
@@ -12,70 +11,85 @@ const (
 	testEmbedTitle       = "blah"
 	testEmbedDescription = "blah2"
 	testEmbedURL         = "blah3"
+	testEmbedAuthor      = "joe"
+	testEmbedAuthorURL   = "https://example.org/joe"
 )
 
-func handleEmbed(embed *discordgo.MessageEmbed) string {
-	var result string
+func embedText(t *testing.T, format string, embed *discordgo.MessageEmbed) string {
+	t.Helper()
 
-	result = " embed: {TITLE} - {DESCRIPTION} - {URL}"
+	b, _, _ := newSendTestBridge(t, "EmbedFormat="+format+"\n")
 
-	result = strings.ReplaceAll(result, "{URL}", embed.URL)
-	result = strings.ReplaceAll(result, "{TITLE}", embed.Title)
-	result = strings.ReplaceAll(result, "{DESCRIPTION}", embed.Description)
-
-	if result != "" {
-		result += "\n"
-	}
-
-	return result
+	return b.handleEmbed(embed)
 }
 
-func TestHandleEmbed(t *testing.T) {
-	testcases := map[string]struct {
-		embed  *discordgo.MessageEmbed
-		result string
-	}{
-		"allempty": {
-			embed:  &discordgo.MessageEmbed{},
-			result: " embed:  -  - \n",
-		},
-		"one": {
-			embed: &discordgo.MessageEmbed{
-				Title: testEmbedTitle,
-			},
-			result: " embed: blah -  - \n",
-		},
-		"two": {
-			embed: &discordgo.MessageEmbed{
-				Title:       testEmbedTitle,
-				Description: testEmbedDescription,
-			},
-			result: " embed: blah - blah2 - \n",
-		},
-		"three": {
-			embed: &discordgo.MessageEmbed{
-				Title:       testEmbedTitle,
-				Description: testEmbedDescription,
-				URL:         testEmbedURL,
-			},
-			result: " embed: blah - blah2 - blah3\n",
-		},
-		"twob": {
-			embed: &discordgo.MessageEmbed{
-				Description: testEmbedDescription,
-				URL:         testEmbedURL,
-			},
-			result: " embed:  - blah2 - blah3\n",
-		},
-		"oneb": {
-			embed: &discordgo.MessageEmbed{
-				URL: testEmbedURL,
-			},
-			result: " embed:  -  - blah3\n",
-		},
+func TestHandleEmbedDefaultFormat(t *testing.T) {
+	embed := &discordgo.MessageEmbed{Title: testEmbedTitle, Description: testEmbedDescription, URL: testEmbedURL}
+	assert.Equal(t, " embed: blah - blah2 - blah3\n", embedText(t, `""`, embed))
+
+	assert.Equal(t, " embed: blah -  - \n", embedText(t, `""`, &discordgo.MessageEmbed{Title: testEmbedTitle}),
+		"a line with one value keeps its empty placeholders as nothing")
+	assert.Empty(t, embedText(t, `""`, &discordgo.MessageEmbed{}), "an embed with no values writes nothing")
+}
+
+// However the author is written, its line is left out when the embed has no author and
+// kept when it has one; lines with other values stay either way.
+func TestHandleEmbedLeavesOutLinesWithoutValues(t *testing.T) {
+	withAuthor := &discordgo.MessageEmbed{
+		Title:  testEmbedTitle,
+		URL:    testEmbedURL,
+		Author: &discordgo.MessageEmbedAuthor{Name: testEmbedAuthor, URL: testEmbedAuthorURL},
+	}
+	withoutAuthor := &discordgo.MessageEmbed{Title: testEmbedTitle, URL: testEmbedURL}
+
+	for _, authorLine := range []string{
+		"[{AUTHOR}]({AUTHORURL})",
+		"by {AUTHOR} <{AUTHORURL}>",
+		"<a href=\\\"{AUTHORURL}\\\">{AUTHOR}</a>",
+		"{AUTHOR}",
+		"Author: {AUTHORURL}",
+	} {
+		format := `"\n` + authorLine + `\n{TITLE}\n{URL}\n{DESCRIPTION}"`
+
+		text := embedText(t, format, withAuthor)
+		assert.Contains(t, text, testEmbedTitle+"\n"+testEmbedURL+"\n", authorLine)
+		assert.Contains(t, text, testEmbedAuthor, "author kept for %s", authorLine)
+
+		assert.Equal(t, "\n"+testEmbedTitle+"\n"+testEmbedURL+"\n", embedText(t, format, withoutAuthor),
+			"author line and empty description line left out for %s", authorLine)
 	}
 
-	for name, tc := range testcases {
-		assert.Equalf(t, tc.result, handleEmbed(tc.embed), "Testcases %s", name)
+	assert.Equal(t, "blah by \n", embedText(t, `"{TITLE} by {AUTHOR}"`, withoutAuthor),
+		"a line with a value is kept")
+}
+
+// An optional group is left out when its placeholders all have no value, and kept with
+// whatever values it has otherwise.
+func TestHandleEmbedOptionalGroups(t *testing.T) {
+	nameOnly := &discordgo.MessageEmbed{Title: testEmbedTitle, Author: &discordgo.MessageEmbedAuthor{Name: testEmbedAuthor}}
+	nameAndURL := &discordgo.MessageEmbed{
+		Title:  testEmbedTitle,
+		Author: &discordgo.MessageEmbedAuthor{Name: testEmbedAuthor, URL: testEmbedAuthorURL},
 	}
+	noAuthor := &discordgo.MessageEmbed{Title: testEmbedTitle}
+
+	format := `"{AUTHOR}{? ({AUTHORURL})}\n{TITLE}"`
+	assert.Equal(t, "joe (https://example.org/joe)\nblah\n", embedText(t, format, nameAndURL))
+	assert.Equal(t, "joe\nblah\n", embedText(t, format, nameOnly), "a group without a value is left out")
+	assert.Equal(t, "blah\n", embedText(t, format, noAuthor))
+
+	nested := `"{TITLE}{? by {AUTHOR}{? <{AUTHORURL}>}}"`
+	assert.Equal(t, "blah by joe <https://example.org/joe>\n", embedText(t, nested, nameAndURL))
+	assert.Equal(t, "blah by joe\n", embedText(t, nested, nameOnly))
+	assert.Equal(t, "blah\n", embedText(t, nested, noAuthor), "an outer group goes with the groups inside it")
+
+	assert.Equal(t, "\nblah\n", embedText(t, `"\n{?Author: [{AUTHOR}]({AUTHORURL})}\n{TITLE}"`, noAuthor),
+		"a line a left-out group leaves blank is left out")
+	assert.Equal(t, "- blah\n", embedText(t, `"{?- }{TITLE}"`, noAuthor), "a group without placeholders is kept")
+	assert.Equal(t, "blah {?open\n", embedText(t, `"{TITLE} {?open"`, noAuthor), "an unclosed group is text")
+}
+
+func TestHandleEmbedDoesNotExpandValues(t *testing.T) {
+	embed := &discordgo.MessageEmbed{Title: "{URL}", Description: testEmbedDescription, URL: testEmbedURL}
+	assert.Equal(t, "{URL} blah2\n", embedText(t, `"{TITLE} {DESCRIPTION}"`, embed))
 }
