@@ -94,6 +94,78 @@ func TestIRCToMarkdownDropsCodesWithoutAMark(t *testing.T) {
 	}
 }
 
+// Markdown from the other bridges reaches IRC with its styles as IRC codes, read as
+// CommonMark like the Matrix bridge reads it.
+func TestMarkdownToIRC(t *testing.T) {
+	tests := []struct {
+		name string
+		md   string
+		irc  string
+	}{
+		{"bold", "a **bold** b", "a " + ircBold + "bold" + ircBold + " b"},
+		{"bold with underscores", "__bold__", ircBold + "bold" + ircBold},
+		{"italic", "*it* and _it_", ircItalic + "it" + ircItalic + " and " + ircItalic + "it" + ircItalic},
+		{"strikethrough", "~~gone~~ ~one~", ircStrike + "gone" + ircStrike + " " + ircStrike + "one" + ircStrike},
+		{"code", "run `go test`", "run " + ircMono + "go test" + ircMono},
+		{"code with a backtick", "``a`b``", ircMono + "a`b" + ircMono},
+		{"marks inside code stay text", "`**not bold**`", ircMono + "**not bold**" + ircMono},
+		{"nested", "**b *i* b**", ircBold + "b " + ircItalic + "i" + ircItalic + " b" + ircBold},
+		{"bold and italic", "***both***", ircItalic + ircBold + "both" + ircBold + ircItalic},
+		{"bold across a line break", "**a\nb**", ircBold + "a" + ircBold + "\n" + ircBold + "b" + ircBold},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.irc, markdownToIRC(tt.md))
+		})
+	}
+}
+
+// Text that CommonMark doesn't format reaches IRC exactly as it was written.
+func TestMarkdownToIRCKeepsOtherTextAsWritten(t *testing.T) {
+	for _, text := range []string{
+		"",
+		"plain text",
+		"snake_case_name and 2 * 3 * 4",
+		"**unclosed and *also",
+		"[a link](https://example.org) and <https://example.org>",
+		"# not a heading to IRC\n> quote\n- item\n1. item",
+		"```\n**fenced**\n```",
+		`\*escaped\*`,
+		"**[a link](https://example.org)**",
+		"ünïcödé 🎉",
+	} {
+		assert.Equal(t, text, markdownToIRC(text))
+	}
+
+	assert.Equal(t, "# x\n> y\n- "+ircBold+"z"+ircBold, markdownToIRC("# x\n> y\n- **z**"),
+		"block syntax stays, styles inside it are converted")
+}
+
+// IRC styles survive the way through the other bridges and back.
+func TestMarkdownToIRCRoundTrip(t *testing.T) {
+	for _, irc := range []string{
+		ircBold + "bold" + ircBold + " " + ircItalic + "italic" + ircItalic + " " + ircStrike + "s" + ircStrike,
+		ircMono + "x := 1" + ircMono + " and " + ircBold + "b " + ircItalic + "bi" + ircItalic + ircBold,
+		"un" + ircBold + "believ" + ircBold + "able",
+		ircBold + "a " + ircItalic + "b" + ircBold + " c" + ircItalic,
+	} {
+		md := ircToMarkdown(irc)
+		assert.Equal(t, md, ircToMarkdown(markdownToIRC(md)), "irc %q", irc)
+	}
+}
+
+// Styles are closed at the end of every IRC line and opened again on the next.
+func TestCarryFormatting(t *testing.T) {
+	assert.Equal(t,
+		[]string{ircBold + "a b" + ircBold, ircBold + "c" + ircBold + " d", "e"},
+		carryFormatting([]string{ircBold + "a b", "c" + ircBold + " d", "e"}))
+	assert.Equal(t,
+		[]string{ircBold + ircItalic + "a" + ircItalic + ircBold, ircBold + ircItalic + "b" + ircReset},
+		carryFormatting([]string{ircBold + ircItalic + "a", "b" + ircReset}))
+	assert.Equal(t, []string{"plain", "lines"}, carryFormatting([]string{"plain", "lines"}))
+}
+
 func TestIRCToMarkdownKeepsTextWithoutCodes(t *testing.T) {
 	for _, text := range []string{"", "plain", "*already* marked", "ünïcödé 🎉", "a  b\tc"} {
 		assert.Equal(t, text, ircToMarkdown(text))

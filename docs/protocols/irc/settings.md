@@ -45,6 +45,25 @@ Debug log verbosity.
   DebugLevel=1
   ```
 
+## DisableMarkdownParsing
+
+By default, betterbridge reads Markdown from the other bridges with
+[goldmark](https://github.com/yuin/goldmark), as the Matrix bridge does, and sends bold, italic,
+strikethrough and code as IRC formatting codes. The rest of the text is sent as written. Set
+this to true to send the Markdown marks as they are. `StripMarkdown` takes precedence.
+
+IRC formatting always reaches the other bridges as Markdown: bold, italic, strikethrough and
+monospace become marks, and underline and colours are dropped.
+
+- Setting: **OPTIONAL**, **RELOADABLE**
+- Default: *false*
+- Format: *boolean*
+- Example:
+
+  ```toml
+  DisableMarkdownParsing=true
+  ```
+
 ## JoinDelay
 
 Delay in milliseconds between channel joins.

@@ -140,6 +140,10 @@ PingDelay="1m"
 #OPTIONAL (default false)
 StripMarkdown=false
 
+#Whether to send markdown marks as they are instead of IRC formatting codes
+#OPTIONAL (default false)
+DisableMarkdownParsing=false
+
 #Nicks you want to ignore.
 #Regular expressions supported
 #Messages from those users will not be sent to other bridges.

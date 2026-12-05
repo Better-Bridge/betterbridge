@@ -221,6 +221,8 @@ func (b *Birc) Send(msg config.Message) (string, error) {
 
 	if b.GetBool("StripMarkdown") {
 		msg.Text = stripmd.Strip(msg.Text)
+	} else if !b.GetBool("DisableMarkdownParsing") {
+		msg.Text = markdownToIRC(msg.Text)
 	}
 
 	// Execute a command
@@ -269,9 +271,15 @@ func (b *Birc) Send(msg config.Message) (string, error) {
 }
 
 // queueSplit splits msg into lines that fit MessageLength after prefix and queues them,
-// dropping the rest when the queue is full. The first line carries localID.
+// dropping the rest when the queue is full. The first line carries localID. Styles
+// going on over a split are closed and opened again, in room kept free for them.
 func (b *Birc) queueSplit(msg config.Message, localID string, prefix int) {
-	msgLines := helper.GetSubLinesWords(msg.Text, b.MessageLength-prefix, b.GetString("MessageClipped"))
+	width := b.MessageLength - prefix
+	if strings.ContainsFunc(msg.Text, isFormatCode) {
+		width -= formatReserve
+	}
+
+	msgLines := carryFormatting(helper.GetSubLinesWords(msg.Text, width, b.GetString("MessageClipped")))
 	for i := range msgLines {
 		if len(b.Local) >= b.MessageQueue {
 			b.Log.Debugf("flooding, dropping message (queue at %d)", len(b.Local))

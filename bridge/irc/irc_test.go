@@ -59,6 +59,9 @@ func (s *fakeIRCServer) serve() {
 			s.lines <- line
 		}
 	}
+
+	// Reading ends when the test closes the connection, so the error is expected.
+	_ = scanner.Err()
 }
 
 func (s *fakeIRCServer) write(line string) {
@@ -175,6 +178,76 @@ func TestDoSendPrivmsgActionAndNotice(t *testing.T) {
 			"NOTICE " + testChannel + " :" + testSender + testText,
 		}, lines, "MessageSplit=%s", split)
 	}
+}
+
+// sent passes a message with text through Send and doSend and returns every line the
+// server got, waiting for more until none comes for a while.
+func sent(t *testing.T, b *Birc, server *fakeIRCServer, text string) []string {
+	t.Helper()
+
+	b.Local = make(chan config.Message, 30)
+
+	msg := outgoing("")
+	msg.Text = text
+
+	_, err := b.Send(msg)
+	require.NoError(t, err)
+
+	close(b.Local)
+	b.doSend()
+
+	lines := []string{server.next(t)}
+
+	for {
+		select {
+		case line := <-server.lines:
+			lines = append(lines, normalized(line))
+		case <-time.After(200 * time.Millisecond):
+			return lines
+		}
+	}
+}
+
+func TestSendWritesMarkdownAsIRCFormatting(t *testing.T) {
+	const prefix = "PRIVMSG " + testChannel + " :" + testSender
+
+	for _, split := range onOff {
+		b, server := newConnectedTestBirc(t, "MessageSplit="+split+"\n", "")
+
+		assert.Equal(t, []string{prefix + "\x02bold\x02 and \x1ditalic\x1d"},
+			sent(t, b, server, "**bold** and *italic*"), "MessageSplit=%s", split)
+	}
+
+	b, server := newConnectedTestBirc(t, "DisableMarkdownParsing=true\n", "")
+	assert.Equal(t, []string{prefix + "**bold**"}, sent(t, b, server, "**bold**"),
+		"DisableMarkdownParsing keeps the marks")
+
+	b, server = newConnectedTestBirc(t, "StripMarkdown=true\n", "")
+	assert.Equal(t, []string{prefix + "bold"}, sent(t, b, server, "**bold**"), "StripMarkdown wins")
+}
+
+// A style that goes on over split lines is closed at the end of each line and opened
+// again on the next, and the lines still fit MessageLength.
+func TestSendKeepsFormattingOnSplitLines(t *testing.T) {
+	const clipped = " [more]"
+
+	b, server := newConnectedTestBirc(t, "MessageSplit=true\nMessageLength=60\nMessageClipped=\""+clipped+"\"\n", "")
+	words := strings.Repeat("word ", 12) + "end"
+
+	lines := sent(t, b, server, "**"+words+"**")
+	assert.Greater(t, len(lines), 1, "the message is split")
+
+	var texts []string
+
+	for _, line := range lines {
+		text := strings.TrimPrefix(line, "PRIVMSG "+testChannel+" :"+testSender)
+		assert.True(t, strings.HasPrefix(text, "\x02") && strings.HasSuffix(text, "\x02"), "line %q", line)
+		assert.LessOrEqual(t, len(testSender+text), 60, "line %q", line)
+
+		texts = append(texts, strings.TrimSuffix(strings.Trim(text, "\x02"), clipped))
+	}
+
+	assert.Equal(t, words, strings.Join(texts, " "), "the lines hold the whole message")
 }
 
 // relayed returns a message as the gateway hands it over for RELAYMSG, with the nick
@@ -468,6 +541,9 @@ func (s *strictCapServer) serve(conn net.Conn) {
 			_, _ = io.WriteString(conn, reply+"\r\n")
 		}
 	}
+
+	// Reading ends when the test closes the connection, so the error is expected.
+	_ = scanner.Err()
 }
 
 // The bridge enables every capability it wants that the server offers, and asks for

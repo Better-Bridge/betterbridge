@@ -1,8 +1,15 @@
 package birc
 
 import (
+	"cmp"
 	"slices"
 	"strings"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
+	extast "github.com/yuin/goldmark/extension/ast"
+	"github.com/yuin/goldmark/text"
 )
 
 // IRC formatting codes (modern.ircdocs.horse/formatting).
@@ -165,4 +172,241 @@ func isFormatCode(r rune) bool {
 	default:
 		return false
 	}
+}
+
+// markdownParser reads Markdown as the Matrix bridge does (helper.ParseMarkdown):
+// CommonMark with strikethrough.
+var markdownParser = goldmark.New(goldmark.WithExtensions(extension.Strikethrough)).Parser()
+
+// toggleCodes are the codes that switch a style on and off, so they can be closed and
+// opened again around a line break.
+var toggleCodes = []byte{codeBold, codeItalic, codeUnderline, codeStrike, codeMono, codeReverse}
+
+// formatReserve is room for closing and opening every style when a line is split.
+var formatReserve = 2 * len(toggleCodes)
+
+// markEdit replaces the Markdown mark at text[from:to] with an IRC code.
+type markEdit struct {
+	from, to int
+	code     byte
+}
+
+// markdownToIRC turns the styles of Markdown, read as the Matrix bridge reads it, into
+// IRC codes: bold, italic, strikethrough and code spans. Only their marks change; all
+// other text, block syntax and links included, stays as written, as IRC shows no
+// rendered version next to it. Styles are closed before each line break.
+func markdownToIRC(md string) string {
+	if !strings.ContainsAny(md, "*_~`") {
+		return md
+	}
+
+	source := []byte(md)
+	doc := markdownParser.Parse(text.NewReader(source))
+
+	var edits []markEdit
+
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+
+		if _, ok := n.(*ast.CodeSpan); ok {
+			edits = append(edits, codeSpanEdits(n, source)...)
+
+			return ast.WalkSkipChildren, nil
+		}
+
+		edits = append(edits, styleEdits(n, source)...)
+
+		return ast.WalkContinue, nil
+	})
+
+	if len(edits) == 0 {
+		return md
+	}
+
+	slices.SortFunc(edits, func(a, b markEdit) int { return cmp.Compare(a.from, b.from) })
+
+	var out strings.Builder
+
+	last := 0
+
+	for _, e := range edits {
+		out.Write(source[last:e.from])
+		out.WriteByte(e.code)
+		last = e.to
+	}
+
+	out.Write(source[last:])
+
+	return strings.Join(carryFormatting(strings.Split(out.String(), "\n")), "\n")
+}
+
+// styleCode returns the IRC code for an emphasis or strikethrough node.
+func styleCode(n ast.Node) (byte, bool) {
+	switch v := n.(type) {
+	case *ast.Emphasis:
+		if v.Level == 2 {
+			return codeBold, true
+		}
+
+		return codeItalic, true
+	case *extast.Strikethrough:
+		return codeStrike, true
+	default:
+		return 0, false
+	}
+}
+
+// styleEdits returns the edits replacing the marks of an emphasis or strikethrough
+// node, or none when its marks can't be found in the source, such as around a link.
+func styleEdits(n ast.Node, source []byte) []markEdit {
+	code, ok := styleCode(n)
+	if !ok {
+		return nil
+	}
+
+	start, startOK := contentStart(n.FirstChild(), source)
+	end, endOK := contentEnd(n.LastChild(), source)
+	size := markSize(n, source, start)
+
+	if !startOK || !endOK || size == 0 || start-size < 0 || end+size > len(source) {
+		return nil
+	}
+
+	open, closing := source[start-size:start], source[end:end+size]
+	if !isMarkRun(open) || !isMarkRun(closing) || open[0] != closing[0] {
+		return nil
+	}
+
+	return []markEdit{{start - size, start, code}, {end, end + size, code}}
+}
+
+// markSize is the length of a node's mark, which ends at start in the source.
+func markSize(n ast.Node, source []byte, start int) int {
+	if v, ok := n.(*ast.Emphasis); ok {
+		return v.Level
+	}
+
+	size := 0
+	for size < 2 && start-size-1 >= 0 && source[start-size-1] == '~' {
+		size++
+	}
+
+	return size
+}
+
+// isMarkRun reports whether mark is one emphasis or strikethrough character repeated.
+func isMarkRun(mark []byte) bool {
+	return len(mark) > 0 && strings.IndexByte("*_~", mark[0]) >= 0 &&
+		strings.Count(string(mark), string(mark[0])) == len(mark)
+}
+
+// contentStart is where a node's text starts in the source, including the marks of
+// styles inside it; false for nodes whose start isn't known, such as links.
+func contentStart(n ast.Node, source []byte) (int, bool) {
+	switch v := n.(type) {
+	case nil:
+		return 0, false
+	case *ast.Text:
+		return v.Segment.Start, true
+	}
+
+	if _, ok := styleCode(n); !ok {
+		return 0, false
+	}
+
+	start, ok := contentStart(n.FirstChild(), source)
+
+	return start - markSize(n, source, start), ok
+}
+
+// contentEnd is where a node's text ends in the source, including the marks of styles
+// inside it; false for nodes whose end isn't known, such as links.
+func contentEnd(n ast.Node, source []byte) (int, bool) {
+	switch v := n.(type) {
+	case nil:
+		return 0, false
+	case *ast.Text:
+		return v.Segment.Stop, true
+	}
+
+	if _, ok := styleCode(n); !ok {
+		return 0, false
+	}
+
+	start, startOK := contentStart(n.FirstChild(), source)
+	end, ok := contentEnd(n.LastChild(), source)
+
+	return end + markSize(n, source, start), ok && startOK
+}
+
+// codeSpanEdits returns the edits replacing a code span's backticks, and the space
+// CommonMark strips next to them, with monospace codes.
+func codeSpanEdits(n ast.Node, source []byte) []markEdit {
+	first, firstOK := n.FirstChild().(*ast.Text)
+	last, lastOK := n.LastChild().(*ast.Text)
+
+	if !firstOK || !lastOK {
+		return nil
+	}
+
+	from := first.Segment.Start
+	if from > 0 && source[from-1] == ' ' {
+		from--
+	}
+
+	ticks := 0
+	for from-ticks-1 >= 0 && source[from-ticks-1] == '`' {
+		ticks++
+	}
+
+	to := last.Segment.Stop
+	if to < len(source) && source[to] == ' ' {
+		to++
+	}
+
+	if ticks == 0 || to+ticks > len(source) || strings.Count(string(source[to:to+ticks]), "`") != ticks {
+		return nil
+	}
+
+	return []markEdit{
+		{from - ticks, first.Segment.Start, codeMono},
+		{last.Segment.Stop, to + ticks, codeMono},
+	}
+}
+
+// carryFormatting closes the styles still on at the end of each line and opens them
+// again at the start of the next, as IRC clients start every line unformatted.
+func carryFormatting(lines []string) []string {
+	var active []byte
+
+	out := make([]string, len(lines))
+
+	for i, line := range lines {
+		if line == "" {
+			continue
+		}
+
+		opened := string(active)
+
+		for j := range len(line) {
+			switch c := line[j]; {
+			case c == codeReset:
+				active = active[:0]
+			case slices.Contains(toggleCodes, c):
+				if k := slices.Index(active, c); k >= 0 {
+					active = slices.Delete(active, k, k+1)
+				} else {
+					active = append(active, c)
+				}
+			}
+		}
+
+		closing := slices.Clone(active)
+		slices.Reverse(closing)
+		out[i] = opened + line + string(closing)
+	}
+
+	return out
 }
