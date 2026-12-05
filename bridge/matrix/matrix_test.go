@@ -69,6 +69,16 @@ func TestHandleAvatarLogsTheActualError(t *testing.T) {
 	}
 }
 
+// A sender without an avatar has nothing to fetch.
+func TestHandleAvatarSkipsAnEmptyURL(t *testing.T) {
+	b, _ := newSendTestBridge(t, "")
+	hook := logtest.NewLocal(b.Log.Logger)
+	b.Log.Logger.SetLevel(logrus.DebugLevel)
+
+	assert.Empty(t, b.handleAvatar(""))
+	assert.Empty(t, hook.AllEntries(), "no fetch is tried or logged")
+}
+
 func TestPlainUsername(t *testing.T) {
 	uut := newMatrixUsername("MyUser")
 

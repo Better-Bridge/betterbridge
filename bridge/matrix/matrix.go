@@ -1185,6 +1185,10 @@ func (b *Bmatrix) sendNormalMessageHTML(roomID id.RoomID, body string, formatted
 }
 
 func (b *Bmatrix) handleAvatar(urlS string) id.ContentURIString {
+	if urlS == "" {
+		return ""
+	}
+
 	u, err := url.Parse(urlS)
 	if err != nil {
 		b.Log.Debugf("URL parse for avatar error: %#v", err)
