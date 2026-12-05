@@ -327,6 +327,21 @@ func TestHandlePrivMsgForwardsMessagesActionsAndNotices(t *testing.T) {
 	}
 }
 
+func TestHandlePrivMsgSendsFormattingAsMarkdown(t *testing.T) {
+	b, _ := newConnectedTestBirc(t, "", "")
+
+	for _, raw := range []string{
+		":alice!id@host PRIVMSG #Chan :\x02bold\x02 \x034red",
+		":alice!id@host PRIVMSG #Chan :\x01ACTION \x02bold\x02 \x034red\x01",
+		":alice!id@host NOTICE #Chan :\x02bold\x02 \x034red",
+	} {
+		msg, ok := receive(t, b, raw)
+		if assert.True(t, ok, raw) {
+			assert.Equal(t, "**bold** red", msg.Text, raw)
+		}
+	}
+}
+
 func TestHandlePrivMsgSkipsOtherMessages(t *testing.T) {
 	b, _ := newConnectedTestBirc(t, "", "")
 

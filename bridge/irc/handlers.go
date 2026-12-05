@@ -239,7 +239,7 @@ func (b *Birc) handleJoinPart(client *girc.Client, event girc.Event) {
 			return
 		}
 
-		text := formatJoinLeaveText(event, b.GetBool("verbosejoinpart"))
+		text := ircToMarkdown(formatJoinLeaveText(event, b.GetBool("verbosejoinpart")))
 		msg := config.Message{
 			Username: event.Source.Name,
 			Text:     text,
@@ -715,6 +715,8 @@ func (b *Birc) handlePrivMsg(client *girc.Client, event girc.Event) {
 	if event.IsAction() {
 		rmsg.Text = rmsg.Text[8 : len(rmsg.Text)-1]
 	}
+
+	rmsg.Text = ircToMarkdown(rmsg.Text)
 
 	b.Log.Debugf("<= Sending message from %s on %s to gateway", event.Params[0], b.Account)
 

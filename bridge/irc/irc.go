@@ -640,7 +640,7 @@ func (b *Birc) endNames(client *girc.Client, event girc.Event) {
 
 	for len(mynames) > maxNamesPerPost {
 		b.Remote <- config.Message{
-			Username: b.Nick, Text: b.formatnicks(mynames[0:maxNamesPerPost]),
+			Username: b.Nick, Text: ircToMarkdown(b.formatnicks(mynames[0:maxNamesPerPost])),
 			Channel: channel, Account: b.Account,
 		}
 
@@ -648,7 +648,7 @@ func (b *Birc) endNames(client *girc.Client, event girc.Event) {
 	}
 
 	b.Remote <- config.Message{
-		Username: b.Nick, Text: b.formatnicks(mynames),
+		Username: b.Nick, Text: ircToMarkdown(b.formatnicks(mynames)),
 		Channel: channel, Account: b.Account,
 	}
 }
