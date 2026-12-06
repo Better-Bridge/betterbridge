@@ -104,6 +104,8 @@
     server supports them.  to handle the edge case where a nick has been completely erased during pre-relaymsg
     sanitizing, the config settings `UseRelayFallback` and `RelayFallbackNick` have been added, defaulting to `true` and
     "unknown", respectively.  Note that this could potentially allow for anonymized messages to be sent to irc bridges.
+  - Markdown from the other bridges that IRC can't show loses its syntax and keeps its text: links become their
+    text and URL, images and autolinks their URL, and headings, quotes, code fences and HTML tags are removed
 - mastodon
   - Add new Mastodon bridge
     ([#14](https://github.com/matterbridge-org/matterbridge/pull/14)/[#16](https://github.com/matterbridge-org/matterbridge/pull/16),

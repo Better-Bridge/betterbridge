@@ -185,64 +185,65 @@ var toggleCodes = []byte{codeBold, codeItalic, codeUnderline, codeStrike, codeMo
 // formatReserve is room for closing and opening every style when a line is split.
 var formatReserve = 2 * len(toggleCodes)
 
-// markEdit replaces the Markdown mark at text[from:to] with an IRC code, or removes it
-// when code is 0.
+// markEdit replaces the Markdown at text[from:to] with an IRC code, if any, and text.
 type markEdit struct {
 	from, to int
 	code     byte
+	text     string
 }
 
-// markdownToIRC turns the styles of Markdown, read as the Matrix bridge reads it, into
-// IRC codes: bold, italic, strikethrough and code spans. Only their marks change, and
-// backslash escapes outside code show the character alone, as Matrix shows them; all
-// other text, block syntax and links included, stays as written, as IRC shows no
-// rendered version next to it. Styles are closed before each line break.
+// markdownToIRC writes Markdown, read as the Matrix bridge reads it, for IRC. Bold,
+// italic, strikethrough and code become IRC codes. A link becomes its text and its URL
+// after a space, an image its URL, an autolink its URL; headings, quotes and code
+// fences lose their marks and HTML tags are removed. Backslash escapes outside code
+// show the character alone, as Matrix shows them. Everything else, list marks
+// included, stays as written. Styles are closed before each line break.
 func markdownToIRC(md string) string {
-	if !strings.ContainsAny(md, "*_~`\\") {
-		return md
-	}
-
 	source := []byte(md)
 	doc := markdownParser.Parse(gtext.NewReader(source))
 
 	var edits []markEdit
+
+	cursor := 0
 
 	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
 		}
 
-		if _, ok := n.(*ast.CodeSpan); ok {
-			edits = append(edits, codeSpanEdits(n, source)...)
+		found, status := nodeEdits(n, source, &cursor)
+		edits = append(edits, found...)
 
-			return ast.WalkSkipChildren, nil
-		}
-
-		if t, ok := n.(*ast.Text); ok {
-			edits = append(edits, escapeEdits(t, source)...)
-		}
-
-		edits = append(edits, styleEdits(n, source)...)
-
-		return ast.WalkContinue, nil
+		return status, nil
 	})
 
 	if len(edits) == 0 {
 		return md
 	}
 
-	slices.SortFunc(edits, func(a, b markEdit) int { return cmp.Compare(a.from, b.from) })
+	slices.SortStableFunc(edits, func(a, b markEdit) int { return cmp.Compare(a.from, b.from) })
 
 	var out strings.Builder
 
 	last := 0
 
 	for _, e := range edits {
+		// An edit inside text another edit has replaced already only adds what it writes.
+		if e.from < last {
+			if e.to <= last {
+				continue
+			}
+
+			e.from = last
+		}
+
 		out.Write(source[last:e.from])
 
 		if e.code != 0 {
 			out.WriteByte(e.code)
 		}
+
+		out.WriteString(e.text)
 
 		last = e.to
 	}
@@ -250,6 +251,41 @@ func markdownToIRC(md string) string {
 	out.Write(source[last:])
 
 	return strings.Join(carryFormatting(strings.Split(out.String(), "\n")), "\n")
+}
+
+// nodeEdits returns the edits for one node and whether to look inside it. cursor is
+// where the text read so far ends, for nodes that don't record where they are.
+func nodeEdits(n ast.Node, source []byte, cursor *int) ([]markEdit, ast.WalkStatus) {
+	switch v := n.(type) {
+	case *ast.CodeSpan:
+		return codeSpanEdits(n, source), ast.WalkSkipChildren
+	case *ast.Text:
+		*cursor = max(*cursor, v.Segment.Stop)
+
+		return escapeEdits(v, source), ast.WalkContinue
+	case *ast.Link:
+		return linkEdits(v, source), ast.WalkContinue
+	case *ast.Image:
+		return imageEdits(v, source), ast.WalkSkipChildren
+	case *ast.AutoLink:
+		var edits []markEdit
+
+		edits, *cursor = autoLinkEdits(v, source, *cursor)
+
+		return edits, ast.WalkSkipChildren
+	case *ast.RawHTML:
+		return rawHTMLEdits(v), ast.WalkSkipChildren
+	case *ast.HTMLBlock:
+		return htmlBlockEdits(v, source), ast.WalkSkipChildren
+	case *ast.Heading:
+		return headingEdits(v, source), ast.WalkContinue
+	case *ast.FencedCodeBlock:
+		return fenceEdits(v, source), ast.WalkSkipChildren
+	case *ast.Blockquote:
+		return quoteEdits(v, source), ast.WalkContinue
+	default:
+		return styleEdits(n, source), ast.WalkContinue
+	}
 }
 
 // escapeEdits returns the edits removing the backslash of each CommonMark escape, a
@@ -262,7 +298,7 @@ func escapeEdits(t *ast.Text, source []byte) []markEdit {
 			continue
 		}
 
-		edits = append(edits, markEdit{i, i + 1, 0})
+		edits = append(edits, markEdit{from: i, to: i + 1})
 		i++
 	}
 
@@ -310,7 +346,7 @@ func styleEdits(n ast.Node, source []byte) []markEdit {
 		return nil
 	}
 
-	return []markEdit{{start - size, start, code}, {end, end + size, code}}
+	return []markEdit{{from: start - size, to: start, code: code}, {from: end, to: end + size, code: code}}
 }
 
 // markSize is the length of a node's mark, which ends at start in the source.
@@ -334,13 +370,17 @@ func isMarkRun(mark []byte) bool {
 }
 
 // contentStart is where a node's text starts in the source, including the marks of
-// styles inside it; false for nodes whose start isn't known, such as links.
+// styles and links inside it; false for nodes whose start isn't known.
 func contentStart(n ast.Node, source []byte) (int, bool) {
 	switch v := n.(type) {
 	case nil:
 		return 0, false
 	case *ast.Text:
 		return v.Segment.Start, true
+	case *ast.Link, *ast.Image:
+		start, _, _, ok := linkSpan(n, source)
+
+		return start, ok
 	}
 
 	if _, ok := styleCode(n); !ok {
@@ -353,13 +393,17 @@ func contentStart(n ast.Node, source []byte) (int, bool) {
 }
 
 // contentEnd is where a node's text ends in the source, including the marks of styles
-// inside it; false for nodes whose end isn't known, such as links.
+// and links inside it; false for nodes whose end isn't known.
 func contentEnd(n ast.Node, source []byte) (int, bool) {
 	switch v := n.(type) {
 	case nil:
 		return 0, false
 	case *ast.Text:
 		return v.Segment.Stop, true
+	case *ast.Link, *ast.Image:
+		_, _, end, ok := linkSpan(n, source)
+
+		return end, ok
 	}
 
 	if _, ok := styleCode(n); !ok {
@@ -402,8 +446,8 @@ func codeSpanEdits(n ast.Node, source []byte) []markEdit {
 	}
 
 	return []markEdit{
-		{from - ticks, first.Segment.Start, codeMono},
-		{last.Segment.Stop, to + ticks, codeMono},
+		{from: from - ticks, to: first.Segment.Start, code: codeMono},
+		{from: last.Segment.Stop, to: to + ticks, code: codeMono},
 	}
 }
 

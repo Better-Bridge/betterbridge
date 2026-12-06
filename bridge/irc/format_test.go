@@ -130,19 +130,56 @@ func TestMarkdownToIRCKeepsOtherTextAsWritten(t *testing.T) {
 		"plain text",
 		"snake_case_name and 2 * 3 * 4",
 		"**unclosed and *also",
-		"[a link](https://example.org) and <https://example.org>",
-		"# not a heading to IRC\n> quote\n- item\n1. item",
-		"```\n**fenced**\n```",
-		"```\n\\[fenced\\]\n```",
+		"- item\n1. item\n* item",
+		"    indented code",
+		"[not a link] and [also not](",
+		"a < b > c and 1 # 2",
 		`a \q b and a hard\` + "\nbreak",
-		"**[a link](https://example.org)**",
 		"ünïcödé 🎉",
 	} {
 		assert.Equal(t, text, markdownToIRC(text))
 	}
+}
 
-	assert.Equal(t, "# x\n> y\n- "+ircBold+"z"+ircBold, markdownToIRC("# x\n> y\n- **z**"),
-		"block syntax stays, styles inside it are converted")
+// Markdown IRC can't show loses its syntax and keeps its text; links and images keep
+// their URL, as IRC clients make it clickable.
+func TestMarkdownToIRCStripsWhatIRCCantShow(t *testing.T) {
+	const url = "https://example.com/commit-link"
+
+	tests := []struct {
+		name, md, irc string
+	}{
+		{"link", "see [example title](" + url + ") now", "see example title " + url + " now"},
+		{"link with a title", "[example title](" + url + ` "a title")`, "example title " + url},
+		{"link whose text is its URL", "[" + url + "](" + url + ")", url},
+		{"link without a URL", "[example title]()", "example title"},
+		{"link with styled text", "[**example** title](" + url + ")", ircBold + "example" + ircBold + " title " + url},
+		{"bold link", "**[example title](" + url + ")**", ircBold + "example title " + url + ircBold},
+		{"reference link", "[example title][ref]\n\n[ref]: " + url, "example title " + url + "\n\n[ref]: " + url},
+		{"image", "![example picture](https://example.com/picture.png)", "https://example.com/picture.png"},
+		{"image in a link", "[![example picture](https://example.com/p.png)](" + url + ")",
+			"https://example.com/p.png " + url},
+		{"autolink", "<https://example.com>", "https://example.com"},
+		{"autolink twice", "<https://example.com> and <https://example.com>", "https://example.com and https://example.com"},
+		{"heading", "# example heading\ntext", "example heading\ntext"},
+		{"heading with closing marks", "## example heading ##", "example heading"},
+		{"setext heading", "example heading\n===\ntext", "example heading\ntext"},
+		{"quote", "> example quote\n> second line", "example quote\nsecond line"},
+		{"nested quote", "> outer\n>> inner", "outer\ninner"},
+		{"quoted list keeps its marks", "> - item", "- item"},
+		{"code block", "```go\nx := 1\ny := 2\n```", ircMono + "x := 1" + ircMono + "\n" + ircMono + "y := 2" + ircMono},
+		{"quoted code block", "> ```\n> code\n> ```", ircMono + "code" + ircMono},
+		{"unclosed code block", "```\ncode", ircMono + "code" + ircMono},
+		{"inline HTML", "a <b>bold</b> word", "a bold word"},
+		{"HTML block", "<div>\nexample text\n</div>", "\nexample text\n"},
+		{"styles in block syntax", "# x\n> y\n- **z**", "x\ny\n- " + ircBold + "z" + ircBold},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.irc, markdownToIRC(tt.md), "markdown %q", tt.md)
+		})
+	}
 }
 
 // Backslash escapes outside code show the escaped character alone, as Matrix shows them.
@@ -151,8 +188,8 @@ func TestMarkdownToIRCShowsEscapedCharacters(t *testing.T) {
 		md, irc string
 	}{
 		{`\*not italic\*`, "*not italic*"},
-		{`[unmatched \] and \[ brackets](https://example.org)`, "[unmatched ] and [ brackets](https://example.org)"},
-		{`[example author\[bot\]](https://example.org)`, "[example author[bot]](https://example.org)"},
+		{`[unmatched \] and \[ brackets](https://example.org)`, "unmatched ] and [ brackets https://example.org"},
+		{`[example author\[bot\]](https://example.org)`, "example author[bot] https://example.org"},
 		{`back\\slash`, `back\slash`},
 		{`**bold \*star\***`, ircBold + "bold *star*" + ircBold},
 		{"`\\[code\\]` \\[text\\]", ircMono + `\[code\]` + ircMono + " [text]"},

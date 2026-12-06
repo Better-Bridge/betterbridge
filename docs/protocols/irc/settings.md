@@ -49,7 +49,10 @@ Debug log verbosity.
 
 By default, betterbridge reads Markdown from the other bridges with
 [goldmark](https://github.com/yuin/goldmark), as the Matrix bridge does, and sends bold, italic,
-strikethrough and code as IRC formatting codes. The rest of the text is sent as written. Set
+strikethrough and code as IRC formatting codes. Markdown IRC can't show loses its syntax and
+keeps its text: a link becomes its text and its URL after a space, an image its URL and an
+autolink its URL; headings, quotes and code fences lose their marks (code blocks become
+monospace), and HTML tags are removed. List marks and other text are sent as written. Set
 this to true to send the Markdown marks as they are. `StripMarkdown` takes precedence.
 
 IRC formatting always reaches the other bridges as Markdown: bold, italic, strikethrough and
