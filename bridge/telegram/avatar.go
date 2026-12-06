@@ -9,27 +9,26 @@ import (
 	"github.com/gotd/td/tg"
 )
 
-// avatarCache maps senders' IDs to the SHA the media server stored their avatar under.
-// The gateway fills it: it returns each avatar sent to it once the media server has it.
+// avatarCache maps senders' IDs to the URL of their avatar on the media server.
 type avatarCache struct {
 	mu  sync.Mutex
-	sha map[string]string
+	url map[string]string
 }
 
 func newAvatarCache() *avatarCache {
-	return &avatarCache{mu: sync.Mutex{}, sha: make(map[string]string)}
+	return &avatarCache{mu: sync.Mutex{}, url: make(map[string]string)}
 }
 
 // attachAvatar gives a message its sender's avatar on the media server, as the Bot API
-// bridge did. An avatar not there yet is sent to the gateway to put it there, so later
-// messages have it; this needs MediaServerDownload and MediaDownloadPath.
+// bridge did; this needs MediaServerDownload and MediaDownloadPath. An avatar not there
+// yet is sent to the gateway to put it there before the message, which links to it.
 func (b *Btelegram) attachAvatar(ctx context.Context, e tg.Entities, m *tg.Message, rmsg *config.Message) {
 	if b.General == nil || b.General.MediaServerDownload == "" || b.General.MediaDownloadPath == "" {
 		return
 	}
 
 	b.avatars.mu.Lock()
-	rmsg.Avatar = helper.GetAvatar(b.avatars.sha, rmsg.UserID, b.General)
+	rmsg.Avatar = b.avatars.url[rmsg.UserID]
 	b.avatars.mu.Unlock()
 
 	if rmsg.Avatar != "" {
@@ -67,7 +66,20 @@ func (b *Btelegram) attachAvatar(ctx context.Context, e tg.Entities, m *tg.Messa
 
 	helper.HandleDownloadData(b.Log, &avatar, name, avatar.Text, "", &data, b.General)
 
+	rmsg.Avatar = avatarURL(b.General, name, data)
+
+	b.avatars.mu.Lock()
+	b.avatars.url[rmsg.UserID] = rmsg.Avatar
+	b.avatars.mu.Unlock()
+
 	b.Remote <- avatar
+}
+
+// avatarURL returns where the gateway puts an avatar on the media server.
+func avatarURL(general *config.Protocol, name string, data []byte) string {
+	sha, file := helper.MediaServerFile(name, data)
+
+	return general.MediaServerDownload + "/" + sha + "/" + file
 }
 
 // avatarLocation returns the small profile photo of a message's sender: a user, or a chat
@@ -100,17 +112,4 @@ func avatarLocation(e tg.Entities, m *tg.Message) (tg.InputFileLocationClass, bo
 	}
 
 	return nil, false
-}
-
-// cacheAvatar records where the media server put an avatar the gateway returned.
-func (b *Btelegram) cacheAvatar(msg *config.Message) {
-	b.avatars.mu.Lock()
-	defer b.avatars.mu.Unlock()
-
-	for _, f := range msg.Extra["file"] {
-		if fi, ok := f.(config.FileInfo); ok && fi.SHA != "" {
-			b.Log.Debugf("Avatar of %s is %s on the media server", msg.UserID, fi.SHA)
-			b.avatars.sha[msg.UserID] = fi.SHA
-		}
-	}
 }

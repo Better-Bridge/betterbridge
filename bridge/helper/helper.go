@@ -2,11 +2,13 @@ package helper
 
 import (
 	"bytes"
+	"crypto/sha1" //nolint:gosec // names folders on the media server, isn't a security check
 	"errors"
 	"fmt"
 	"image/png"
 	"io"
 	"net/http"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -240,6 +242,19 @@ func GetAvatar(av map[string]string, userid string, general *config.Protocol) st
 	}
 
 	return ""
+}
+
+// mediaNameRuns matches the runs of characters the media server replaces in file names.
+var mediaNameRuns = regexp.MustCompile("[^a-zA-Z0-9]+")
+
+// MediaServerFile returns where the gateway puts a file on the media server: the folder
+// named after the first 8 hex digits of the data's SHA-1, and the file's name with every
+// run of characters other than letters and digits before its extension turned into "_".
+func MediaServerFile(name string, data []byte) (string, string) {
+	ext := filepath.Ext(name)
+	clean := mediaNameRuns.ReplaceAllString(strings.TrimSuffix(name, ext), "_") + ext
+
+	return fmt.Sprintf("%x", sha1.Sum(data))[:8], clean //nolint:gosec
 }
 
 // HandleDownloadSize checks a specified filename against the configured download blacklist

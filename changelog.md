@@ -169,6 +169,8 @@
   - various upstream go-xmpp changes fix connection on SASL2 with PLAIN auth
   - xmpp JID's with "@" or "/" characters in the nick will now be parsed correctly ([#216](https://github.com/matterbridge-org/matterbridge/pull/216))
 - telegram
+  - With a media server, a sender's avatar now comes with their first message, not only
+    their later ones, and chats that post as themselves get a working avatar link
   - OGG Vorbis attachments are now sent as audio or document to prevent confusion being received as a corrupted voice message
   - attachments of mixed types in the same message will be uploaded as documents
 - slack

@@ -1,11 +1,16 @@
 package gateway
 
 import (
+	"fmt"
+	"io/fs"
+	"os"
+	"strings"
+	"testing"
+
 	"github.com/Better-Bridge/betterbridge/bridge"
 	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/stretchr/testify/assert"
-
-	"testing"
 )
 
 func TestIgnoreEvent(t *testing.T) {
@@ -27,7 +32,7 @@ func TestIgnoreEvent(t *testing.T) {
 		"avatar telegram": {
 			input:  config.EventAvatarDownload,
 			dest:   &bridge.Bridge{Protocol: "telegram"},
-			output: false,
+			output: true,
 		},
 	}
 
@@ -202,6 +207,36 @@ func TestHandleMessageSkipsWhatTheDestinationShouldNotGet(t *testing.T) {
 			assert.Len(t, *sent, 1, c.name)
 		} else {
 			assert.Empty(t, *sent, c.name)
+		}
+	}
+}
+
+func TestHandleFilesLinksToTheFileItPlaces(t *testing.T) {
+	dir := t.TempDir()
+	r := maketestRouter(fmt.Appendf(nil, `
+[general]
+MediaDownloadPath=%q
+MediaServerDownload="https://media.example/media"
+%s`, dir, testconfig))
+	gw := r.Gateways[testGateway1]
+
+	for _, name := range []string{"7.png", "-1001234.png", "a b+c.tar.gz", "noext"} {
+		data := []byte("data of " + name)
+		msg := config.Message{Extra: map[string][]any{"file": {config.FileInfo{Name: name, Data: &data}}}}
+
+		gw.handleFiles(&msg)
+
+		fi, ok := msg.Extra["file"][0].(config.FileInfo)
+		if !assert.True(t, ok, name) {
+			continue
+		}
+
+		sha, file := helper.MediaServerFile(name, data)
+		assert.Equal(t, "https://media.example/media/"+sha+"/"+file, fi.URL, name)
+
+		placed, err := fs.ReadFile(os.DirFS(dir), strings.TrimPrefix(fi.URL, "https://media.example/media/"))
+		if assert.NoError(t, err, "%s: the URL names the placed file", name) {
+			assert.Equal(t, data, placed, name)
 		}
 	}
 }

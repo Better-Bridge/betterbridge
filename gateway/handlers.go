@@ -1,15 +1,14 @@
 package gateway
 
 import (
-	"crypto/sha1" //nolint:gosec
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/Better-Bridge/betterbridge/bridge"
 	"github.com/Better-Bridge/betterbridge/bridge/config"
+	"github.com/Better-Bridge/betterbridge/bridge/helper"
 	"github.com/Better-Bridge/betterbridge/gateway/bridgemap"
 )
 
@@ -79,8 +78,6 @@ func (r *Router) handleEventRejoinChannels(msg *config.Message) {
 // handleFiles uploads or places all files on the given msg to the MediaServer and
 // adds the new URL of the file on the MediaServer onto the given msg.
 func (gw *Gateway) handleFiles(msg *config.Message) {
-	reg := regexp.MustCompile("[^a-zA-Z0-9]+")
-
 	// If we don't have a attachfield or we don't have a mediaserver configured return
 	if msg.Extra == nil || gw.BridgeValues().General.MediaDownloadPath == "" {
 		return
@@ -98,15 +95,13 @@ func (gw *Gateway) handleFiles(msg *config.Message) {
 		}
 
 		original := fi
-		ext := filepath.Ext(fi.Name)
-		fi.Name = fi.Name[0 : len(fi.Name)-len(ext)]
-		fi.Name = reg.ReplaceAllString(fi.Name, "_")
-		fi.Name += ext
 
-		sha1sum := fmt.Sprintf("%x", sha1.Sum(*fi.Data))[:8] //nolint:gosec
+		var sha1sum string
+
+		sha1sum, fi.Name = helper.MediaServerFile(fi.Name, *fi.Data)
 
 		// Use MediaServerPath. Place the file on the current filesystem.
-		err := gw.handleFilesLocal(&fi)
+		err := gw.handleFilesLocal(&fi, sha1sum)
 		if err != nil {
 			gw.logger.Error(err)
 			continue
@@ -148,10 +143,9 @@ func handleFilesComment(msg *config.Message) {
 	msg.Extra["file"][0] = fi
 }
 
-// handleFilesLocal use MediaServerPath configuration, places the file on the current filesystem.
-// Returns error on failure.
-func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
-	sha1sum := fmt.Sprintf("%x", sha1.Sum(*fi.Data))[:8] //nolint:gosec
+// handleFilesLocal use MediaServerPath configuration, places the file on the current filesystem
+// in the folder sha1sum. Returns error on failure.
+func (gw *Gateway) handleFilesLocal(fi *config.FileInfo, sha1sum string) error {
 	dir := gw.BridgeValues().General.MediaDownloadPath + "/" + sha1sum
 
 	err := os.Mkdir(dir, os.ModePerm) //nolint:gosec // the media web server must read it
@@ -174,8 +168,9 @@ func (gw *Gateway) handleFilesLocal(fi *config.FileInfo) error {
 func (gw *Gateway) ignoreEvent(event string, dest *bridge.Bridge) bool {
 	switch event {
 	case config.EventAvatarDownload:
-		// Avatar downloads are only relevant for telegram and mattermost for now
-		if dest.Protocol != "mattermost" && dest.Protocol != "telegram" && dest.Protocol != "xmpp" {
+		// Only mattermost and xmpp learn their avatar URLs from the gateway; telegram works
+		// them out itself with helper.MediaServerFile.
+		if dest.Protocol != "mattermost" && dest.Protocol != "xmpp" {
 			return true
 		}
 	case config.EventJoinLeave, config.EventJoin, config.EventLeave:

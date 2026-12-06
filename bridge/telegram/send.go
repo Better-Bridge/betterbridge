@@ -44,10 +44,6 @@ func (b *Btelegram) Send(msg config.Message) (string, error) {
 	files := b.messageFiles(&msg)
 
 	switch {
-	case msg.Event == config.EventAvatarDownload:
-		b.cacheAvatar(&msg)
-
-		return "", nil
 	case msg.Event == config.EventMsgDelete && msg.ID == "":
 		return "", nil
 	case msg.ID == "" && msg.Text == "" && len(files) == 0 && len(msg.Extra[config.EventFileFailureSize]) == 0:
